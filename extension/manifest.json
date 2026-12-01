@@ -3,13 +3,7 @@
   "name": "Gestor de Notas - Sync",
   "version": "1.1.0",
   "description": "Detecta plataformas compatibles como ThePower y sincroniza tus entregas y calificaciones con el Gestor de Notas en un clic.",
-  "homepage_url": "https://oscarrenilla.github.io/gestor-notas/",
-  "icons": {
-    "16": "icons/icon16.png",
-    "48": "icons/icon48.png",
-    "128": "icons/icon128.png"
-  },
-  "permissions": ["scripting", "storage"],
+  "permissions": ["activeTab", "scripting", "tabs", "storage"],
   "host_permissions": [
     "https://*.thepowermba.com/*",
     "https://oscarrenilla.github.io/gestor-notas/*",
@@ -22,11 +16,7 @@
   },
   "action": {
     "default_title": "Sincronizar notas",
-    "default_popup": "popup.html",
-    "default_icon": {
-      "16": "icons/icon16.png",
-      "48": "icons/icon48.png"
-    }
+    "default_popup": "popup.html"
   },
   "content_scripts": [
     {
