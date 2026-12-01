@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Gestor de Notas - ThePower Sync",
+  "version": "1.0.0",
+  "description": "Importa tus entregas de ThePower al Gestor de Notas con una acción manual.",
+  "permissions": ["activeTab", "scripting", "tabs"],
+  "host_permissions": ["https://oscarrenilla.github.io/gestor-notas/*"],
+  "action": {
+    "default_title": "Sincronizar notas de ThePower",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://oscarrenilla.github.io/gestor-notas/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

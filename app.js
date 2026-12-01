@@ -311,6 +311,15 @@ function handleFile(file) {
 }
 
 function init() {
+  // Recibir registros enviados por la extensión de Chrome desde ThePower.
+  // El token de sesión nunca llega a esta página: solo recibimos las notas.
+  window.addEventListener('gestor-notas:import', event => {
+    const incoming = event.detail?.records;
+    if (!Array.isArray(incoming) || incoming.length === 0) return;
+
+    const normalized = incoming.map(record => normalizeRecord(record, getTermCutoffs()));
+    loadRecords(normalized, event.detail?.sourceName || 'Sincronización con ThePower');
+  });
   // Restaurar fechas de corte guardadas
   const savedDates = localStorage.getItem(DATES_KEY);
   if (savedDates) {

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestor de Notas</title>
+  <style>
+    body { width: 290px; margin: 0; padding: 18px; color: #172033; font: 14px/1.45 Arial, sans-serif; }
+    h1 { margin: 0 0 8px; font-size: 18px; }
+    p { color: #526078; }
+    button { width: 100%; padding: 11px 14px; border: 0; border-radius: 8px; background: #2563eb; color: white; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    #status { min-height: 38px; margin: 12px 0 0; white-space: pre-wrap; }
+    .note { font-size: 12px; }
+  </style>
+</head>
+<body>
+  <h1>Gestor de Notas</h1>
+  <p>Abre ThePower en la pestaña actual, entra en tus entregas y pulsa el botón.</p>
+  <button id="syncButton">Importar entregas</button>
+  <p id="status" role="status" aria-live="polite"></p>
+  <p class="note">La extensión solo lee tu sesión al pulsar el botón. No guarda ni envía tu token a ningún servidor.</p>
+  <script src="popup.js"></script>
+</body>
+</html>
