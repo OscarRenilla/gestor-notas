@@ -11,6 +11,8 @@ Aplicación web interactiva y herramienta de extracción automática diseñada p
 
 ## ✨ Características Principales
 
+*Instrucciones para añadir la extensión de chrome más adelante*
+
 * **Arquitectura híbrida Web + Extensión (`extension/`):** La extensión de Chrome detecta plataformas compatibles abiertas (como ThePower / Prometeo), obtiene las entregas de la sesión activa y las sincroniza con la web en un clic (desde el botón **Sincronizar notas** del gestor o desde el popup de la extensión), sin copiar scripts ni importar CSV manualmente.
 * **Actualización inteligente (`parser.js`):** Fusión incremental por identificador de entrega para actualizar calificaciones, estados, criterios y feedback manteniendo el historial en `localStorage`, además de lectura local de archivos JSON/CSV como respaldo.
 * **Extractor manual de respaldo (`Script-Notas.js`):** Conservado como alternativa opcional desde consola para entornos donde no se instale la extensión.
@@ -48,7 +50,11 @@ La carpeta `extension/` implementa la sincronización en un clic entre ThePower 
 
 La extensión utiliza el endpoint interno observado en el extractor anterior de ThePower. No es una API pública documentada y puede cambiar; comprueba las condiciones de uso de la plataforma. El token de sesión se utiliza temporalmente en la pestaña de ThePower y no se guarda ni se transmite a la aplicación.
 
-La importación manual JSON/CSV continúa disponible como alternativa.
+La importación manual JSON/CSV continúa disponible como alternativa. 
+
+> [!IMPORTANT]
+> **¿Por qué es importante añadir la extensión de Chrome?**
+> Por motivos de seguridad del navegador (*Same-Origin Policy*), la web del Gestor de Notas no puede acceder directamente a tu sesión en las plataformas educativas. La extensión incluida en `extension/` actúa como puente seguro en tu propio navegador: detecta la plataforma abierta, lee únicamente las calificaciones accesibles para tu sesión (sin guardar ni enviar tu token) y te permite **sincronizar tus asignaturas y notas en un solo clic**, sin copiar scripts ni exportar archivos manualmente.
 
 ## Autor
 
