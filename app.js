@@ -5,7 +5,7 @@ import {
   mergeRecords,
   parseCSV,
   exportToCSV
-} from './parser.js';
+} from './parser.js?v=20261201b';
 
 const STORAGE_KEY = 'thepower_grades_data_v3';
 const DATES_KEY = 'thepower_term_dates_v1';
@@ -633,7 +633,7 @@ function init() {
     }
   });
   document.addEventListener('click', async e => {
-    const copyBtn = e.target.closest('[data-copy-chrome-url]');
+    const copyBtn = e.target instanceof Element ? e.target.closest('[data-copy-chrome-url]') : null;
     if (!copyBtn) return;
     try {
       await navigator.clipboard.writeText('chrome://extensions');
