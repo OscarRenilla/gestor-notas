@@ -11,8 +11,9 @@ Aplicación web interactiva y herramienta de extracción automática diseñada p
 
 ## ✨ Características Principales
 
-* **Extracción Automatizada (`Script-Notas.js`):** Script de consola que consulta los endpoints internos de la plataforma usando la sesión activa del navegador, recopila todas las páginas de retos/evaluaciones y descarga automáticamente un archivo `.csv` compatible con Excel.
-* **Procesamiento Local (`parser.js`):** Lectura e interpretación de archivos CSV directamente en el navegador mediante `FileReader`, sin necesidad de subir datos a servidores externos.
+* **Extracción manual (`Script-Notas.js`):** Script de consola que consulta el endpoint utilizado actualmente por ThePower con la sesión activa y descarga un archivo JSON. Se conserva como alternativa.
+* **Sincronización con extensión (`extension/`):** Extensión de Chrome que, tras una acción explícita del usuario, extrae las entregas de la pestaña activa de ThePower y las envía a la pestaña publicada del gestor.
+* **Procesamiento local (`parser.js`):** Lectura e interpretación de archivos JSON/CSV directamente en el navegador, sin subir las notas a un backend.
 * **Dashboard de Estadísticas:** Cálculo automático de nota media global, media por módulo/asignatura, total de entregas realizadas, pendientes y tasa de aprobados.
 * **Filtrado y Búsqueda Dinámica:** Filtrado instantáneo por asignatura, estado de calificación (aprobado, suspenso, pendiente) y buscador por nombre de actividad.
 * **Persistencia en el Navegador:** Almacenamiento automático en `localStorage` para conservar el historial cargado entre sesiones.
@@ -28,9 +29,23 @@ gestor-notas-main/
 ├── styles.css        # Estilos, variables CSS, diseño responsive y modo oscuro
 ├── app.js            # Lógica de negocio, cálculo de estadísticas, filtros y DOM
 ├── parser.js         # Lectura, limpieza y normalización de archivos CSV
-├── Script-Notas.js   # Script de extracción vía API para la consola del navegador
+├── Script-Notas.js   # Extractor manual de respaldo
+├── extension/       # Extensión Chrome para importar desde ThePower
+│   ├── manifest.json
+│   ├── popup.html
+│   ├── popup.js
+│   ├── content.js
+│   └── README.md
 └── README.md         # Documentación del proyecto
 ```
+
+## Sincronización automática con Chrome
+
+La carpeta `extension/` contiene una primera versión de la extensión para Chrome. Consulta [`extension/README.md`](extension/README.md) para instalarla en modo desarrollador y utilizarla con la página publicada en GitHub Pages.
+
+La extensión utiliza el endpoint interno observado en el extractor anterior de ThePower. No es una API pública documentada y puede cambiar; comprueba las condiciones de uso de la plataforma. El token de sesión se utiliza temporalmente en la pestaña de ThePower y no se guarda ni se transmite a la aplicación.
+
+La importación manual JSON/CSV continúa disponible como alternativa.
 
 ## Autor
 
