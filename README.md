@@ -11,9 +11,9 @@ Aplicación web interactiva y herramienta de extracción automática diseñada p
 
 ## ✨ Características Principales
 
-* **Extracción manual (`Script-Notas.js`):** Script de consola que consulta el endpoint utilizado actualmente por ThePower con la sesión activa y descarga un archivo JSON. Se conserva como alternativa.
-* **Sincronización con extensión (`extension/`):** Extensión de Chrome que, tras una acción explícita del usuario, extrae las entregas de la pestaña activa de ThePower y las envía a la pestaña publicada del gestor.
-* **Procesamiento local (`parser.js`):** Lectura e interpretación de archivos JSON/CSV directamente en el navegador, sin subir las notas a un backend.
+* **Arquitectura híbrida Web + Extensión (`extension/`):** La extensión de Chrome detecta plataformas compatibles abiertas (como ThePower / Prometeo), obtiene las entregas de la sesión activa y las sincroniza con la web en un clic (desde el botón **Sincronizar notas** del gestor o desde el popup de la extensión), sin copiar scripts ni importar CSV manualmente.
+* **Actualización inteligente (`parser.js`):** Fusión incremental por identificador de entrega para actualizar calificaciones, estados, criterios y feedback manteniendo el historial en `localStorage`, además de lectura local de archivos JSON/CSV como respaldo.
+* **Extractor manual de respaldo (`Script-Notas.js`):** Conservado como alternativa opcional desde consola para entornos donde no se instale la extensión.
 * **Dashboard de Estadísticas:** Cálculo automático de nota media global, media por módulo/asignatura, total de entregas realizadas, pendientes y tasa de aprobados.
 * **Filtrado y Búsqueda Dinámica:** Filtrado instantáneo por asignatura, estado de calificación (aprobado, suspenso, pendiente) y buscador por nombre de actividad.
 * **Persistencia en el Navegador:** Almacenamiento automático en `localStorage` para conservar el historial cargado entre sesiones.
@@ -24,24 +24,27 @@ Aplicación web interactiva y herramienta de extracción automática diseñada p
 ## 🛠️ Estructura del Proyecto
 
 ```text
-gestor-notas-main/
-├── index.html        # Estructura principal de la interfaz web y paneles de métricas
-├── styles.css        # Estilos, variables CSS, diseño responsive y modo oscuro
-├── app.js            # Lógica de negocio, cálculo de estadísticas, filtros y DOM
-├── parser.js         # Lectura, limpieza y normalización de archivos CSV
-├── Script-Notas.js   # Extractor manual de respaldo
-├── extension/       # Extensión Chrome para importar desde ThePower
-│   ├── manifest.json
-│   ├── popup.html
-│   ├── popup.js
-│   ├── content.js
-│   └── README.md
-└── README.md         # Documentación del proyecto
+gestor-notas/
+├── index.html          # Estructura principal de la interfaz web y paneles de métricas
+├── styles.css          # Estilos, variables CSS, diseño responsive y modo oscuro
+├── app.js              # Lógica de negocio, puente de sincronización, filtros y DOM
+├── parser.js           # Lectura, normalización, fusión incremental y exportación CSV
+├── Script-Notas.js     # Extractor manual de respaldo
+├── extension/          # Extensión Chrome (Manifest V3) para sincronización en 1 clic
+│   ├── manifest.json   # Permisos, hosts (GitHub Pages + localhost) y service worker
+│   ├── platforms.js    # Registro de plataformas compatibles y extractores
+│   ├── background.js   # Detección de pestañas, ejecución y entrega al gestor
+│   ├── content.js      # Puente bidireccional entre la web y la extensión
+│   ├── popup.html      # Interfaz emergente de estado y sincronización
+│   ├── popup.js        # Control del popup y preferencia de auto-sync
+│   └── README.md       # Guía de instalación y detalles de la extensión
+├── tests/              # Pruebas automatizadas con node --test
+└── README.md           # Documentación del proyecto
 ```
 
 ## Sincronización automática con Chrome
 
-La carpeta `extension/` contiene una primera versión de la extensión para Chrome. Consulta [`extension/README.md`](extension/README.md) para instalarla en modo desarrollador y utilizarla con la página publicada en GitHub Pages.
+La carpeta `extension/` implementa la sincronización en un clic entre ThePower y el Gestor de Notas (tanto en GitHub Pages como en `localhost`). Consulta [`extension/README.md`](extension/README.md) para instalarla en modo desarrollador.
 
 La extensión utiliza el endpoint interno observado en el extractor anterior de ThePower. No es una API pública documentada y puede cambiar; comprueba las condiciones de uso de la plataforma. El token de sesión se utiliza temporalmente en la pestaña de ThePower y no se guarda ni se transmite a la aplicación.
 

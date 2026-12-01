@@ -27,12 +27,13 @@ export function formatShortDate(isoDate) {
 export function normalizeRecord(raw, cutoffs) {
   const parsedNota = typeof raw.Nota === 'number'
     ? raw.Nota
-    : parseFloat(String(raw.Nota || '').replace(',', '.'));
+    : parseFloat(String(raw.Nota ?? '').replace(',', '.'));
 
   const fechaRaw = raw.FechaEntrega || null;
   const ts = fechaRaw ? new Date(fechaRaw).getTime() : 0;
 
   return {
+    id: raw.id ? String(raw.id) : null,
     Asignatura: raw.Asignatura || 'Sin asignatura',
     Modulo: raw.Modulo || '-',
     Tarea: raw.Tarea || '-',
@@ -43,6 +44,82 @@ export function normalizeRecord(raw, cutoffs) {
     Trimestre: fechaRaw ? computeTerm(fechaRaw, cutoffs) : (raw.Trimestre || 'Sin fecha'),
     Feedback: raw.Feedback || null,
     Criterios: Array.isArray(raw.Criterios) ? raw.Criterios : []
+  };
+}
+
+function getFallbackRecordKey(record) {
+  return [record.Asignatura, record.Modulo, record.Tarea]
+    .map(value => String(value || '').trim().toLowerCase())
+    .join('|');
+}
+
+function recordsDiffer(prev, next) {
+  return (
+    prev.NotaNum !== next.NotaNum ||
+    prev.Estado !== next.Estado ||
+    prev.FechaEntrega !== next.FechaEntrega ||
+    prev.Trimestre !== next.Trimestre ||
+    (prev.Feedback || '') !== (next.Feedback || '') ||
+    JSON.stringify(prev.Criterios || []) !== JSON.stringify(next.Criterios || [])
+  );
+}
+
+export function mergeRecords(existingRecords, incomingRecords) {
+  const merged = existingRecords.map(r => ({ ...r }));
+  const indexById = new Map();
+  const indexByFallback = new Map();
+
+  merged.forEach((record, index) => {
+    if (record.id) indexById.set(record.id, index);
+    indexByFallback.set(getFallbackRecordKey(record), index);
+  });
+
+  let added = 0;
+  let updated = 0;
+  let unchanged = 0;
+
+  for (const incoming of incomingRecords) {
+    const fallbackKey = getFallbackRecordKey(incoming);
+    let existingIndex = incoming.id && indexById.has(incoming.id)
+      ? indexById.get(incoming.id)
+      : undefined;
+
+    if (existingIndex === undefined && indexByFallback.has(fallbackKey)) {
+      existingIndex = indexByFallback.get(fallbackKey);
+    }
+
+    if (existingIndex !== undefined) {
+      const prev = merged[existingIndex];
+      const next = {
+        ...incoming,
+        id: incoming.id || prev.id || null
+      };
+      if (recordsDiffer(prev, next)) {
+        updated++;
+      } else {
+        unchanged++;
+      }
+      merged[existingIndex] = next;
+      if (next.id) indexById.set(next.id, existingIndex);
+      indexByFallback.set(getFallbackRecordKey(next), existingIndex);
+    } else {
+      const newIndex = merged.length;
+      merged.push({ ...incoming });
+      if (incoming.id) indexById.set(incoming.id, newIndex);
+      indexByFallback.set(fallbackKey, newIndex);
+      added++;
+    }
+  }
+
+  return {
+    records: merged,
+    stats: {
+      total: merged.length,
+      incoming: incomingRecords.length,
+      added,
+      updated,
+      unchanged
+    }
   };
 }
 
