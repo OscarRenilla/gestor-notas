@@ -14,7 +14,8 @@ const STORAGE_KEYS = {
 };
 
 async function getDetectedPlatformTabs() {
-  const tabs = await chrome.tabs.query({});
+  const urlPatterns = PLATFORMS.flatMap(p => p.urlPatterns);
+  const tabs = await chrome.tabs.query({ url: urlPatterns });
   const matched = [];
 
   for (const tab of tabs) {

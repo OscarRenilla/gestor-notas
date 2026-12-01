@@ -179,14 +179,24 @@ test('extractThePowerRecords returns structured records in mocked DOM environmen
   }
 });
 
-test('extension manifest.json is valid MV3 and references existing files', () => {
+test('extension manifest.json is valid MV3 with minimal permissions and existing icons', () => {
   const manifestPath = path.join(rootDir, 'extension', 'manifest.json');
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 
   assert.equal(manifest.manifest_version, 3);
   assert.equal(manifest.background.type, 'module');
+  assert.deepEqual(manifest.permissions, ['scripting', 'storage']);
   assert.ok(fs.existsSync(path.join(rootDir, 'extension', manifest.background.service_worker)));
   assert.ok(fs.existsSync(path.join(rootDir, 'extension', manifest.action.default_popup)));
+
+  const pngHeader = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  for (const iconRel of Object.values(manifest.icons || {})) {
+    const iconPath = path.join(rootDir, 'extension', iconRel);
+    assert.ok(fs.existsSync(iconPath), `Missing icon: ${iconRel}`);
+    const head = fs.readFileSync(iconPath).subarray(0, 8);
+    assert.ok(head.equals(pngHeader), `Invalid PNG signature: ${iconRel}`);
+  }
+
   for (const cs of manifest.content_scripts) {
     for (const jsFile of cs.js) {
       assert.ok(fs.existsSync(path.join(rootDir, 'extension', jsFile)));
