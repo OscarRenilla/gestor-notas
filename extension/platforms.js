@@ -120,7 +120,7 @@ export async function extractThePowerRecords() {
       return {
         ok: false,
         code: 'EMPTY_RESPONSE',
-        error: 'La plataforma no ha devuelto entregas accesibles para tu sesión actual.'
+        error: 'La plataforma no ha devuelto entregas accesibles para tu sesión actual. Comprueba que estas en la sección de tareas/entregas y que tu sesión es válida, luego vuelve a intentarlo.'
       };
     }
 

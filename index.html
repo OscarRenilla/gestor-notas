@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="app-id" content="gestor-notas" />
   <title>Gestor de Notas — ThePower</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261201b" />
 </head>
 
 <body>
@@ -23,6 +23,7 @@
         <button type="button" id="btnSyncExtension" class="btn-primary" data-default-label="Sincronizar notas">
           <span class="sync-btn-label">Sincronizar notas</span>
         </button>
+        <button type="button" id="btnInstallHelp">Cómo añadir la extensión</button>
         <label class="btn-upload">
           <span>Cargar JSON / CSV</span>
           <input type="file" id="fileInput" accept=".json,.csv" hidden />
@@ -74,11 +75,33 @@
           </div>
         </div>
 
-        <ol id="onboardingInstallGuide" class="guide-steps">
-          <li>Abre <code>chrome://extensions</code> en Google Chrome y activa el <strong>Modo de desarrollador</strong>.</li>
-          <li>Pulsa <strong>Cargar descomprimida</strong> y selecciona la carpeta <code>extension/</code> de este proyecto.</li>
-          <li>Inicia sesión en <a href="https://app.thepowermba.com/" target="_blank" rel="noopener">app.thepowermba.com</a> en la pantalla de tareas/entregas y pulsa <strong>Sincronizar notas</strong> desde aquí o desde el icono de la extensión.</li>
-        </ol>
+        <div id="onboardingInstallGuide" class="install-guide-box">
+          <div class="install-guide-header">
+            <h3>Cómo añadir la extensión en Google Chrome</h3>
+            <a href="https://github.com/OscarRenilla/gestor-notas/archive/refs/heads/main.zip" target="_blank" rel="noopener" class="btn-link-secondary">Descargar carpeta (.zip)</a>
+          </div>
+          <ol class="guide-steps">
+            <li>
+              <strong>Descarga el proyecto:</strong> pulsa <strong>Descargar carpeta (.zip)</strong> (o clona el <a href="https://github.com/OscarRenilla/gestor-notas" target="_blank" rel="noopener">repositorio en GitHub</a>) y descomprímelo en una ubicación fija de tu ordenador (por ejemplo en <em>Documentos</em>). <strong>No borres esa carpeta</strong> después de añadirla.
+            </li>
+            <li>
+              <strong>Abre las extensiones de Chrome:</strong> abre una pestaña nueva y pega <code>chrome://extensions</code> en la barra de direcciones
+              <button type="button" class="btn-inline-copy" data-copy-chrome-url>Copiar chrome://extensions</button>.
+            </li>
+            <li>
+              <strong>Activa el Modo de desarrollador:</strong> en la esquina superior derecha de Chrome, activa el interruptor <strong>Modo de desarrollador</strong>.
+            </li>
+            <li>
+              <strong>Carga la extensión:</strong> pulsa <strong>Cargar descomprimida</strong> (arriba a la izquierda) y selecciona la carpeta <code>extension</code> que está dentro de la carpeta que descomprimiste.
+            </li>
+            <li>
+              <strong>Listo para sincronizar:</strong> recarga esta página (el indicador cambiará a verde), abre <a href="https://app.thepowermba.com/" target="_blank" rel="noopener">app.thepowermba.com</a> en la pantalla de tus tareas/entregas y pulsa <strong>Sincronizar notas</strong>.
+            </li>
+          </ol>
+          <p class="install-tip">
+            Si el navegador te avisa o más adelante actualizas la carpeta, pulsa el icono de recargar (↻) dentro de la tarjeta de la extensión en <code>chrome://extensions</code>.
+          </p>
+        </div>
       </div>
 
       <div id="dropzone" class="dropzone">
@@ -323,7 +346,21 @@
     </div>
   </div>
 
-  <script type="module" src="app.js"></script>
+  <!-- Modal Instrucciones de Extensión -->
+  <div id="installModal" class="modal-backdrop hidden">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+      <div class="modal-header">
+        <div>
+          <div class="modal-subject">Extensión Chrome (Modo desarrollador)</div>
+          <h3 class="modal-title" id="installModalTitle">Cómo añadir la extensión</h3>
+        </div>
+        <button class="modal-close" id="btnCloseInstallModal" aria-label="Cerrar">&times;</button>
+      </div>
+      <div id="installModalBody"></div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js?v=20261201b"></script>
 </body>
 
 </html>

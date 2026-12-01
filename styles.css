@@ -799,3 +799,51 @@ button:disabled {
   font-size: 0.84rem;
   color: var(--accent);
 }
+
+.install-guide-box {
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px 18px;
+}
+
+.install-guide-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.install-guide-header h3 {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.install-guide-box .guide-steps {
+  margin-bottom: 10px;
+}
+
+.install-guide-box code {
+  background: var(--bg);
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 0.84rem;
+  color: var(--accent);
+}
+
+.btn-inline-copy {
+  padding: 2px 8px;
+  font-size: 0.78rem;
+  margin-left: 6px;
+  vertical-align: baseline;
+}
+
+.install-tip {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}

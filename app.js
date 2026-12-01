@@ -5,7 +5,7 @@ import {
   mergeRecords,
   parseCSV,
   exportToCSV
-} from './parser.js';
+} from './parser.js?v=20261201b';
 
 const STORAGE_KEY = 'thepower_grades_data_v3';
 const DATES_KEY = 'thepower_term_dates_v1';
@@ -412,6 +412,24 @@ function closeModal() {
   $('detailModal').classList.add('hidden');
 }
 
+function openInstallModal() {
+  const modal = $('installModal');
+  const body = $('installModalBody');
+  const guide = $('onboardingInstallGuide');
+  if (!modal || !body || !guide) return;
+
+  body.innerHTML = '';
+  const cloned = guide.cloneNode(true);
+  cloned.removeAttribute('id');
+  cloned.classList.remove('hidden');
+  body.appendChild(cloned);
+  modal.classList.remove('hidden');
+}
+
+function closeInstallModal() {
+  $('installModal')?.classList.add('hidden');
+}
+
 function handleFile(file) {
   if (!file) return;
   const reader = new FileReader();
@@ -509,6 +527,7 @@ function init() {
 
   $('btnSyncExtension')?.addEventListener('click', triggerOneClickSync);
   $('btnOnboardingSync')?.addEventListener('click', triggerOneClickSync);
+  $('btnInstallHelp')?.addEventListener('click', openInstallModal);
   $('btnCloseSyncBanner')?.addEventListener('click', hideSyncBanner);
   // Restaurar fechas de corte guardadas
   const savedDates = localStorage.getItem(DATES_KEY);
@@ -603,8 +622,26 @@ function init() {
   $('detailModal').addEventListener('click', e => {
     if (e.target === $('detailModal')) closeModal();
   });
+  $('btnCloseInstallModal')?.addEventListener('click', closeInstallModal);
+  $('installModal')?.addEventListener('click', e => {
+    if (e.target === $('installModal')) closeInstallModal();
+  });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeModal();
+    if (e.key === 'Escape') {
+      closeModal();
+      closeInstallModal();
+    }
+  });
+  document.addEventListener('click', async e => {
+    const copyBtn = e.target instanceof Element ? e.target.closest('[data-copy-chrome-url]') : null;
+    if (!copyBtn) return;
+    try {
+      await navigator.clipboard.writeText('chrome://extensions');
+      copyBtn.textContent = '¡Copiado!';
+      setTimeout(() => { copyBtn.textContent = 'Copiar chrome://extensions'; }, 2000);
+    } catch {
+      alert('Copia manualmente: chrome://extensions');
+    }
   });
 
   // Restaurar sesión previa
