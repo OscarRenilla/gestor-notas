@@ -1,4 +1,4 @@
-const APP_URL = 'https://oscrenilla.github.io/gestor-notas/';
+const APP_URL = 'https://oscarrenilla.github.io/gestor-notas/';
 const button = document.getElementById('syncButton');
 const status = document.getElementById('status');
 

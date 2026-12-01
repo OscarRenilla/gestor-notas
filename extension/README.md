@@ -3,7 +3,7 @@
 ## Requisitos
 - Google Chrome o un navegador Chromium compatible con Manifest V3.
 - La página publicada del gestor abierta en una pestaña:
-  `https://oscrenilla.github.io/gestor-notas/`
+  `https://oscarrenilla.github.io/gestor-notas/`
 - Una sesión iniciada en `https://app.thepowermba.com/`, en la pantalla donde aparecen las tareas/entregas.
 
 ## Instalación para desarrollo
@@ -27,6 +27,6 @@
 - La extensión necesita `activeTab` y `scripting` para ejecutar la extracción tras la acción del usuario, y `tabs` para localizar la pestaña del gestor.
 
 ## Importante
-El dominio de GitHub Pages está configurado para `oscrenilla.github.io/gestor-notas`. Si publicas el gestor en otro dominio o ruta, actualiza `APP_URL` en `popup.js` y `host_permissions`/`content_scripts.matches` en `manifest.json`.
+El dominio de GitHub Pages está configurado para `oscarrenilla.github.io/gestor-notas`. Si publicas el gestor en otro dominio o ruta, actualiza `APP_URL` en `popup.js` y `host_permissions`/`content_scripts.matches` en `manifest.json`.
 
 La extracción utiliza el endpoint observado en el extractor existente del proyecto (`api.thepowermba.com/api/challenges/...`). Es un endpoint interno de la plataforma, no una API pública documentada; podría cambiar y su uso está sujeto a las condiciones de ThePower.
