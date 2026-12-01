@@ -1,14 +1,18 @@
 {
   "manifest_version": 3,
   "name": "Gestor de Notas - Sync",
-  "version": "1.1.0",
-  "description": "Detecta plataformas compatibles como ThePower y sincroniza tus entregas y calificaciones con el Gestor de Notas en un clic.",
+  "version": "1.2.0",
+  "description": "Detecta plataformas compatibles (ThePower, Moodle) y sincroniza tus entregas y calificaciones con el Gestor de Notas en un clic.",
   "permissions": ["activeTab", "scripting", "tabs", "storage"],
   "host_permissions": [
     "https://*.thepowermba.com/*",
     "https://oscarrenilla.github.io/gestor-notas/*",
     "http://localhost/*",
     "http://127.0.0.1/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
   ],
   "background": {
     "service_worker": "background.js",
