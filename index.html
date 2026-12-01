@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="app-id" content="gestor-notas" />
   <title>Gestor de Notas — ThePower</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -12,11 +13,17 @@
   <div class="container">
     <header>
       <div>
-        <h1>Gestor de Notas</h1>
-        <p class="subtitle" id="lastUpdate">Carga tu archivo .json o .csv exportado desde la plataforma</p>
+        <div class="title-row">
+          <h1>Gestor de Notas</h1>
+          <span id="extensionStatusBadge" class="ext-badge ext-badge-warn">Extensión no detectada</span>
+        </div>
+        <p class="subtitle" id="lastUpdate">Sincroniza automáticamente con la extensión o carga un archivo .json / .csv</p>
       </div>
       <div class="header-actions">
-        <label class="btn-upload btn-primary">
+        <button type="button" id="btnSyncExtension" class="btn-primary" data-default-label="Sincronizar notas">
+          <span class="sync-btn-label">Sincronizar notas</span>
+        </button>
+        <label class="btn-upload">
           <span>Cargar JSON / CSV</span>
           <input type="file" id="fileInput" accept=".json,.csv" hidden />
         </label>
@@ -25,6 +32,14 @@
         <button id="btnClear" class="hidden">Limpiar</button>
       </div>
     </header>
+
+    <div id="syncBanner" class="sync-banner sync-banner-info hidden" role="status" aria-live="polite">
+      <span id="syncBannerText"></span>
+      <div class="sync-banner-actions">
+        <a id="syncBannerAction" class="btn-banner-link hidden" href="https://app.thepowermba.com/" target="_blank" rel="noopener">Abrir ThePower</a>
+        <button type="button" id="btnCloseSyncBanner" class="btn-banner-close" aria-label="Cerrar aviso">&times;</button>
+      </div>
+    </div>
 
     <!-- Configuración editable de fechas de corte -->
     <section id="datesPanel" class="dates-panel hidden">
@@ -43,37 +58,56 @@
       <button id="btnApplyDates" class="btn-primary">Recalcular trimestres</button>
     </section>
 
-    <!-- Pantalla inicial: Dropzone + Instrucciones de extracción -->
+    <!-- Pantalla inicial: Sincronización automática + Dropzone -->
     <section id="onboarding">
+      <div class="guide-card sync-hero">
+        <div class="guide-header">
+          <div>
+            <h2>Sincronización automática en un clic</h2>
+            <p class="subtitle" id="onboardingExtHint">Instala la extensión de Chrome incluida en la carpeta <code>extension/</code> para sincronizar tus notas en un clic.</p>
+          </div>
+          <div class="sync-hero-actions">
+            <a href="https://app.thepowermba.com/" target="_blank" rel="noopener" class="btn-link-secondary">Abrir ThePower</a>
+            <button type="button" id="btnOnboardingSync" class="btn-primary" data-default-label="Sincronizar notas ahora">
+              <span class="sync-btn-label">Sincronizar notas ahora</span>
+            </button>
+          </div>
+        </div>
+
+        <ol id="onboardingInstallGuide" class="guide-steps">
+          <li>Abre <code>chrome://extensions</code> en Google Chrome y activa el <strong>Modo de desarrollador</strong>.</li>
+          <li>Pulsa <strong>Cargar descomprimida</strong> y selecciona la carpeta <code>extension/</code> de este proyecto.</li>
+          <li>Inicia sesión en <a href="https://app.thepowermba.com/" target="_blank" rel="noopener">app.thepowermba.com</a> en la pantalla de tareas/entregas y pulsa <strong>Sincronizar notas</strong> desde aquí o desde el icono de la extensión.</li>
+        </ol>
+      </div>
+
       <div id="dropzone" class="dropzone">
-        <strong>Arrastra aquí tu archivo <code>notas_thepower_YYYY-MM-DD.json</code> o <code>.csv</code></strong>
+        <strong>O arrastra aquí un archivo <code>notas_thepower_YYYY-MM-DD.json</code> o <code>.csv</code></strong>
         <p>Clasifica automáticamente las tareas por trimestre según su fecha de entrega.</p>
       </div>
 
       <div class="guide-card">
-        <div class="guide-header">
-          <div>
-            <h2>Importación desde ThePower</h2>
-            <p class="subtitle">Puedes importar automáticamente con la extensión de Chrome o utilizar el método manual de abajo.
-            </p>
-          </div>
-          <button type="button" id="btnCopyScript" class="btn-primary">Copiar script</button>
-        </div>
-
-        <ol class="guide-steps">
-          <li><strong>Automático:</strong> instala la extensión incluida en la carpeta <code>extension</code>, abre esta página del gestor y ThePower en pestañas separadas, y pulsa el botón de la extensión desde la pestaña de ThePower.</li>
-          <li><strong>Manual (alternativa):</strong> inicia sesión en <a href="https://app.thepowermba.com/" target="_blank"
-              rel="noopener">app.thepowermba.com</a> y entra en la pantalla donde aparecen tus tareas/entregas.</li>
-          <li>Abre las herramientas de desarrollador pulsando <strong>F12</strong> (o clic derecho →
-            <em>Inspeccionar</em>) y ve a la pestaña <strong>Console</strong>.</li>
-          <li>Haz clic en <strong>Copiar script</strong>, pégalo en la consola y pulsa <strong>Enter</strong> (si Chrome
-            te pide confirmación, escribe <code>allow pasting</code> antes).</li>
-          <li>Se descargará automáticamente un archivo <code>notas_thepower_AAAA-MM-DD.json</code>. Arrástralo al
-            recuadro de arriba.</li>
-        </ol>
-
         <details class="code-details">
-          <summary>Ver código del script extractor</summary>
+          <summary>Alternativa manual sin extensión (script en consola F12)</summary>
+          <div class="guide-header" style="margin-top: 14px;">
+            <div>
+              <h2>Extractor manual de respaldo</h2>
+              <p class="subtitle">Solo necesario si prefieres no instalar la extensión de Chrome.</p>
+            </div>
+            <button type="button" id="btnCopyScript">Copiar script</button>
+          </div>
+
+          <ol class="guide-steps">
+            <li>Inicia sesión en <a href="https://app.thepowermba.com/" target="_blank"
+                rel="noopener">app.thepowermba.com</a> y entra en la pantalla donde aparecen tus tareas/entregas.</li>
+            <li>Abre las herramientas de desarrollador pulsando <strong>F12</strong> (o clic derecho →
+              <em>Inspeccionar</em>) y ve a la pestaña <strong>Console</strong>.</li>
+            <li>Haz clic en <strong>Copiar script</strong>, pégalo en la consola y pulsa <strong>Enter</strong> (si Chrome
+              te pide confirmación, escribe <code>allow pasting</code> antes).</li>
+            <li>Se descargará automáticamente un archivo <code>notas_thepower_AAAA-MM-DD.json</code>. Arrástralo al
+              recuadro de arriba.</li>
+          </ol>
+
           <pre><code id="extractorCode">(async () => {
   const getToken = async () => {
     for (const k of Object.keys(localStorage)) {

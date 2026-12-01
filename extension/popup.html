@@ -3,23 +3,208 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gestor de Notas</title>
+  <title>Gestor de Notas — Sync</title>
   <style>
-    body { width: 290px; margin: 0; padding: 18px; color: #172033; font: 14px/1.45 Arial, sans-serif; }
-    h1 { margin: 0 0 8px; font-size: 18px; }
-    p { color: #526078; }
-    button { width: 100%; padding: 11px 14px; border: 0; border-radius: 8px; background: #2563eb; color: white; font-weight: 700; cursor: pointer; }
-    button:disabled { opacity: .6; cursor: wait; }
-    #status { min-height: 38px; margin: 12px 0 0; white-space: pre-wrap; }
-    .note { font-size: 12px; }
+    :root {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      width: 330px;
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      font: 13.5px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .version {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 99px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .card-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .platform-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .platform-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--amber);
+    }
+
+    .dot.ready { background: var(--green); }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+      margin: 6px 0 0;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 11px 14px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) { opacity: 0.9; }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .toggle-row input {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    #status {
+      min-height: 20px;
+      margin: 10px 0 0;
+      font-size: 12.5px;
+      white-space: pre-wrap;
+    }
+
+    #status.ok { color: var(--green); }
+    #status.err { color: var(--red); }
+    #status.info { color: var(--accent); }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .note {
+      font-size: 11px;
+      color: var(--muted);
+      margin: 10px 0 0;
+    }
   </style>
 </head>
 <body>
-  <h1>Gestor de Notas</h1>
-  <p>Abre ThePower en la pestaña actual, entra en tus entregas y pulsa el botón.</p>
-  <button id="syncButton">Importar entregas</button>
+  <div class="header">
+    <h1>Gestor de Notas</h1>
+    <span class="version" id="extVersion">v1.1.0</span>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Plataforma detectada</div>
+    <div class="platform-row">
+      <div class="platform-info">
+        <span class="dot" id="platformDot"></span>
+        <span id="platformName">Comprobando pestañas…</span>
+      </div>
+      <button type="button" class="btn-secondary" id="openPlatformBtn" hidden>Abrir ThePower</button>
+    </div>
+    <p class="muted" id="platformHint">Buscando plataformas compatibles abiertas…</p>
+  </div>
+
+  <button type="button" class="btn-primary" id="syncButton" disabled>Sincronizar notas ahora</button>
+
   <p id="status" role="status" aria-live="polite"></p>
-  <p class="note">La extensión solo lee tu sesión al pulsar el botón. No guarda ni envía tu token a ningún servidor.</p>
+
+  <div class="card" style="margin-top: 12px; margin-bottom: 0;">
+    <label class="toggle-row" for="autoSyncToggle">
+      <span>Sincronizar al abrir el Gestor</span>
+      <input type="checkbox" id="autoSyncToggle">
+    </label>
+    <div class="footer">
+      <span class="muted" id="lastSyncInfo" style="margin: 0;">Sin sincronizaciones</span>
+      <button type="button" class="btn-secondary" id="openAppBtn">Abrir Gestor</button>
+    </div>
+  </div>
+
+  <p class="note">Tu sesión se usa solo en memoria dentro de ThePower; nunca se guarda ni se envía tu token.</p>
+
   <script src="popup.js"></script>
 </body>
 </html>
