@@ -6,7 +6,7 @@
   "permissions": ["activeTab", "scripting", "tabs", "storage"],
   "host_permissions": [
     "https://*.thepowermba.com/*",
-    "https://oscarrenilla.github.io/gestor-notas/*",
+    "https://gestor-notas-teal.vercel.app/*",
     "http://localhost/*",
     "http://127.0.0.1/*"
   ],
@@ -25,7 +25,7 @@
   "content_scripts": [
     {
       "matches": [
-        "https://oscarrenilla.github.io/gestor-notas/*",
+        "https://gestor-notas-teal.vercel.app/*",
         "http://localhost/*",
         "http://127.0.0.1/*"
       ],

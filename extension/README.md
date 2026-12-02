@@ -4,7 +4,7 @@ Extensión Manifest V3 para detectar plataformas educativas compatibles (como **
 
 ## Requisitos
 - Google Chrome o navegador Chromium compatible con Manifest V3.
-- Gestor de Notas abierto en `https://oscarrenilla.github.io/gestor-notas/` o en entorno local (`http://localhost/...`, `http://127.0.0.1/...`) — o bien la extensión lo abrirá automáticamente al sincronizar.
+- Gestor de Notas abierto en `https://gestor-notas-teal.vercel.app/` o en entorno local (`http://localhost/...`, `http://127.0.0.1/...`) — o bien la extensión lo abrirá automáticamente al sincronizar.
 - Una sesión iniciada en `https://app.thepowermba.com/` en la pantalla donde aparecen tus tareas/entregas.
 
 ## Instalación para desarrollo

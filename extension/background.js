@@ -5,9 +5,9 @@ import {
   matchPlatformByUrl
 } from './platforms.js';
 
-export const DEFAULT_APP_URL = 'https://oscarrenilla.github.io/gestor-notas/';
+export const DEFAULT_APP_URL = 'https://gestor-notas-teal.vercel.app/';
 export const APP_URL_PATTERNS = [
-  'https://oscarrenilla.github.io/gestor-notas/*',
+  'https://gestor-notas-teal.vercel.app/*',
   'http://localhost/*',
   'http://127.0.0.1/*'
 ];

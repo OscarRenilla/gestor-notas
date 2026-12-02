@@ -483,7 +483,7 @@ export function isLikelyMoodleUrl(url) {
     const parsed = new URL(url);
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
     if (/(^|\.)thepowermba\.com$/i.test(parsed.hostname)) return false;
-    if (parsed.hostname === 'oscarrenilla.github.io') return false;
+    if (parsed.hostname === 'https://gestor-notas-teal.vercel.app/') return false;
     return (
       /(moodle|aulavirtual|aula-virtual|campus)/i.test(parsed.hostname) ||
       /(\/grade\/report\/|\/course\/view\.php|\/mod\/(assign|quiz|forum|workshop)\/|\/my\/?$)/i.test(parsed.pathname)
