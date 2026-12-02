@@ -121,7 +121,7 @@ test('matchPlatformByUrl detects ThePower domains and ignores unrelated URLs', (
   assert.equal(matchPlatformByUrl('https://thepowermba.com/')?.id, 'thepower');
   assert.equal(matchPlatformByUrl('https://evilthepowermba.com/'), null);
   assert.equal(matchPlatformByUrl('chrome://extensions/'), null);
-  assert.equal(matchPlatformByUrl('https://oscarrenilla.github.io/gestor-notas/'), null);
+  assert.equal(matchPlatformByUrl('https://gestor-notas-teal.vercel.app/'), null);
 });
 
 test('extractThePowerRecords returns structured records in mocked DOM environment', async () => {

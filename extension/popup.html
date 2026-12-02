@@ -26,7 +26,7 @@
     * { box-sizing: border-box; }
 
     body {
-      width: 330px;
+      width: 345px;
       margin: 0;
       padding: 16px;
       background: var(--bg);
@@ -84,6 +84,13 @@
       align-items: center;
       gap: 8px;
       font-weight: 600;
+      min-width: 0;
+    }
+
+    .platform-info span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .dot {
@@ -100,6 +107,17 @@
       color: var(--muted);
       font-size: 12px;
       margin: 6px 0 0;
+    }
+
+    select {
+      width: 100%;
+      margin-top: 8px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12.5px;
     }
 
     .btn-primary {
@@ -127,9 +145,17 @@
       font-size: 12px;
       font-weight: 500;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
 
     .toggle-row {
       display: flex;
@@ -178,7 +204,7 @@
 <body>
   <div class="header">
     <h1>Gestor de Notas</h1>
-    <span class="version" id="extVersion">v1.1.0</span>
+    <span class="version" id="extVersion">v1.2.0</span>
   </div>
 
   <div class="card">
@@ -190,7 +216,15 @@
       </div>
       <button type="button" class="btn-secondary" id="openPlatformBtn" hidden>Abrir ThePower</button>
     </div>
+
+    <select id="platformSelect" hidden aria-label="Elegir plataforma a sincronizar"></select>
+
     <p class="muted" id="platformHint">Buscando plataformas compatibles abiertas…</p>
+
+    <div class="btn-row">
+      <button type="button" class="btn-secondary" id="authMoodleBtn" hidden>Autorizar este Moodle (1 clic desde web)</button>
+      <button type="button" class="btn-secondary" id="detectMoodleBtn" hidden>Detectar Moodle en esta pestaña</button>
+    </div>
   </div>
 
   <button type="button" class="btn-primary" id="syncButton" disabled>Sincronizar notas ahora</button>
@@ -208,7 +242,7 @@
     </div>
   </div>
 
-  <p class="note">Tu sesión se usa solo en memoria dentro de ThePower; nunca se guarda ni se envía tu token.</p>
+  <p class="note">Tu sesión se usa solo dentro de tu navegador; nunca se guardan contraseñas ni se envían tokens a servidores externos.</p>
 
   <script src="popup.js"></script>
 
