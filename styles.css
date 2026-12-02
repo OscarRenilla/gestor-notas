@@ -847,3 +847,46 @@ button:disabled {
   border-top: 1px solid var(--border);
   padding-top: 10px;
 }
+
+/* Asegura que el footer quede abajo si hay poco contenido */
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-footer {
+  margin-top: auto;
+  padding: 1.25rem 1rem;
+  border-top: 1px solid rgba(128, 128, 128, 0.2);
+  font-size: 0.875rem;
+  opacity: 0.85;
+  text-align: center;
+}
+
+.footer-content {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.app-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: inherit;
+  text-decoration: none;
+  font-weight: 500;
+  transition: opacity 0.2s ease;
+}
+
+.app-footer a:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.footer-separator {
+  opacity: 0.4;
+}
