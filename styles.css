@@ -1168,3 +1168,127 @@ body {
 .calendar-event.manual-event.recordatorio {
     border-left-color: #eab308;
 }
+
+/* =========================================
+   DETALLES DE EVENTOS
+========================================= */
+
+.event-detail-content {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin: 20px 0;
+}
+
+.event-detail-content h3 {
+    margin: 0;
+    font-size: 1.4rem;
+    overflow-wrap: anywhere;
+}
+
+.event-detail-field {
+    padding: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.event-detail-field span {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.event-detail-field p {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.btn-danger {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    background: #dc2626;
+    color: white;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+}
+
+.btn-danger:hover {
+    background: #b91c1c;
+}
+
+#eventDetailModal .event-form-actions {
+    justify-content: space-between;
+}
+
+#eventDetailModal .modal-header {
+    margin-bottom: 12px;
+}
+
+/* =========================================
+   CONFIRMACIÓN DE ELIMINACIÓN
+========================================= */
+
+.delete-confirm-content {
+    max-width: 420px;
+}
+
+.delete-confirm-body {
+    text-align: center;
+    padding: 15px 0;
+}
+
+.delete-confirm-icon {
+    font-size: 2.8rem;
+    margin-bottom: 12px;
+}
+
+.delete-confirm-body h3 {
+    margin: 0 0 12px;
+    font-size: 1.3rem;
+}
+
+.delete-confirm-body p {
+    color: var(--text-muted);
+    margin: 8px 0;
+}
+
+.delete-confirm-body strong {
+    display: block;
+    margin: 12px 0;
+    font-size: 1.1rem;
+    overflow-wrap: anywhere;
+}
+
+.delete-confirm-body .delete-warning {
+    color: #dc2626;
+    font-size: 0.85rem;
+    margin-top: 16px;
+}
+
+#deleteEventModal .event-form-actions {
+    justify-content: flex-end;
+}
+
+#btnCancelDelete {
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    font: inherit;
+}
+
+#btnCancelDelete:hover {
+    background: var(--surface-hover);
+}
+
+#btnConfirmDelete:hover {
+    background: #b91c1c;
+}

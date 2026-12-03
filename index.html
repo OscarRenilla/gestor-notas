@@ -334,6 +334,94 @@
           </form>
         </div>
       </div>
+
+      <!-- Modal de detalles del evento -->
+      <div id="eventDetailModal" class="modal-overlay hidden">
+        <div class="modal-content">
+
+          <div class="modal-header">
+            <h2>Detalles del evento</h2>
+
+            <button type="button" id="btnCloseEventDetail">
+              ✕
+            </button>
+          </div>
+
+          <div class="event-detail-content">
+
+            <h3 id="detailEventTitle"></h3>
+
+            <div class="event-detail-field">
+              <span>Fecha</span>
+              <p id="detailEventDate"></p>
+            </div>
+
+            <div class="event-detail-field">
+              <span>Tipo</span>
+              <p id="detailEventType"></p>
+            </div>
+
+            <div class="event-detail-field">
+              <span>Descripción</span>
+              <p id="detailEventDescription"></p>
+            </div>
+
+          </div>
+
+          <div class="event-form-actions">
+            <button type="button" id="btnDeleteEvent" class="btn-danger">
+              Eliminar
+            </button>
+
+            <button type="button" id="btnEditEvent" class="btn-primary">
+              Editar
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Modal de confirmación de eliminación -->
+      <div id="deleteEventModal" class="modal-overlay hidden">
+        <div class="modal-content delete-confirm-content">
+
+          <div class="modal-header">
+            <h2>Eliminar evento</h2>
+
+            <button type="button" id="btnCloseDeleteModal">
+              ✕
+            </button>
+          </div>
+
+          <div class="delete-confirm-body">
+            <div class="delete-confirm-icon">⚠️</div>
+
+            <h3>¿Estás seguro?</h3>
+
+            <p>
+              Vas a eliminar el evento:
+            </p>
+
+            <strong id="deleteEventTitle"></strong>
+
+            <p class="delete-warning">
+              Esta acción no se puede deshacer.
+            </p>
+          </div>
+
+          <div class="event-form-actions">
+            <button type="button" id="btnCancelDelete">
+              Cancelar
+            </button>
+
+            <button type="button" id="btnConfirmDelete" class="btn-danger">
+              Eliminar evento
+            </button>
+          </div>
+
+        </div>
+      </div>
+
     </section>
 
 

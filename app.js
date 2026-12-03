@@ -12,6 +12,7 @@ const DATES_KEY = 'thepower_term_dates_v1';
 const CALENDAR_EVENTS_KEY = 'aulink_calendar_events_v1';
 
 let calendarEvents = [];
+let selectedCalendarEventId = null;
 let allRecords = [];
 let filteredRecords = [];
 let activeTerm = '';
@@ -547,17 +548,7 @@ function renderCalendar() {
 
       eventElement.addEventListener('click', (event) => {
         event.stopPropagation();
-
-        const action = confirm(
-          `¿Quieres editar "${manualEvent.title}"?\n\n` +
-          'Aceptar: editar\nCancelar: eliminar'
-        );
-
-        if (action) {
-          editCalendarEvent(manualEvent.id);
-        } else {
-          deleteCalendarEvent(manualEvent.id);
-        }
+        showEventDetails(manualEvent.id);
       });
 
       day.appendChild(eventElement);
@@ -609,6 +600,51 @@ function openEventModal() {
 }
 
 // =========================================
+// MOSTRAR DETALLES DEL EVENTO
+// =========================================
+
+function showEventDetails(eventId) {
+  const event = calendarEvents.find(item => item.id === eventId);
+
+  if (!event) return;
+
+  selectedCalendarEventId = event.id;
+
+  const types = {
+    examen: 'Examen',
+    estudio: 'Estudio',
+    personal: 'Personal',
+    recordatorio: 'Recordatorio'
+  };
+
+  const [year, month, day] = event.date.split('-');
+
+  const formattedDate = new Date(
+    Number(year),
+    Number(month) - 1,
+    Number(day)
+  ).toLocaleDateString('es-ES', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  });
+
+  $('detailEventTitle').textContent = event.title;
+  $('detailEventDate').textContent = formattedDate;
+  $('detailEventType').textContent = types[event.type] || 'Evento';
+  $('detailEventDescription').textContent =
+    event.description || 'Sin descripción';
+
+  $('eventDetailModal').classList.remove('hidden');
+}
+
+function closeEventDetails() {
+  $('eventDetailModal').classList.add('hidden');
+  selectedCalendarEventId = null;
+}
+
+// =========================================
 // EDITAR EVENTOS
 // =========================================
 
@@ -633,23 +669,43 @@ function editCalendarEvent(eventId) {
 // ELIMINAR EVENTOS
 // =========================================
 
+// =========================================
+// CONFIRMACIÓN DE ELIMINACIÓN
+// =========================================
+
+let pendingDeleteEventId = null;
+
 function deleteCalendarEvent(eventId) {
   const event = calendarEvents.find(item => item.id === eventId);
 
   if (!event) return;
 
-  const confirmed = confirm(
-    `¿Seguro que quieres eliminar "${event.title}"?`
+  pendingDeleteEventId = eventId;
+
+  $('deleteEventTitle').textContent = event.title;
+  $('deleteEventModal').classList.remove('hidden');
+}
+
+function closeDeleteEventModal() {
+  $('deleteEventModal').classList.add('hidden');
+  pendingDeleteEventId = null;
+}
+
+function confirmDeleteCalendarEvent() {
+  if (!pendingDeleteEventId) return;
+
+  const eventId = pendingDeleteEventId;
+
+  calendarEvents = calendarEvents.filter(
+    item => item.id !== eventId
   );
 
-  if (!confirmed) return;
-
-  calendarEvents = calendarEvents.filter(item => item.id !== eventId);
-
   saveCalendarEvents();
-  renderCalendar();
 
-  alert('Evento eliminado correctamente.');
+  closeDeleteEventModal();
+  closeEventDetails();
+
+  renderCalendar();
 }
 
 function closeEventModal() {
@@ -825,6 +881,57 @@ function init() {
   $('eventModal')?.addEventListener('click', (event) => {
     if (event.target === $('eventModal')) {
       closeEventModal();
+    }
+  });
+
+  // Detalles de eventos
+  $('btnCloseEventDetail')?.addEventListener(
+    'click',
+    closeEventDetails
+  );
+
+  // Acciones desde los detalles del evento
+  $('btnEditEvent')?.addEventListener('click', () => {
+    if (!selectedCalendarEventId) return;
+
+    const eventId = selectedCalendarEventId;
+
+    closeEventDetails();
+    editCalendarEvent(eventId);
+  });
+
+  // Confirmación de eliminación
+  $('btnCloseDeleteModal')?.addEventListener(
+    'click',
+    closeDeleteEventModal
+  );
+
+  $('btnCancelDelete')?.addEventListener(
+    'click',
+    closeDeleteEventModal
+  );
+
+  $('btnConfirmDelete')?.addEventListener(
+    'click',
+    confirmDeleteCalendarEvent
+  );
+
+  // Cerrar al pulsar fuera de la ventana
+  $('deleteEventModal')?.addEventListener('click', (event) => {
+    if (event.target === $('deleteEventModal')) {
+      closeDeleteEventModal();
+    }
+  });
+
+  $('btnDeleteEvent')?.addEventListener('click', () => {
+    if (!selectedCalendarEventId) return;
+
+    deleteCalendarEvent(selectedCalendarEventId);
+  });
+
+  $('eventDetailModal')?.addEventListener('click', (event) => {
+    if (event.target === $('eventDetailModal')) {
+      closeEventDetails();
     }
   });
 
