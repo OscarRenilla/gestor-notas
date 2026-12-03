@@ -848,6 +848,33 @@ function closeEventModal() {
   $('eventModal').classList.add('hidden');
 }
 
+// =========================================
+// NOTIFICACIONES DE AULINK
+// =========================================
+
+function showToast(message, type = 'success') {
+  const toast = document.createElement('div');
+
+  toast.className = `aulink-toast ${type}`;
+  toast.textContent = message;
+
+  document.body.appendChild(toast);
+
+  // Mostrar la notificación.
+  requestAnimationFrame(() => {
+    toast.classList.add('show');
+  });
+
+  // Ocultarla después de 3 segundos.
+  setTimeout(() => {
+    toast.classList.remove('show');
+
+    setTimeout(() => {
+      toast.remove();
+    }, 300);
+  }, 3000);
+}
+
 function handleEventSubmit(event) {
   event.preventDefault();
 
@@ -858,7 +885,7 @@ function handleEventSubmit(event) {
   const description = $('eventDescription').value.trim();
 
   if (!title || !date) {
-    alert('Debes introducir un título y una fecha.');
+    showToast('Debes introducir un título y una fecha.', 'error');
     return;
   }
 
@@ -885,7 +912,10 @@ function handleEventSubmit(event) {
   closeEventModal();
   renderCalendar();
 
-  alert(id ? 'Evento actualizado correctamente.' : 'Evento guardado correctamente.');
+  showToast(
+    id ? 'Evento actualizado correctamente.' : 'Evento guardado correctamente.',
+    'success'
+  );
 }
 
 function handleFile(file) {

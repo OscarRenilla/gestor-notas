@@ -1413,3 +1413,54 @@ body {
   accent-color: #3b82f6;
   cursor: pointer;
 }
+
+/* =========================================
+   NOTIFICACIONES TOAST DE AULINK
+========================================= */
+
+.aulink-toast {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  z-index: 10000;
+  min-width: 260px;
+  max-width: 350px;
+  padding: 15px 20px;
+  border-radius: 12px;
+  background: #1e293b;
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 500;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+
+  opacity: 0;
+  transform: translateY(15px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.aulink-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.aulink-toast.success {
+  border-left: 4px solid #22c55e;
+}
+
+.aulink-toast.error {
+  border-left: 4px solid #ef4444;
+}
+
+.aulink-toast.info {
+  border-left: 4px solid #3b82f6;
+}
+
+/* Adaptación a móviles */
+@media (max-width: 600px) {
+  .aulink-toast {
+    left: 15px;
+    right: 15px;
+    bottom: 15px;
+    min-width: auto;
+  }
+}
