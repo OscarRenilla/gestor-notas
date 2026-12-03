@@ -33,22 +33,49 @@
         <p class="subtitle" id="lastUpdate">Sincroniza automáticamente con la extensión o carga un archivo .json / .csv
         </p>
       </div>
+
       <div class="header-actions">
+
         <button type="button" id="btnCalendar">
           <span>📅 Calendario</span>
         </button>
+
         <button type="button" id="btnSyncExtension" class="btn-primary" data-default-label="Sincronizar notas">
           <span class="sync-btn-label">Sincronizar notas</span>
         </button>
-        <button type="button" id="btnInstallHelp">Cómo añadir la extensión</button>
-        <label class="btn-upload">
-          <span>Cargar JSON / CSV</span>
-          <input type="file" id="fileInput" accept=".json,.csv" hidden />
-        </label>
-        <button id="btnToggleDates" class="hidden">Fechas trimestres</button>
-        <button id="btnExport" class="hidden">Exportar CSV</button>
-        <button id="btnClear" class="hidden">Limpiar</button>
+
+        <details class="header-options-menu">
+          <summary>⚙️ Datos / Opciones</summary>
+
+          <div class="header-options-content">
+
+            <label class="btn-upload">
+              <span>📂 Cargar JSON / CSV</span>
+              <input type="file" id="fileInput" accept=".json,.csv" hidden />
+            </label>
+
+            <button id="btnToggleDates" class="hidden">
+              📅 Fechas trimestres
+            </button>
+
+            <button id="btnExport" class="hidden">
+              📥 Exportar CSV
+            </button>
+
+            <button id="btnClear" class="hidden">
+              🗑️ Limpiar
+            </button>
+
+          </div>
+        </details>
+
+        <button type="button" id="btnInstallHelp" aria-label="Cómo añadir la extensión"
+          title="Cómo añadir la extensión">
+          ?
+        </button>
+
       </div>
+
     </header>
 
     <div id="syncBanner" class="sync-banner sync-banner-info hidden" role="status" aria-live="polite">
@@ -261,87 +288,78 @@
     <!-- Calendario académico -->
     <section id="calendarView" class="hidden">
 
-      <div class="calendar-header">
-        <div>
-          <h2>Calendario académico</h2>
-          <p class="subtitle">
-            Organiza tus entregas, exámenes y eventos.
-          </p>
+      <!-- Cabecera unificada del calendario -->
+      <div class="calendar-unified-header">
+
+        <div class="calendar-title-group">
+
+          <button type="button" id="btnBackToDashboard" class="calendar-back-button">
+            ← Notas
+          </button>
+
+          <h2>📅 Calendario académico</h2>
+
         </div>
 
-        <button type="button" id="btnBackToDashboard">
-          ← Volver a mis notas
-        </button>
+        <div class="calendar-month-controls">
+
+          <button type="button" id="btnPrevMonth" aria-label="Mes anterior">
+            ←
+          </button>
+
+          <h3 id="calendarMonth"></h3>
+
+          <button type="button" id="btnNextMonth" aria-label="Mes siguiente">
+            →
+          </button>
+
+          <button type="button" id="btnToday">
+            Hoy
+          </button>
+
+        </div>
+
         <button type="button" id="btnAddEvent" class="btn-primary">
           + Nuevo evento
         </button>
+
       </div>
 
-      <div class="calendar-toolbar">
-        <button type="button" id="btnPrevMonth">←</button>
+      <!-- Filtros interactivos del calendario -->
+      <div class="calendar-filter-chips">
 
-        <h3 id="calendarMonth"></h3>
+        <span class="calendar-filters-title">Filtros:</span>
 
-        <button type="button" id="btnNextMonth">→</button>
-
-        <button type="button" id="btnToday">Hoy</button>
-      </div>
-
-      <div class="calendar-legend">
-        <div class="legend-item">
-          <span class="legend-color academic-color"></span>
-          <span>Entregas académicas</span>
-        </div>
-
-        <div class="legend-item">
-          <span class="legend-color exam-color"></span>
-          <span>Exámenes</span>
-        </div>
-
-        <div class="legend-item">
-          <span class="legend-color study-color"></span>
-          <span>Estudio</span>
-        </div>
-
-        <div class="legend-item">
-          <span class="legend-color personal-color"></span>
-          <span>Personal</span>
-        </div>
-
-        <div class="legend-item">
-          <span class="legend-color reminder-color"></span>
-          <span>Recordatorios</span>
-        </div>
-      </div>
-
-      <!-- Filtros del calendario -->
-      <div class="calendar-filters">
-        <span class="calendar-filters-title">Mostrar:</span>
-
-        <label>
+        <label class="filter-chip academic-chip">
           <input type="checkbox" class="calendar-filter" value="academico" checked>
-          Entregas académicas
+          <span class="chip-dot"></span>
+          <span>Entregas</span>
         </label>
 
-        <label>
+        <label class="filter-chip exam-chip">
           <input type="checkbox" class="calendar-filter" value="examen" checked>
-          Exámenes
+          <span class="chip-dot"></span>
+          <span>Exámenes</span>
         </label>
 
-        <label>
+        <label class="filter-chip study-chip">
           <input type="checkbox" class="calendar-filter" value="estudio" checked>
-          Estudio
+          <span class="chip-dot"></span>
+          <span>Estudio</span>
         </label>
 
-        <label>
+        <label class="filter-chip personal-chip">
           <input type="checkbox" class="calendar-filter" value="personal" checked>
-          Personal
+          <span class="chip-dot"></span>
+          <span>Personal</span>
         </label>
 
-        <label>
+        <label class="filter-chip reminder-chip">
           <input type="checkbox" class="calendar-filter" value="recordatorio" checked>
-          Recordatorios
+          <span class="chip-dot"></span>
+          <span>Recordatorios</span>
         </label>
+
       </div>
 
       <div class="calendar-grid" id="calendarGrid">
