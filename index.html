@@ -287,6 +287,33 @@
         <button type="button" id="btnToday">Hoy</button>
       </div>
 
+      <div class="calendar-legend">
+        <div class="legend-item">
+          <span class="legend-color academic-color"></span>
+          <span>Entregas académicas</span>
+        </div>
+
+        <div class="legend-item">
+          <span class="legend-color exam-color"></span>
+          <span>Exámenes</span>
+        </div>
+
+        <div class="legend-item">
+          <span class="legend-color study-color"></span>
+          <span>Estudio</span>
+        </div>
+
+        <div class="legend-item">
+          <span class="legend-color personal-color"></span>
+          <span>Personal</span>
+        </div>
+
+        <div class="legend-item">
+          <span class="legend-color reminder-color"></span>
+          <span>Recordatorios</span>
+        </div>
+      </div>
+
       <div class="calendar-grid" id="calendarGrid">
 
         <div class="calendar-weekday">Lun</div>
@@ -364,6 +391,35 @@
             <div class="event-detail-field">
               <span>Descripción</span>
               <p id="detailEventDescription"></p>
+            </div>
+            <!-- Información académica de entregas -->
+            <div id="academicDetailInfo" class="hidden">
+
+              <div class="event-detail-field">
+                <span>Módulo</span>
+                <p id="detailEventModule"></p>
+              </div>
+
+              <div class="event-detail-field">
+                <span>Estado de la entrega</span>
+                <p id="detailEventStatus"></p>
+              </div>
+
+              <div class="event-detail-field">
+                <span>Calificación</span>
+                <p id="detailEventGrade"></p>
+              </div>
+
+              <div class="event-detail-field">
+                <span>Feedback del profesor</span>
+                <p id="detailEventFeedback"></p>
+              </div>
+
+              <div class="event-detail-field">
+                <span>Criterios de evaluación</span>
+                <p id="detailEventCriteria"></p>
+              </div>
+
             </div>
 
           </div>

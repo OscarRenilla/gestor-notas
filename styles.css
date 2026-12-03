@@ -999,6 +999,19 @@ body {
     overflow-wrap: anywhere;
 }
 
+/* Entregas académicas importadas */
+.academic-event {
+  background: rgba(59, 130, 246, 0.15);
+  border-left: 3px solid #3b82f6;
+  color: #2563eb;
+}
+
+/* Efecto al pasar el ratón */
+.academic-event:hover {
+  background: rgba(59, 130, 246, 0.25);
+  transform: translateY(-1px);
+}
+
 @media (max-width: 700px) {
     #calendarView {
         padding: 12px;
@@ -1291,4 +1304,79 @@ body {
 
 #btnConfirmDelete:hover {
     background: #b91c1c;
+}
+
+/* Leyenda del calendario */
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 18px 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #1e293b;
+  color: #f8fafc;
+}
+
+.calendar-legend .legend-item {
+  color: #f8fafc;
+}
+
+.calendar-legend .legend-item span {
+  color: #f8fafc;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.85rem;
+}
+
+.legend-color {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.academic-color {
+  background: #3b82f6;
+}
+
+.exam-color {
+  background: #ef4444;
+}
+
+.study-color {
+  background: #3b82f6;
+}
+
+.personal-color {
+  background: #a855f7;
+}
+
+.reminder-color {
+  background: #eab308;
+}
+
+/* Contador de eventos por día */
+.calendar-day-number {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.calendar-event-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 50%;
+  background: #3b82f6;
+  color: white;
+  font-size: 0.7rem;
+  font-weight: 700;
 }

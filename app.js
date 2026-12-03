@@ -502,7 +502,8 @@ function renderCalendar() {
 
     day.innerHTML = `
       <div class="calendar-day-number">
-        ${currentDate.getDate()}
+        <span>${currentDate.getDate()}</span>
+        <span class="calendar-event-count hidden"></span>
       </div>
     `;
 
@@ -514,9 +515,17 @@ function renderCalendar() {
 
     deliveries.forEach(record => {
       const event = document.createElement('div');
-      event.className = 'calendar-event';
+
+      event.className = 'calendar-event academic-event';
       event.textContent = `📚 ${record.Tarea}`;
       event.title = `${record.Asignatura} - ${record.Tarea}`;
+      event.style.cursor = 'pointer';
+
+      event.addEventListener('click', (clickEvent) => {
+        clickEvent.stopPropagation();
+        showDeliveryDetails(record);
+      });
+
       day.appendChild(event);
     });
 
@@ -553,6 +562,15 @@ function renderCalendar() {
 
       day.appendChild(eventElement);
     });
+
+    // Actualizar el contador de eventos del día.
+    const eventCount = deliveries.length + manualEvents.length;
+    const countElement = day.querySelector('.calendar-event-count');
+
+    if (eventCount > 0) {
+      countElement.textContent = eventCount;
+      countElement.classList.remove('hidden');
+    }
 
     grid.appendChild(day);
   }
@@ -600,6 +618,72 @@ function openEventModal() {
 }
 
 // =========================================
+// DETALLES DE ENTREGAS ACADÉMICAS
+// =========================================
+
+function showDeliveryDetails(record) {
+  selectedCalendarEventId = null;
+
+  // Ocultar las acciones de edición y eliminación.
+  $('btnEditEvent').classList.add('hidden');
+  $('btnDeleteEvent').classList.add('hidden');
+
+  // Mostrar la información académica.
+  $('academicDetailInfo').classList.remove('hidden');
+
+  // Formatear la fecha de entrega.
+  let formattedDate = 'Sin fecha';
+
+  if (record.FechaEntrega) {
+    const [year, month, day] = String(record.FechaEntrega)
+      .slice(0, 10)
+      .split('-');
+
+    formattedDate = new Date(
+      Number(year),
+      Number(month) - 1,
+      Number(day)
+    ).toLocaleDateString('es-ES', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    });
+  }
+
+  $('detailEventTitle').textContent = record.Tarea || 'Sin título';
+  $('detailEventDate').textContent = formattedDate;
+  $('detailEventType').textContent = 'Entrega académica';
+  $('detailEventDescription').textContent =
+    record.Asignatura || 'Sin asignatura';
+
+  $('detailEventModule').textContent = record.Modulo || 'Sin módulo';
+  $('detailEventStatus').textContent = record.Estado || 'Sin estado';
+
+  $('detailEventGrade').textContent =
+    record.NotaNum !== null && record.NotaNum !== undefined
+      ? record.NotaNum
+      : 'Sin calificación';
+
+  $('detailEventFeedback').textContent =
+    record.Feedback || 'Sin feedback';
+
+  const criteria = Array.isArray(record.Criterios)
+    ? record.Criterios
+    : [];
+
+  $('detailEventCriteria').textContent = criteria.length
+    ? criteria.map(item =>
+      typeof item === 'object'
+        ? JSON.stringify(item)
+        : String(item)
+    ).join('\n')
+    : 'Sin criterios de evaluación';
+
+  $('eventDetailModal').classList.remove('hidden');
+}
+
+// =========================================
 // MOSTRAR DETALLES DEL EVENTO
 // =========================================
 
@@ -607,6 +691,10 @@ function showEventDetails(eventId) {
   const event = calendarEvents.find(item => item.id === eventId);
 
   if (!event) return;
+
+  $('btnEditEvent').classList.remove('hidden');
+  $('btnDeleteEvent').classList.remove('hidden');
+  $('academicDetailInfo').classList.add('hidden');
 
   selectedCalendarEventId = event.id;
 
