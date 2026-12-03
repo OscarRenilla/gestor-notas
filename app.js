@@ -598,42 +598,6 @@ function saveCalendarEvents() {
 }
 
 function openEventModal() {
-  function editCalendarEvent(eventId) {
-    const event = calendarEvents.find(item => item.id === eventId);
-
-    if (!event) return;
-
-    $('eventId').value = event.id;
-    $('eventTitle').value = event.title;
-    $('eventDate').value = event.date;
-    $('eventType').value = event.type;
-    $('eventDescription').value = event.description || '';
-
-    $('eventModalTitle').textContent = 'Editar evento';
-
-    $('eventModal').classList.remove('hidden');
-    $('eventTitle').focus();
-  }
-
-  function deleteCalendarEvent(eventId) {
-    const event = calendarEvents.find(item => item.id === eventId);
-
-    if (!event) return;
-
-    const confirmed = confirm(
-      `¿Seguro que quieres eliminar "${event.title}"?`
-    );
-
-    if (!confirmed) return;
-
-    calendarEvents = calendarEvents.filter(item => item.id !== eventId);
-
-    saveCalendarEvents();
-    renderCalendar();
-
-    alert('Evento eliminado correctamente.');
-  }
-
   $('eventForm').reset();
   $('eventId').value = '';
 
@@ -642,6 +606,50 @@ function openEventModal() {
 
   $('eventModal').classList.remove('hidden');
   $('eventTitle').focus();
+}
+
+// =========================================
+// EDITAR EVENTOS
+// =========================================
+
+function editCalendarEvent(eventId) {
+  const event = calendarEvents.find(item => item.id === eventId);
+
+  if (!event) return;
+
+  $('eventId').value = event.id;
+  $('eventTitle').value = event.title;
+  $('eventDate').value = event.date;
+  $('eventType').value = event.type;
+  $('eventDescription').value = event.description || '';
+
+  $('eventModalTitle').textContent = 'Editar evento';
+
+  $('eventModal').classList.remove('hidden');
+  $('eventTitle').focus();
+}
+
+// =========================================
+// ELIMINAR EVENTOS
+// =========================================
+
+function deleteCalendarEvent(eventId) {
+  const event = calendarEvents.find(item => item.id === eventId);
+
+  if (!event) return;
+
+  const confirmed = confirm(
+    `¿Seguro que quieres eliminar "${event.title}"?`
+  );
+
+  if (!confirmed) return;
+
+  calendarEvents = calendarEvents.filter(item => item.id !== eventId);
+
+  saveCalendarEvents();
+  renderCalendar();
+
+  alert('Evento eliminado correctamente.');
 }
 
 function closeEventModal() {
