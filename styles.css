@@ -1741,3 +1741,76 @@ html {
   overflow-y: scroll;
   scrollbar-gutter: stable;
 }
+
+
+/* Búsqueda global del calendario */
+.calendar-search {
+  position: relative;
+  margin-bottom: 16px;
+  width: 100%;
+}
+
+.calendar-search .field {
+  margin-bottom: 0;
+}
+
+.calendar-search input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.calendar-search-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 320px;
+  overflow-y: auto;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.calendar-search-results.hidden {
+  display: none;
+}
+
+.calendar-search-result {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 11px 14px;
+  border-bottom: 1px solid #334155;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.calendar-search-result:last-child {
+  border-bottom: none;
+}
+
+.calendar-search-result:hover,
+.calendar-search-result:focus {
+  background: #334155;
+  outline: none;
+}
+
+.calendar-search-result-title {
+  color: #f8fafc;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.calendar-search-result-meta {
+  color: #94a3b8;
+  font-size: 0.78rem;
+}
+
+.calendar-search-empty {
+  padding: 14px;
+  color: #94a3b8;
+  font-size: 0.85rem;
+  text-align: center;
+}

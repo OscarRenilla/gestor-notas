@@ -298,6 +298,145 @@ function applyFilters() {
   renderTable();
 }
 
+
+function searchCalendarEvents() {
+  const input = $('calendarSearchInput');
+  const resultsContainer = $('calendarSearchResults');
+
+  if (!input || !resultsContainer) return;
+
+  const normalizeText = (value) => {
+    return String(value || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim();
+  };
+
+  const query = normalizeText(input.value);
+
+  resultsContainer.innerHTML = '';
+
+  if (!query) {
+    resultsContainer.classList.add('hidden');
+    return;
+  }
+
+  const results = [];
+
+  // Buscar entregas académicas en todos los trimestres.
+  if (activeCalendarFilters.academico) {
+    allRecords.forEach(record => {
+      const searchableText = normalizeText(
+        `${record.Tarea} ${record.Asignatura} ${record.Modulo}`
+      );
+
+      const dateKey = String(record.FechaEntrega || '').slice(0, 10);
+
+      if (searchableText.includes(query) && dateKey) {
+        results.push({
+          kind: 'academic',
+          title: record.Tarea || 'Entrega académica',
+          subtitle: record.Asignatura || record.Modulo || 'Sin asignatura',
+          date: dateKey,
+          record
+        });
+      }
+    });
+  }
+
+  // Buscar eventos manuales de todas las fechas.
+  calendarEvents.forEach(event => {
+    if (activeCalendarFilters[event.type] !== true) return;
+
+    const searchableText = normalizeText(
+      `${event.title} ${event.description}`
+    );
+
+    if (searchableText.includes(query)) {
+      results.push({
+        kind: 'manual',
+        title: event.title,
+        subtitle: event.description || event.type,
+        date: event.date,
+        event
+      });
+    }
+  });
+
+  // Ordenar resultados por fecha.
+  results.sort((a, b) => a.date.localeCompare(b.date));
+
+  resultsContainer.classList.remove('hidden');
+
+  if (results.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'calendar-search-empty';
+    empty.textContent = 'No se encontraron resultados.';
+    resultsContainer.appendChild(empty);
+    return;
+  }
+
+  // Crear cada resultado.
+  results.forEach(result => {
+    const item = document.createElement('div');
+
+    item.className = 'calendar-search-result';
+    item.tabIndex = 0;
+    item.setAttribute('role', 'button');
+
+    const title = document.createElement('span');
+    title.className = 'calendar-search-result-title';
+    title.textContent = result.title;
+
+    const date = new Date(`${result.date}T12:00:00`);
+
+    const formattedDate = Number.isNaN(date.getTime())
+      ? result.date
+      : date.toLocaleDateString('es-ES', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+
+    const meta = document.createElement('span');
+    meta.className = 'calendar-search-result-meta';
+
+    const category = result.kind === 'academic'
+      ? '📚 Entrega'
+      : `📌 ${result.event.type}`;
+
+    meta.textContent = `${category} · ${result.subtitle} · ${formattedDate}`;
+
+    item.appendChild(title);
+    item.appendChild(meta);
+
+    const openResult = () => {
+      calendarDate = new Date(`${result.date}T12:00:00`);
+
+      renderCalendar();
+      resultsContainer.classList.add('hidden');
+
+      if (result.kind === 'academic') {
+        showDeliveryDetails(result.record);
+      } else {
+        showEventDetails(result.event.id);
+      }
+    };
+
+    item.addEventListener('click', openResult);
+
+    item.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openResult();
+      }
+    });
+
+    resultsContainer.appendChild(item);
+  });
+}
+
 function sortRecords() {
   const { key, asc } = sortState;
   filteredRecords.sort((a, b) => {
@@ -951,6 +1090,25 @@ function init() {
   loadCalendarEvents();
   loadCalendarFilters();
 
+  // Cerrar el menú de opciones al hacer clic fuera
+  const optionsMenu = document.querySelector('.header-options-menu');
+
+  document.addEventListener('click', (event) => {
+    if (
+      optionsMenu &&
+      !optionsMenu.contains(event.target)
+    ) {
+      optionsMenu.removeAttribute('open');
+    }
+  });
+
+  // Cerrar el menú al pulsar Escape
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && optionsMenu) {
+      optionsMenu.removeAttribute('open');
+    }
+  });
+
   // Detectar disponibilidad de la extensión de Chrome
   window.addEventListener('gestor-notas:extension-ready', event => {
     const detail = event.detail || {};
@@ -1052,9 +1210,13 @@ function init() {
 
       saveCalendarFilters();
       renderCalendar();
+      searchCalendarEvents();
     });
 
   });
+
+  // Búsqueda global del calendario
+  $('calendarSearchInput')?.addEventListener('input', searchCalendarEvents);
 
   // Gestión de eventos manuales
   $('btnAddEvent')?.addEventListener('click', openEventModal);
