@@ -9,10 +9,13 @@ import {
 
 const STORAGE_KEY = 'thepower_grades_data_v3';
 const DATES_KEY = 'thepower_term_dates_v1';
+const CALENDAR_EVENTS_KEY = 'aulink_calendar_events_v1';
 
+let calendarEvents = [];
 let allRecords = [];
 let filteredRecords = [];
 let activeTerm = '';
+let calendarDate = new Date();
 let sortState = { key: 'FechaTimestamp', asc: false };
 let extensionState = {
   available: false,
@@ -429,6 +432,261 @@ function openInstallModal() {
 function closeInstallModal() {
   $('installModal')?.classList.add('hidden');
 }
+// =========================================
+// CALENDARIO ACADÉMICO
+// =========================================
+
+function showCalendar() {
+  $('onboarding').classList.add('hidden');
+  $('dashboard').classList.add('hidden');
+  $('calendarView').classList.remove('hidden');
+
+  renderCalendar();
+}
+
+function showDashboard() {
+  $('calendarView').classList.add('hidden');
+
+  if (allRecords.length > 0) {
+    $('dashboard').classList.remove('hidden');
+  } else {
+    $('onboarding').classList.remove('hidden');
+  }
+}
+
+function getLocalDateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+
+  return `${year}-${month}-${day}`;
+}
+
+function renderCalendar() {
+  const grid = $('calendarGrid');
+
+  // Mantener los encabezados de los días de la semana.
+  grid.querySelectorAll('.calendar-day').forEach(day => day.remove());
+
+  const year = calendarDate.getFullYear();
+  const month = calendarDate.getMonth();
+
+  $('calendarMonth').textContent = calendarDate.toLocaleDateString('es-ES', {
+    month: 'long',
+    year: 'numeric'
+  });
+
+  const firstDay = new Date(year, month, 1);
+  const startDay = (firstDay.getDay() + 6) % 7;
+
+  const startDate = new Date(year, month, 1 - startDay);
+  const todayKey = getLocalDateKey(new Date());
+
+  for (let i = 0; i < 42; i++) {
+    const currentDate = new Date(startDate);
+    currentDate.setDate(startDate.getDate() + i);
+
+    const dateKey = getLocalDateKey(currentDate);
+    const day = document.createElement('div');
+
+    day.className = 'calendar-day';
+
+    if (currentDate.getMonth() !== month) {
+      day.classList.add('other-month');
+    }
+
+    if (dateKey === todayKey) {
+      day.classList.add('today');
+    }
+
+    day.innerHTML = `
+      <div class="calendar-day-number">
+        ${currentDate.getDate()}
+      </div>
+    `;
+
+    // Mostrar entregas que tengan una fecha de entrega válida.
+    const deliveries = allRecords.filter(record => {
+      if (!record.FechaEntrega) return false;
+      return String(record.FechaEntrega).slice(0, 10) === dateKey;
+    });
+
+    deliveries.forEach(record => {
+      const event = document.createElement('div');
+      event.className = 'calendar-event';
+      event.textContent = `📚 ${record.Tarea}`;
+      event.title = `${record.Asignatura} - ${record.Tarea}`;
+      day.appendChild(event);
+    });
+
+    // Mostrar eventos creados manualmente
+    const manualEvents = calendarEvents.filter(event => {
+      return event.date === dateKey;
+    });
+
+    manualEvents.forEach(manualEvent => {
+      const eventElement = document.createElement('div');
+
+      eventElement.className = `calendar-event manual-event ${manualEvent.type}`;
+
+      const icons = {
+        examen: '📝',
+        estudio: '📖',
+        personal: '👤',
+        recordatorio: '🔔'
+      };
+
+      eventElement.textContent =
+        `${icons[manualEvent.type] || '📌'} ${manualEvent.title}`;
+
+      eventElement.title = manualEvent.description
+        ? `${manualEvent.title} - ${manualEvent.description}`
+        : manualEvent.title;
+
+      eventElement.style.cursor = 'pointer';
+
+      eventElement.addEventListener('click', (event) => {
+        event.stopPropagation();
+
+        const action = confirm(
+          `¿Quieres editar "${manualEvent.title}"?\n\n` +
+          'Aceptar: editar\nCancelar: eliminar'
+        );
+
+        if (action) {
+          editCalendarEvent(manualEvent.id);
+        } else {
+          deleteCalendarEvent(manualEvent.id);
+        }
+      });
+
+      day.appendChild(eventElement);
+    });
+
+    grid.appendChild(day);
+  }
+}
+
+function changeCalendarMonth(amount) {
+  calendarDate.setMonth(calendarDate.getMonth() + amount);
+  renderCalendar();
+}
+
+// =========================================
+// GESTIÓN DE EVENTOS MANUALES
+// =========================================
+
+function loadCalendarEvents() {
+  try {
+    const savedEvents = localStorage.getItem(CALENDAR_EVENTS_KEY);
+    calendarEvents = savedEvents ? JSON.parse(savedEvents) : [];
+
+    if (!Array.isArray(calendarEvents)) {
+      calendarEvents = [];
+    }
+  } catch (error) {
+    console.error('Error al cargar los eventos:', error);
+    calendarEvents = [];
+  }
+}
+
+function saveCalendarEvents() {
+  localStorage.setItem(
+    CALENDAR_EVENTS_KEY,
+    JSON.stringify(calendarEvents)
+  );
+}
+
+function openEventModal() {
+  function editCalendarEvent(eventId) {
+    const event = calendarEvents.find(item => item.id === eventId);
+
+    if (!event) return;
+
+    $('eventId').value = event.id;
+    $('eventTitle').value = event.title;
+    $('eventDate').value = event.date;
+    $('eventType').value = event.type;
+    $('eventDescription').value = event.description || '';
+
+    $('eventModalTitle').textContent = 'Editar evento';
+
+    $('eventModal').classList.remove('hidden');
+    $('eventTitle').focus();
+  }
+
+  function deleteCalendarEvent(eventId) {
+    const event = calendarEvents.find(item => item.id === eventId);
+
+    if (!event) return;
+
+    const confirmed = confirm(
+      `¿Seguro que quieres eliminar "${event.title}"?`
+    );
+
+    if (!confirmed) return;
+
+    calendarEvents = calendarEvents.filter(item => item.id !== eventId);
+
+    saveCalendarEvents();
+    renderCalendar();
+
+    alert('Evento eliminado correctamente.');
+  }
+
+  $('eventForm').reset();
+  $('eventId').value = '';
+
+  $('eventModalTitle').textContent = 'Nuevo evento';
+  $('eventDate').value = getLocalDateKey(new Date());
+
+  $('eventModal').classList.remove('hidden');
+  $('eventTitle').focus();
+}
+
+function closeEventModal() {
+  $('eventModal').classList.add('hidden');
+}
+
+function handleEventSubmit(event) {
+  event.preventDefault();
+
+  const id = $('eventId').value;
+  const title = $('eventTitle').value.trim();
+  const date = $('eventDate').value;
+  const type = $('eventType').value;
+  const description = $('eventDescription').value.trim();
+
+  if (!title || !date) {
+    alert('Debes introducir un título y una fecha.');
+    return;
+  }
+
+  if (id) {
+    const existingEvent = calendarEvents.find(item => item.id === id);
+
+    if (!existingEvent) return;
+
+    existingEvent.title = title;
+    existingEvent.date = date;
+    existingEvent.type = type;
+    existingEvent.description = description;
+  } else {
+    calendarEvents.push({
+      id: crypto.randomUUID(),
+      title,
+      date,
+      type,
+      description
+    });
+  }
+
+  saveCalendarEvents();
+  closeEventModal();
+  renderCalendar();
+
+  alert(id ? 'Evento actualizado correctamente.' : 'Evento guardado correctamente.');
+}
 
 function handleFile(file) {
   if (!file) return;
@@ -460,6 +718,8 @@ function handleFile(file) {
 }
 
 function init() {
+  loadCalendarEvents();
+
   // Detectar disponibilidad de la extensión de Chrome
   window.addEventListener('gestor-notas:extension-ready', event => {
     const detail = event.detail || {};
@@ -526,9 +786,40 @@ function init() {
   });
 
   $('btnSyncExtension')?.addEventListener('click', triggerOneClickSync);
+  // Navegación del calendario
+  $('btnCalendar')?.addEventListener('click', showCalendar);
+  $('btnBackToDashboard')?.addEventListener('click', showDashboard);
+
+  $('btnPrevMonth')?.addEventListener('click', () => {
+    changeCalendarMonth(-1);
+  });
+
+  $('btnNextMonth')?.addEventListener('click', () => {
+    changeCalendarMonth(1);
+  });
+
+  $('btnToday')?.addEventListener('click', () => {
+    calendarDate = new Date();
+    renderCalendar();
+  });
   $('btnOnboardingSync')?.addEventListener('click', triggerOneClickSync);
   $('btnInstallHelp')?.addEventListener('click', openInstallModal);
   $('btnCloseSyncBanner')?.addEventListener('click', hideSyncBanner);
+
+  // Gestión de eventos manuales
+  $('btnAddEvent')?.addEventListener('click', openEventModal);
+
+  $('btnCloseEventModal')?.addEventListener('click', closeEventModal);
+  $('btnCancelEvent')?.addEventListener('click', closeEventModal);
+
+  $('eventForm')?.addEventListener('submit', handleEventSubmit);
+
+  $('eventModal')?.addEventListener('click', (event) => {
+    if (event.target === $('eventModal')) {
+      closeEventModal();
+    }
+  });
+
   // Restaurar fechas de corte guardadas
   const savedDates = localStorage.getItem(DATES_KEY);
   if (savedDates) {
@@ -537,7 +828,7 @@ function init() {
       if (d.t1) $('dateT1').value = d.t1;
       if (d.t2) $('dateT2').value = d.t2;
       if (d.t3) $('dateT3').value = d.t3;
-    } catch {}
+    } catch { }
   }
 
   // Pestañas de trimestre
@@ -657,7 +948,7 @@ function init() {
           savedDate: parsed.date || null
         });
       }
-    } catch {}
+    } catch { }
   }
 
   // evento para el botón Copiar script (alternativa manual)

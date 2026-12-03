@@ -5,20 +5,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="app-id" content="gestor-notas" />
-  <title>Gestor de Notas — ThePower</title>
+  <title>Aulink — ThePower</title>
   <link rel="stylesheet" href="styles.css?v=20261201b" />
-  <meta name="description" content="Portfolio personal de Óscar Renilla Rodríguez - DAM, Ciberseguridad e Inteligencia Artificial" />
-  <meta name="keywords" content="gestor de notas, calculadora de notas, seguimiento académico, notas ThePower, ThePowerMBA, Prometeo, DAM, calificaciones, media ponderada, expediente académico, exportar notas CSV, extensión navegador notas, Óscar Renilla">
+  <meta name="description"
+    content="Portfolio personal de Óscar Renilla Rodríguez - DAM, Ciberseguridad e Inteligencia Artificial" />
+  <meta name="keywords"
+    content="Aulink, gestor de notas, calculadora de notas, seguimiento académico, notas ThePower, ThePowerMBA, Prometeo, DAM, calificaciones, media ponderada, expediente académico, exportar notas CSV, extensión navegador notas, Óscar Renilla">
   <meta name="author" content="Óscar Renilla" />
-  <link
-      rel="icon"
-      type="image/svg+xml"
-      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f172a'/><path d='M50 24L18 40l32 16 32-16-32-16z' fill='%2338bdf8'/><path d='M28 46v16c0 6 10 12 22 12s22-6 22-12V46L50 57 28 46z' fill='%230284c7'/><path d='M82 40v22' stroke='%23facc15' stroke-width='5' stroke-linecap='round'/><circle cx='82' cy='64' r='4' fill='%23facc15'/></svg>"
-    />
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f172a'/><path d='M50 24L18 40l32 16 32-16-32-16z' fill='%2338bdf8'/><path d='M28 46v16c0 6 10 12 22 12s22-6 22-12V46L50 57 28 46z' fill='%230284c7'/><path d='M82 40v22' stroke='%23facc15' stroke-width='5' stroke-linecap='round'/><circle cx='82' cy='64' r='4' fill='%23facc15'/></svg>" />
 
   <!-- Conectar las estadísticas de vercel (Analytics) -->
   <script>
-  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -28,12 +27,16 @@
     <header>
       <div>
         <div class="title-row">
-          <h1>Gestor de Notas</h1>
+          <h1>Aulink</h1>
           <span id="extensionStatusBadge" class="ext-badge ext-badge-warn">Extensión no detectada</span>
         </div>
-        <p class="subtitle" id="lastUpdate">Sincroniza automáticamente con la extensión o carga un archivo .json / .csv</p>
+        <p class="subtitle" id="lastUpdate">Sincroniza automáticamente con la extensión o carga un archivo .json / .csv
+        </p>
       </div>
       <div class="header-actions">
+        <button type="button" id="btnCalendar">
+          <span>📅 Calendario</span>
+        </button>
         <button type="button" id="btnSyncExtension" class="btn-primary" data-default-label="Sincronizar notas">
           <span class="sync-btn-label">Sincronizar notas</span>
         </button>
@@ -51,8 +54,10 @@
     <div id="syncBanner" class="sync-banner sync-banner-info hidden" role="status" aria-live="polite">
       <span id="syncBannerText"></span>
       <div class="sync-banner-actions">
-        <a id="syncBannerAction" class="btn-banner-link hidden" href="https://app.thepowermba.com/" target="_blank" rel="noopener">Abrir ThePower</a>
-        <button type="button" id="btnCloseSyncBanner" class="btn-banner-close" aria-label="Cerrar aviso">&times;</button>
+        <a id="syncBannerAction" class="btn-banner-link hidden" href="https://app.thepowermba.com/" target="_blank"
+          rel="noopener">Abrir ThePower</a>
+        <button type="button" id="btnCloseSyncBanner" class="btn-banner-close"
+          aria-label="Cerrar aviso">&times;</button>
       </div>
     </div>
 
@@ -79,11 +84,15 @@
         <div class="guide-header">
           <div>
             <h2>Sincronización automática en un clic</h2>
-            <p class="subtitle" id="onboardingExtHint">Instala la extensión de Chrome incluida en la carpeta <code>extension/</code> para sincronizar tus notas en un clic.</p>
+            <p class="subtitle" id="onboardingExtHint">Instala la extensión de Chrome incluida en la carpeta
+              <code>extension/</code> para sincronizar tus notas en un clic.
+            </p>
           </div>
           <div class="sync-hero-actions">
-            <a href="https://app.thepowermba.com/" target="_blank" rel="noopener" class="btn-link-secondary">Abrir ThePower</a>
-            <button type="button" id="btnOnboardingSync" class="btn-primary" data-default-label="Sincronizar notas ahora">
+            <a href="https://app.thepowermba.com/" target="_blank" rel="noopener" class="btn-link-secondary">Abrir
+              ThePower</a>
+            <button type="button" id="btnOnboardingSync" class="btn-primary"
+              data-default-label="Sincronizar notas ahora">
               <span class="sync-btn-label">Sincronizar notas ahora</span>
             </button>
           </div>
@@ -92,28 +101,38 @@
         <div id="onboardingInstallGuide" class="install-guide-box">
           <div class="install-guide-header">
             <h3>Cómo añadir la extensión en Google Chrome</h3>
-            <a href="https://github.com/OscarRenilla/gestor-notas/archive/refs/heads/main.zip" target="_blank" rel="noopener" class="btn-link-secondary">Descargar carpeta (.zip)</a>
+            <a href="https://github.com/OscarRenilla/gestor-notas/archive/refs/heads/main.zip" target="_blank"
+              rel="noopener" class="btn-link-secondary">Descargar carpeta (.zip)</a>
           </div>
           <ol class="guide-steps">
             <li>
-              <strong>Descarga el proyecto:</strong> pulsa <strong>Descargar carpeta (.zip)</strong> (o clona el <a href="https://github.com/OscarRenilla/gestor-notas" target="_blank" rel="noopener">repositorio en GitHub</a>) y descomprímelo en una ubicación fija de tu ordenador (por ejemplo en <em>Documentos</em>). <strong>No borres esa carpeta</strong> después de añadirla.
+              <strong>Descarga el proyecto:</strong> pulsa <strong>Descargar carpeta (.zip)</strong> (o clona el <a
+                href="https://github.com/OscarRenilla/gestor-notas" target="_blank" rel="noopener">repositorio en
+                GitHub</a>) y descomprímelo en una ubicación fija de tu ordenador (por ejemplo en <em>Documentos</em>).
+              <strong>No borres esa carpeta</strong> después de añadirla.
             </li>
             <li>
-              <strong>Abre las extensiones de Chrome:</strong> abre una pestaña nueva y pega <code>chrome://extensions</code> en la barra de direcciones
+              <strong>Abre las extensiones de Chrome:</strong> abre una pestaña nueva y pega
+              <code>chrome://extensions</code> en la barra de direcciones
               <button type="button" class="btn-inline-copy" data-copy-chrome-url>Copiar chrome://extensions</button>.
             </li>
             <li>
-              <strong>Activa el Modo de desarrollador:</strong> en la esquina superior derecha de Chrome, activa el interruptor <strong>Modo de desarrollador</strong>.
+              <strong>Activa el Modo de desarrollador:</strong> en la esquina superior derecha de Chrome, activa el
+              interruptor <strong>Modo de desarrollador</strong>.
             </li>
             <li>
-              <strong>Carga la extensión:</strong> pulsa <strong>Cargar descomprimida</strong> (arriba a la izquierda) y selecciona la carpeta <code>extension</code> que está dentro de la carpeta que descomprimiste.
+              <strong>Carga la extensión:</strong> pulsa <strong>Cargar descomprimida</strong> (arriba a la izquierda) y
+              selecciona la carpeta <code>extension</code> que está dentro de la carpeta que descomprimiste.
             </li>
             <li>
-              <strong>Listo para sincronizar:</strong> recarga esta página (el indicador cambiará a verde), abre <a href="https://app.thepowermba.com/" target="_blank" rel="noopener">app.thepowermba.com</a> en la pantalla de tus tareas/entregas y pulsa <strong>Sincronizar notas</strong>.
+              <strong>Listo para sincronizar:</strong> recarga esta página (el indicador cambiará a verde), abre <a
+                href="https://app.thepowermba.com/" target="_blank" rel="noopener">app.thepowermba.com</a> en la
+              pantalla de tus tareas/entregas y pulsa <strong>Sincronizar notas</strong>.
             </li>
           </ol>
           <p class="install-tip">
-            Si el navegador te avisa o más adelante actualizas la carpeta, pulsa el icono de recargar (↻) dentro de la tarjeta de la extensión en <code>chrome://extensions</code>.
+            Si el navegador te avisa o más adelante actualizas la carpeta, pulsa el icono de recargar (↻) dentro de la
+            tarjeta de la extensión en <code>chrome://extensions</code>.
           </p>
         </div>
       </div>
@@ -138,8 +157,10 @@
             <li>Inicia sesión en <a href="https://app.thepowermba.com/" target="_blank"
                 rel="noopener">app.thepowermba.com</a> y entra en la pantalla donde aparecen tus tareas/entregas.</li>
             <li>Abre las herramientas de desarrollador pulsando <strong>F12</strong> (o clic derecho →
-              <em>Inspeccionar</em>) y ve a la pestaña <strong>Console</strong>.</li>
-            <li>Haz clic en <strong>Copiar script</strong>, pégalo en la consola y pulsa <strong>Enter</strong> (si Chrome
+              <em>Inspeccionar</em>) y ve a la pestaña <strong>Console</strong>.
+            </li>
+            <li>Haz clic en <strong>Copiar script</strong>, pégalo en la consola y pulsa <strong>Enter</strong> (si
+              Chrome
               te pide confirmación, escribe <code>allow pasting</code> antes).</li>
             <li>Se descargará automáticamente un archivo <code>notas_thepower_AAAA-MM-DD.json</code>. Arrástralo al
               recuadro de arriba.</li>
@@ -235,7 +256,86 @@
 })();</code></pre>
         </details>
       </div>
+
     </section>
+    <!-- Calendario académico -->
+    <section id="calendarView" class="hidden">
+
+      <div class="calendar-header">
+        <div>
+          <h2>Calendario académico</h2>
+          <p class="subtitle">
+            Organiza tus entregas, exámenes y eventos.
+          </p>
+        </div>
+
+        <button type="button" id="btnBackToDashboard">
+          ← Volver a mis notas
+        </button>
+        <button type="button" id="btnAddEvent" class="btn-primary">
+          + Nuevo evento
+        </button>
+      </div>
+
+      <div class="calendar-toolbar">
+        <button type="button" id="btnPrevMonth">←</button>
+
+        <h3 id="calendarMonth"></h3>
+
+        <button type="button" id="btnNextMonth">→</button>
+
+        <button type="button" id="btnToday">Hoy</button>
+      </div>
+
+      <div class="calendar-grid" id="calendarGrid">
+
+        <div class="calendar-weekday">Lun</div>
+        <div class="calendar-weekday">Mar</div>
+        <div class="calendar-weekday">Mié</div>
+        <div class="calendar-weekday">Jue</div>
+        <div class="calendar-weekday">Vie</div>
+        <div class="calendar-weekday">Sáb</div>
+        <div class="calendar-weekday">Dom</div>
+
+      </div>
+
+      <!-- Modal para crear eventos -->
+      <div id="eventModal" class="modal-overlay hidden">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 id="eventModalTitle">Nuevo evento</h2>
+            <button type="button" id="btnCloseEventModal">✕</button>
+          </div>
+
+          <form id="eventForm">
+            <input type="hidden" id="eventId">
+
+            <label for="eventTitle">Título</label>
+            <input type="text" id="eventTitle" placeholder="Ej. Examen de programación" maxlength="100" required>
+
+            <label for="eventDate">Fecha</label>
+            <input type="date" id="eventDate" required>
+
+            <label for="eventType">Tipo de evento</label>
+            <select id="eventType" required>
+              <option value="examen">Examen</option>
+              <option value="estudio">Estudio</option>
+              <option value="personal">Personal</option>
+              <option value="recordatorio">Recordatorio</option>
+            </select>
+
+            <label for="eventDescription">Descripción (opcional)</label>
+            <textarea id="eventDescription" rows="3" maxlength="500" placeholder="Detalles del evento..."></textarea>
+
+            <div class="event-form-actions">
+              <button type="button" id="btnCancelEvent">Cancelar</button>
+              <button type="submit" class="btn-primary">Guardar evento</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
 
     <!-- Dashboard principal -->
     <main id="dashboard" class="hidden">
@@ -373,23 +473,26 @@
       <div id="installModalBody"></div>
     </div>
   </div>
-  
+
   <footer class="app-footer">
-  <div class="footer-content">
-    <span>Desarrollado por <strong>Óscar Renilla Rodríguez</strong></span>
-    <span class="footer-separator">•</span>
-    <a href="https://github.com/OscarRenilla/gestor-notas" target="_blank" rel="noopener noreferrer" aria-label="Repositorio en GitHub">
-      <svg height="16" width="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path>
-      </svg>
-      <span>GitHub Repo</span>
-    </a>
-    <span class="footer-separator">•</span>
-    <a href="https://github.com/OscarRenilla" target="_blank" rel="noopener noreferrer">@OscarRenilla</a>
-  </div>
-</footer>
-  
-<script type="module" src="app.js?v=20261201b"></script>
+    <div class="footer-content">
+      <span>Desarrollado por <strong>Óscar Renilla Rodríguez</strong></span>
+      <span class="footer-separator">•</span>
+      <a href="https://github.com/OscarRenilla/gestor-notas" target="_blank" rel="noopener noreferrer"
+        aria-label="Repositorio en GitHub">
+        <svg height="16" width="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path
+            d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z">
+          </path>
+        </svg>
+        <span>GitHub Repo</span>
+      </a>
+      <span class="footer-separator">•</span>
+      <a href="https://github.com/OscarRenilla" target="_blank" rel="noopener noreferrer">@OscarRenilla</a>
+    </div>
+  </footer>
+
+  <script type="module" src="app.js?v=20261201b"></script>
 
 </body>
 
