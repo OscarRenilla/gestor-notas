@@ -10,6 +10,7 @@ import {
 const STORAGE_KEY = 'thepower_grades_data_v3';
 const DATES_KEY = 'thepower_term_dates_v1';
 const CALENDAR_EVENTS_KEY = 'aulink_calendar_events_v1';
+const CALENDAR_FILTERS_KEY = 'aulink_calendar_filters_v1';
 
 let calendarEvents = [];
 let selectedCalendarEventId = null;
@@ -615,6 +616,37 @@ function loadCalendarEvents() {
   }
 }
 
+// =========================================
+// PERSISTENCIA DE FILTROS DEL CALENDARIO
+// =========================================
+
+function loadCalendarFilters() {
+  try {
+    const savedFilters = localStorage.getItem(CALENDAR_FILTERS_KEY);
+
+    if (savedFilters) {
+      const parsedFilters = JSON.parse(savedFilters);
+
+      activeCalendarFilters = {
+        academico: parsedFilters.academico !== false,
+        examen: parsedFilters.examen !== false,
+        estudio: parsedFilters.estudio !== false,
+        personal: parsedFilters.personal !== false,
+        recordatorio: parsedFilters.recordatorio !== false
+      };
+    }
+  } catch (error) {
+    console.error('Error al cargar los filtros:', error);
+  }
+}
+
+function saveCalendarFilters() {
+  localStorage.setItem(
+    CALENDAR_FILTERS_KEY,
+    JSON.stringify(activeCalendarFilters)
+  );
+}
+
 function saveCalendarEvents() {
   localStorage.setItem(
     CALENDAR_EVENTS_KEY,
@@ -887,6 +919,7 @@ function handleFile(file) {
 
 function init() {
   loadCalendarEvents();
+  loadCalendarFilters();
 
   // Detectar disponibilidad de la extensión de Chrome
   window.addEventListener('gestor-notas:extension-ready', event => {
@@ -979,11 +1012,18 @@ function init() {
   // =========================================
 
   document.querySelectorAll('.calendar-filter').forEach(filter => {
+
+    // Recuperar el estado guardado.
+    filter.checked = activeCalendarFilters[filter.value] !== false;
+
+    // Guardar los cambios cuando el usuario modifica un filtro.
     filter.addEventListener('change', () => {
       activeCalendarFilters[filter.value] = filter.checked;
 
+      saveCalendarFilters();
       renderCalendar();
     });
+
   });
 
   // Gestión de eventos manuales
