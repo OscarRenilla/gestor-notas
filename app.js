@@ -26,6 +26,15 @@ let extensionState = {
 let isSyncing = false;
 let syncTimeoutId = null;
 
+// Filtros activos del calendario
+let activeCalendarFilters = {
+  academico: true,
+  examen: true,
+  estudio: true,
+  personal: true,
+  recordatorio: true
+};
+
 const $ = id => document.getElementById(id);
 
 function getTermCutoffs() {
@@ -509,7 +518,11 @@ function renderCalendar() {
 
     // Mostrar entregas que tengan una fecha de entrega válida.
     const deliveries = allRecords.filter(record => {
+      // Comprobar si las entregas académicas están activadas.
+      if (!activeCalendarFilters.academico) return false;
+
       if (!record.FechaEntrega) return false;
+
       return String(record.FechaEntrega).slice(0, 10) === dateKey;
     });
 
@@ -531,7 +544,10 @@ function renderCalendar() {
 
     // Mostrar eventos creados manualmente
     const manualEvents = calendarEvents.filter(event => {
-      return event.date === dateKey;
+      return (
+        event.date === dateKey &&
+        activeCalendarFilters[event.type] === true
+      );
     });
 
     manualEvents.forEach(manualEvent => {
@@ -957,6 +973,18 @@ function init() {
   $('btnOnboardingSync')?.addEventListener('click', triggerOneClickSync);
   $('btnInstallHelp')?.addEventListener('click', openInstallModal);
   $('btnCloseSyncBanner')?.addEventListener('click', hideSyncBanner);
+
+  // =========================================
+  // FILTROS DEL CALENDARIO
+  // =========================================
+
+  document.querySelectorAll('.calendar-filter').forEach(filter => {
+    filter.addEventListener('change', () => {
+      activeCalendarFilters[filter.value] = filter.checked;
+
+      renderCalendar();
+    });
+  });
 
   // Gestión de eventos manuales
   $('btnAddEvent')?.addEventListener('click', openEventModal);
