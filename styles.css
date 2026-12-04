@@ -16,6 +16,11 @@
   --purple: #c084fc;
   --purple-soft: rgba(192, 132, 252, 0.14);
   --radius: 10px;
+
+  /* Alias coherentes con los nombres usados en los componentes */
+  --primary: var(--accent);
+  --background: var(--bg);
+  --shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
 * {
@@ -1688,44 +1693,6 @@ body {
   white-space: nowrap;
 }
 
-/* Adaptación a móviles */
-
-@media (max-width: 750px) {
-  .calendar-unified-header {
-    justify-content: flex-start;
-    gap: 14px;
-  }
-
-  .calendar-title-group {
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .calendar-month-controls {
-    width: 100%;
-    justify-content: center;
-  }
-
-  .calendar-unified-header>.btn-primary {
-    width: 100%;
-  }
-}
-
-@media (max-width: 400px) {
-  .calendar-title-group h2 {
-    font-size: 1rem;
-  }
-
-  .calendar-month-controls {
-    gap: 6px;
-  }
-
-  .calendar-month-controls h3 {
-    min-width: 125px;
-    font-size: 0.95rem;
-  }
-}
-
 /* =========================================
    BOTÓN DE LIMPIEZA - ESTILO DESTRUCTIVO
 ========================================= */
@@ -2153,11 +2120,15 @@ html {
    FILTROS AVANZADOS DEL CALENDARIO
 ========================================= */
 
-
-/* Panel unificado de filtros del calendario */
-.calendar-advanced-filters {
+.calendar-main .calendar-advanced-filters {
   display: grid;
-  grid-template-columns: 2fr 1.5fr 1fr 0.75fr 0.75fr auto;
+  grid-template-columns:
+    minmax(180px, 2fr)
+    minmax(130px, 1.2fr)
+    minmax(110px, 1fr)
+    minmax(85px, 0.7fr)
+    minmax(85px, 0.7fr)
+    auto;
   align-items: end;
   gap: 12px;
   padding: 16px;
@@ -2167,217 +2138,103 @@ html {
   border-radius: var(--radius);
 }
 
-/* Cada campo */
-.calendar-filter-field {
-  min-width: 0;
+.calendar-main .calendar-filter-field {
   display: flex;
   flex-direction: column;
   gap: 7px;
+  min-width: 0;
 }
 
-.calendar-filter-field label {
-  font-size: 0.85rem;
-  font-weight: 600;
+.calendar-main .calendar-filter-field label {
+  display: block;
+  margin: 0;
   color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
 }
 
-.calendar-filter-field input,
-.calendar-filter-field select {
+.calendar-main .calendar-filter-field input,
+.calendar-main .calendar-filter-field select,
+.calendar-main .calendar-search input {
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  padding: 11px;
+  min-height: 40px;
+  padding: 8px 11px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 7px;
   background: var(--bg);
   color: var(--text);
   font: inherit;
+  font-size: 0.875rem;
+  outline: none;
 }
 
-/* Búsqueda: integrada en el mismo panel */
-.calendar-search {
+.calendar-main .calendar-filter-field input:focus,
+.calendar-main .calendar-filter-field select:focus,
+.calendar-main .calendar-search input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.calendar-main .calendar-filter-field input::placeholder,
+.calendar-main .calendar-search input::placeholder {
+  color: var(--text-muted);
+}
+
+.calendar-main .calendar-search {
   position: relative;
   width: 100%;
   min-width: 0;
+  box-sizing: border-box;
   padding: 0;
   margin: 0;
-  border: none;
+  border: 0;
   background: transparent;
 }
 
-/* Resultados de búsqueda */
-.calendar-search-results {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  right: 0;
-  z-index: 20;
-  max-height: 320px;
-  overflow-y: auto;
-  background: #1e293b;
-  border: 1px solid #334155;
-  border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-}
-
-.calendar-search-results.hidden {
-  display: none;
-}
-
-/* Botón resetear */
-#btnResetCalendarFilters {
-  padding: 11px 16px;
+.calendar-main #btnResetCalendarFilters {
+  min-height: 40px;
+  padding: 8px 11px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 7px;
   background: var(--surface-hover);
   color: var(--text);
-  font: inherit;
+  font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
   transition: background 0.2s ease, border-color 0.2s ease;
 }
 
-#btnResetCalendarFilters:hover {
+.calendar-main #btnResetCalendarFilters:hover {
   background: var(--border);
-  border-color: var(--primary);
-}
-
-/* Adaptación a pantallas medianas */
-@media (max-width: 1024px) {
-  .calendar-advanced-filters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* Adaptación a móviles */
-@media (max-width: 600px) {
-  .calendar-advanced-filters {
-    grid-template-columns: 1fr;
-  }
-}
-
-
-.calendar-filter-field {
-  min-width: 0;
-}
-
-.calendar-filter-field label {
-  display: block;
-  margin-bottom: 5px;
-  color: var(--text-muted);
-  font-size: 0.78rem;
-}
-
-.calendar-filter-field input,
-.calendar-filter-field select {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 11px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
-  color: var(--text);
-  font: inherit;
-}
-
-.calendar-filter-field input:focus,
-.calendar-filter-field select:focus {
-  outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
-}
-
-.calendar-filter-field input::placeholder {
-  color: var(--text-muted);
-}
-
-#btnResetCalendarFilters {
-  padding: 11px 14px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface-hover);
-  color: var(--text);
-  font: inherit;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-#btnResetCalendarFilters:hover {
-  background: var(--border);
-}
-
-@media (max-width: 1024px) {
-  .calendar-advanced-filters {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-@media (max-width: 600px) {
-  .calendar-advanced-filters {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Igualar los filtros del calendario con los de Notas */
-.calendar-advanced-filters {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 16px;
-  display: grid;
-  grid-template-columns: 2fr 1.5fr 1fr 0.75fr 0.75fr auto;
-  gap: 12px;
-  align-items: end;
-  margin-bottom: 18px;
-}
-
-.calendar-filter-field {
-  min-width: 0;
-  display: block;
-}
-
-.calendar-filter-field label {
-  display: block;
-  font-size: 0.78rem;
-  font-weight: normal;
-  color: var(--text-muted);
-  margin-bottom: 5px;
-}
-
-.calendar-filter-field input,
-.calendar-filter-field select,
-.calendar-search input {
-  width: 100%;
-  box-sizing: border-box;
-  background: var(--bg);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  padding: 8px 11px;
-  font-size: 0.875rem;
-  outline: none;
-  font-family: inherit;
-}
-
-.calendar-filter-field input:focus,
-.calendar-filter-field select:focus,
-.calendar-search input:focus {
   border-color: var(--accent);
-  box-shadow: none;
 }
 
-#btnResetCalendarFilters {
-  padding: 8px 11px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--surface-hover);
-  color: var(--text);
-  font-size: 0.875rem;
-  font-weight: normal;
-  cursor: pointer;
-  white-space: nowrap;
+/* Adaptación de los filtros */
+@media (max-width: 1100px) {
+  .calendar-main .calendar-advanced-filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
+
+@media (max-width: 650px) {
+  .calendar-main .calendar-advanced-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .calendar-main .calendar-search {
+    grid-column: 1 / -1;
+  }
+
+  .calendar-main #btnResetCalendarFilters {
+    width: 100%;
+  }
+}
+
 
 /* =========================================
    NUEVA ORGANIZACIÓN DEL CALENDARIO
@@ -2483,48 +2340,8 @@ html {
   width: 100%;
 }
 
-.calendar-main .calendar-unified-header {
-  margin-bottom: 20px;
-}
-
 .calendar-main .calendar-advanced-filters {
   margin-bottom: 18px;
-}
-
-/* CALENDARIO PRINCIPAL */
-
-.calendar-main .calendar-grid {
-  width: 100%;
-}
-
-/* ADAPTACIÓN A PANTALLAS PEQUEÑAS */
-
-@media (max-width: 900px) {
-  .calendar-layout {
-    grid-template-columns: 190px minmax(0, 1fr);
-    gap: 16px;
-  }
-}
-
-@media (max-width: 650px) {
-  .calendar-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .calendar-sidebar {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-
-  .calendar-sidebar-filters {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .calendar-sidebar-filters h3 {
-    grid-column: 1 / -1;
-  }
 }
 
 /* =========================================
@@ -2584,178 +2401,6 @@ html {
 }
 
 /* =========================================
-   CABECERA DEL CALENDARIO
-========================================= */
-
-.calendar-main .calendar-unified-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
-  padding: 8px 0 18px;
-  border-bottom: 1px solid var(--border);
-}
-
-.calendar-main .calendar-title-group {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.calendar-main .calendar-title-group h2 {
-  margin: 0;
-  font-size: 22px;
-}
-
-.calendar-main .calendar-back-button {
-  white-space: nowrap;
-}
-
-.calendar-main .calendar-month-controls {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.calendar-main .calendar-month-controls h3 {
-  min-width: 160px;
-  margin: 0;
-  text-align: center;
-  text-transform: capitalize;
-  font-size: 20px;
-}
-
-.calendar-main .calendar-month-controls button {
-  min-width: 38px;
-  min-height: 38px;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: var(--surface);
-  color: var(--text);
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.calendar-main .calendar-month-controls button:hover {
-  background: var(--background);
-}
-
-.calendar-main .calendar-month-controls #btnToday {
-  min-width: auto;
-  padding: 0 16px;
-  border-radius: 20px;
-  font-weight: 600;
-}
-
-@media (max-width: 650px) {
-  .calendar-main .calendar-unified-header {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .calendar-main .calendar-title-group {
-    flex-wrap: wrap;
-  }
-
-  .calendar-main .calendar-month-controls {
-    width: 100%;
-    justify-content: space-between;
-  }
-}
-
-
-/* =========================================
-   FILTROS DEL CALENDARIO - NUEVO DISEÑO
-========================================= */
-
-.calendar-main .calendar-advanced-filters {
-  display: grid;
-  grid-template-columns: minmax(180px, 2fr) minmax(130px, 1.2fr) minmax(110px, 1fr) minmax(85px, 0.7fr) minmax(85px, 0.7fr) auto;
-  gap: 12px;
-  align-items: end;
-  padding: 16px;
-  margin-bottom: 18px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
-.calendar-main .calendar-filter-field {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.calendar-main .calendar-filter-field label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
-.calendar-main .calendar-filter-field input,
-.calendar-main .calendar-filter-field select {
-  width: 100%;
-  min-width: 0;
-  min-height: 40px;
-  padding: 9px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--background);
-  color: var(--text);
-  font: inherit;
-  font-size: 13px;
-}
-
-.calendar-main .calendar-filter-field input:focus,
-.calendar-main .calendar-filter-field select:focus {
-  outline: none;
-  border-color: var(--primary);
-}
-
-.calendar-main #btnResetCalendarFilters {
-  min-height: 40px;
-  padding: 0 14px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--background);
-  color: var(--text);
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.calendar-main #btnResetCalendarFilters:hover {
-  background: var(--surface);
-  border-color: var(--primary);
-}
-
-/* Adaptación a pantallas medianas */
-@media (max-width: 1100px) {
-  .calendar-main .calendar-advanced-filters {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-/* Adaptación a móviles */
-@media (max-width: 650px) {
-  .calendar-main .calendar-advanced-filters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 12px;
-    gap: 10px;
-  }
-
-  .calendar-main .calendar-search {
-    grid-column: 1 / -1;
-  }
-
-  .calendar-main #btnResetCalendarFilters {
-    width: 100%;
-  }
-}
-
-
-/* =========================================
    CALENDARIO PRINCIPAL - ESTILO GOOGLE
 ========================================= */
 
@@ -2787,8 +2432,10 @@ html {
 
 .calendar-main .calendar-day {
   min-width: 0;
+  height: auto;
   min-height: 125px;
   padding: 8px;
+  overflow: visible;
   border-right: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   background: var(--surface);
@@ -2807,23 +2454,6 @@ html {
   background: var(--surface);
 }
 
-.calendar-main .calendar-day-number {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  margin-bottom: 6px;
-  border-radius: 50%;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.calendar-main .calendar-day.today .calendar-day-number {
-  background: var(--primary);
-  color: white;
-}
-
 @media (max-width: 650px) {
   .calendar-main .calendar-grid {
     grid-auto-rows: minmax(95px, auto);
@@ -2840,6 +2470,10 @@ html {
   }
 
   .calendar-main .calendar-day-number {
+    font-size: 11px;
+  }
+
+  .calendar-main .calendar-day-number > span:first-child {
     width: 24px;
     height: 24px;
     font-size: 11px;
@@ -2914,9 +2548,10 @@ html {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 18px;
-  height: 18px;
+  min-width: 19px;
+  height: 19px;
   margin-left: 5px;
+  padding: 0 5px;
   border-radius: 50%;
   background: var(--background);
   color: var(--text-muted);
@@ -2957,12 +2592,6 @@ html {
 .calendar-main .calendar-day.today .calendar-day-number > span:first-child {
   background: var(--primary);
   color: white;
-}
-
-.calendar-main .calendar-event-count {
-  min-width: 19px;
-  height: 19px;
-  padding: 0 5px;
 }
 
 /* Transición suave al pasar por los días */
@@ -3038,80 +2667,72 @@ html {
 
 
 /* =========================================
-   CORRECCIÓN DE CELDAS DEL CALENDARIO
-========================================= */
-
-/* Evitar barras de desplazamiento dentro de cada día */
-.calendar-main .calendar-day {
-  height: auto;
-  min-height: 125px;
-  overflow: visible;
-}
-
-/* Permitir que las filas crezcan si hay muchos eventos */
-.calendar-main .calendar-grid {
-  grid-auto-rows: minmax(125px, auto);
-  overflow: hidden;
-}
-
-/* Corregir mayúsculas del mes en español */
-.calendar-main .calendar-month-controls h3 {
-  text-transform: none;
-}
-
-
-/* =========================================
-   CABECERA PRINCIPAL - DISTRIBUCIÓN
+   CABECERA PRINCIPAL DEL CALENDARIO
 ========================================= */
 
 .calendar-main .calendar-unified-header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 20px;
-  padding: 12px 0 20px;
-  margin-bottom: 20px;
+  gap: 12px;
+  padding: 5px 0 10px;
+  margin-bottom: 12px;
   border-bottom: 1px solid var(--border);
 }
 
 .calendar-main .calendar-title-group {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 10px;
   min-width: 0;
 }
 
 .calendar-main .calendar-title-group h2 {
   margin: 0;
-  font-size: 21px;
+  font-size: 18px;
   white-space: nowrap;
 }
 
 .calendar-main .calendar-back-button {
   flex-shrink: 0;
   white-space: nowrap;
+  padding: 7px 10px;
+  font-size: 13px;
 }
 
 .calendar-main .calendar-month-controls {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 6px;
   white-space: nowrap;
 }
 
 .calendar-main .calendar-month-controls h3 {
-  min-width: 155px;
+  min-width: 135px;
   margin: 0;
   text-align: center;
-  font-size: 19px;
+  font-size: 16px;
   text-transform: none;
 }
 
+.calendar-main .calendar-month-controls button {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 6px 9px;
+  font-size: 13px;
+}
+
+.calendar-main .calendar-month-controls #btnToday {
+  min-width: auto;
+  padding: 0 12px;
+}
+
+/* Adaptación de la cabecera */
 @media (max-width: 850px) {
   .calendar-main .calendar-unified-header {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 10px;
   }
 
   .calendar-main .calendar-month-controls {
@@ -3125,7 +2746,7 @@ html {
   }
 
   .calendar-main .calendar-title-group h2 {
-    font-size: 18px;
+    font-size: 16px;
   }
 
   .calendar-main .calendar-month-controls {
@@ -3139,3 +2760,4 @@ html {
     font-size: 16px;
   }
 }
+
