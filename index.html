@@ -363,20 +363,21 @@
       </div>
 
 
-      <div class="calendar-search">
-        <div class="field">
-          <label for="calendarSearchInput">Buscar en todo el calendario</label>
-          <input type="search" id="calendarSearchInput" placeholder="Ej. Spring Boot, examen, actividad..."
-            autocomplete="off" />
-        </div>
 
-        <div id="calendarSearchResults" class="calendar-search-results hidden"></div>
-      </div>
-
-
-      <!-- Filtros académicos del calendario -->
+      <!-- Filtros unificados del calendario -->
       <div class="calendar-advanced-filters">
 
+        <!-- Búsqueda global -->
+        <div class="calendar-search calendar-filter-field">
+          <label for="calendarSearchInput">Buscar tarea o módulo</label>
+
+          <input type="search" id="calendarSearchInput" placeholder="Ej. Spring Boot, examen, actividad..."
+            autocomplete="off" />
+
+          <div id="calendarSearchResults" class="calendar-search-results hidden"></div>
+        </div>
+
+        <!-- Asignatura -->
         <div class="calendar-filter-field">
           <label for="calendarSubjectFilter">Asignatura</label>
           <select id="calendarSubjectFilter">
@@ -384,6 +385,7 @@
           </select>
         </div>
 
+        <!-- Estado -->
         <div class="calendar-filter-field">
           <label for="calendarStatusFilter">Estado</label>
           <select id="calendarStatusFilter">
@@ -393,21 +395,25 @@
           </select>
         </div>
 
+        <!-- Nota mínima -->
         <div class="calendar-filter-field">
-          <label for="calendarMinGrade">Nota mínima</label>
+          <label for="calendarMinGrade">Nota mín.</label>
           <input type="number" id="calendarMinGrade" min="0" max="10" step="0.1" placeholder="Ej. 5" />
         </div>
 
+        <!-- Nota máxima -->
         <div class="calendar-filter-field">
-          <label for="calendarMaxGrade">Nota máxima</label>
+          <label for="calendarMaxGrade">Nota máx.</label>
           <input type="number" id="calendarMaxGrade" min="0" max="10" step="0.1" placeholder="Ej. 10" />
         </div>
 
+        <!-- Restablecer -->
         <button type="button" id="btnResetCalendarFilters">
-          Limpiar filtros
+          Resetear
         </button>
 
       </div>
+
 
 
       <div class="calendar-grid" id="calendarGrid">
