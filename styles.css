@@ -1746,18 +1746,43 @@ html {
 /* Búsqueda global del calendario */
 .calendar-search {
   position: relative;
-  margin-bottom: 16px;
   width: 100%;
+  box-sizing: border-box;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 18px;
 }
+
 
 .calendar-search .field {
   margin-bottom: 0;
 }
 
+
 .calendar-search input {
   width: 100%;
   box-sizing: border-box;
+  padding: 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
+
+.calendar-search input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.calendar-search input::placeholder {
+  color: var(--text-muted);
+}
+
 
 .calendar-search-results {
   position: absolute;
@@ -2116,5 +2141,83 @@ html {
 
   .event-detail-actions button {
     flex: 1;
+  }
+}
+
+
+/* =========================================
+   FILTROS AVANZADOS DEL CALENDARIO
+========================================= */
+
+.calendar-advanced-filters {
+  display: grid;
+  grid-template-columns: 2fr 1.5fr 1fr 1fr auto;
+  align-items: end;
+  gap: 12px;
+  padding: 16px;
+  margin-bottom: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.calendar-filter-field {
+  min-width: 0;
+}
+
+.calendar-filter-field label {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.calendar-filter-field input,
+.calendar-filter-field select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.calendar-filter-field input:focus,
+.calendar-filter-field select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.calendar-filter-field input::placeholder {
+  color: var(--text-muted);
+}
+
+#btnResetCalendarFilters {
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-hover);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+#btnResetCalendarFilters:hover {
+  background: var(--border);
+}
+
+@media (max-width: 1024px) {
+  .calendar-advanced-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .calendar-advanced-filters {
+    grid-template-columns: 1fr;
   }
 }
