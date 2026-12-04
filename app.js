@@ -394,10 +394,10 @@ function searchCalendarEvents() {
     const formattedDate = Number.isNaN(date.getTime())
       ? result.date
       : date.toLocaleDateString('es-ES', {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric'
-        });
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
 
     const meta = document.createElement('span');
     meta.className = 'calendar-search-result-meta';
@@ -852,20 +852,47 @@ function showDeliveryDetails(record) {
       ? record.NotaNum
       : 'Sin calificación';
 
-  $('detailEventFeedback').textContent =
-    record.Feedback || 'Sin feedback';
+
+  const feedbackContainer = document.createElement('div');
+
+  feedbackContainer.innerHTML = record.Feedback || '';
+
+  $('detailEventFeedback').textContent = feedbackContainer.textContent
+    .replace(/\s+/g, ' ')
+    .trim() || 'Sin feedback';
+
 
   const criteria = Array.isArray(record.Criterios)
     ? record.Criterios
     : [];
 
-  $('detailEventCriteria').textContent = criteria.length
-    ? criteria.map(item =>
-      typeof item === 'object'
-        ? JSON.stringify(item)
-        : String(item)
-    ).join('\n')
+  const formattedCriteria = criteria.map(item => {
+    if (item && typeof item === 'object') {
+      const description = item.criterio || item.descripcion || item.nombre;
+
+      const details = [];
+
+      if (item.maximo != null && Number(item.maximo) > 0) {
+        details.push(`Máximo: ${item.maximo}`);
+      }
+
+      if (item.obtenido != null) {
+        details.push(`Obtenido: ${item.obtenido}`);
+      }
+
+      return [
+        description || 'Criterio de evaluación',
+        ...details
+      ].join(' · ');
+    }
+
+    return String(item);
+  });
+
+  $('detailEventCriteria').textContent = formattedCriteria.length
+    ? formattedCriteria.join('\n')
     : 'Sin criterios de evaluación';
+
 
   $('eventDetailModal').classList.remove('hidden');
 }
