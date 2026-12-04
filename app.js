@@ -736,6 +736,91 @@ function matchesCalendarAcademicFilters(record) {
   return true;
 }
 
+function renderMiniCalendar() {
+  const grid = $('miniCalendarGrid');
+
+  if (!grid) return;
+
+  grid.innerHTML = '';
+
+  const year = calendarDate.getFullYear();
+  const month = calendarDate.getMonth();
+
+  const miniMonth = $('miniCalendarMonth');
+
+  if (miniMonth) {
+    miniMonth.textContent = calendarDate.toLocaleDateString('es-ES', {
+      month: 'long',
+      year: 'numeric'
+    });
+  }
+
+  const weekdays = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+
+  // Encabezados de los días de la semana.
+  weekdays.forEach(weekday => {
+    const header = document.createElement('div');
+    header.className = 'mini-calendar-weekday';
+    header.textContent = weekday;
+    grid.appendChild(header);
+  });
+
+  // Calcular el primer día visible del mini calendario.
+  const firstDay = new Date(year, month, 1);
+  const startDay = (firstDay.getDay() + 6) % 7;
+  const startDate = new Date(year, month, 1 - startDay);
+
+  const todayKey = getLocalDateKey(new Date());
+  const selectedKey = getLocalDateKey(calendarDate);
+
+  // Generar las seis semanas.
+  for (let i = 0; i < 42; i++) {
+    const currentDate = new Date(startDate);
+    currentDate.setDate(startDate.getDate() + i);
+
+    const dateKey = getLocalDateKey(currentDate);
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'mini-calendar-day';
+    button.textContent = currentDate.getDate();
+
+    if (currentDate.getMonth() !== month) {
+      button.classList.add('other-month');
+    }
+
+    if (dateKey === todayKey) {
+      button.classList.add('today');
+    }
+
+    if (dateKey === selectedKey) {
+      button.classList.add('selected');
+    }
+
+    button.setAttribute(
+      'aria-label',
+      currentDate.toLocaleDateString('es-ES', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      })
+    );
+
+    // Al pulsar un día, actualizar el calendario principal.
+    button.addEventListener('click', () => {
+      calendarDate = new Date(
+        currentDate.getFullYear(),
+        currentDate.getMonth(),
+        currentDate.getDate()
+      );
+
+      renderCalendar();
+    });
+
+    grid.appendChild(button);
+  }
+}
 
 function renderCalendar() {
   const grid = $('calendarGrid');
@@ -750,6 +835,8 @@ function renderCalendar() {
     month: 'long',
     year: 'numeric'
   });
+
+  renderMiniCalendar();
 
   const firstDay = new Date(year, month, 1);
   const startDay = (firstDay.getDay() + 6) % 7;
@@ -1329,6 +1416,15 @@ function init() {
   });
 
   $('btnNextMonth')?.addEventListener('click', () => {
+    changeCalendarMonth(1);
+  });
+
+  // Navegación del mini calendario lateral.
+  $('miniCalendarPrev').addEventListener('click', () => {
+    changeCalendarMonth(-1);
+  });
+
+  $('miniCalendarNext').addEventListener('click', () => {
     changeCalendarMonth(1);
   });
 
