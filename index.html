@@ -288,145 +288,172 @@
     <!-- Calendario académico -->
     <section id="calendarView" class="hidden">
 
-      <!-- Cabecera unificada del calendario -->
-      <div class="calendar-unified-header">
 
-        <div class="calendar-title-group">
+      <!-- Nueva organización estilo Google Calendar -->
+      <div class="calendar-layout">
 
-          <button type="button" id="btnBackToDashboard" class="calendar-back-button">
-            ← Volver a Notas
+        <!-- PANEL LATERAL -->
+        <aside class="calendar-sidebar">
+
+          <button type="button" id="btnAddEvent" class="btn-primary calendar-create-button">
+            + Crear
           </button>
 
-          <h2>📅 Calendario académico</h2>
+          <!-- Mini calendario: lo haremos funcional en el siguiente paso -->
+
+          <div class="mini-calendar">
+
+            <div class="mini-calendar-header">
+              <button type="button" id="miniCalendarPrev" aria-label="Mes anterior">
+                ‹
+              </button>
+
+              <h3 id="miniCalendarMonth"></h3>
+
+              <button type="button" id="miniCalendarNext" aria-label="Mes siguiente">
+                ›
+              </button>
+            </div>
+
+            <div id="miniCalendarGrid" class="mini-calendar-grid"></div>
+
+          </div>
+
+
+          <!-- Categorías y filtros -->
+          <div class="calendar-sidebar-filters">
+
+            <h3>Mis calendarios</h3>
+
+            <label class="filter-chip academic-chip">
+              <input type="checkbox" class="calendar-filter" value="academico" checked>
+              <span class="chip-dot"></span>
+              <span>Entregas</span>
+            </label>
+
+            <label class="filter-chip exam-chip">
+              <input type="checkbox" class="calendar-filter" value="examen" checked>
+              <span class="chip-dot"></span>
+              <span>Exámenes</span>
+            </label>
+
+            <label class="filter-chip study-chip">
+              <input type="checkbox" class="calendar-filter" value="estudio" checked>
+              <span class="chip-dot"></span>
+              <span>Estudio</span>
+            </label>
+
+            <label class="filter-chip personal-chip">
+              <input type="checkbox" class="calendar-filter" value="personal" checked>
+              <span class="chip-dot"></span>
+              <span>Personal</span>
+            </label>
+
+            <label class="filter-chip reminder-chip">
+              <input type="checkbox" class="calendar-filter" value="recordatorio" checked>
+              <span class="chip-dot"></span>
+              <span>Recordatorios</span>
+            </label>
+
+          </div>
+
+        </aside>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <div class="calendar-main">
+
+          <!-- Cabecera y navegación -->
+          <div class="calendar-unified-header">
+
+            <div class="calendar-title-group">
+
+              <button type="button" id="btnBackToDashboard" class="calendar-back-button">
+                ← Volver a Notas
+              </button>
+
+              <h2>📅 Calendario académico</h2>
+
+            </div>
+
+            <div class="calendar-month-controls">
+
+              <button type="button" id="btnPrevMonth" aria-label="Mes anterior">
+                ←
+              </button>
+
+              <h3 id="calendarMonth"></h3>
+
+              <button type="button" id="btnNextMonth" aria-label="Mes siguiente">
+                →
+              </button>
+
+              <button type="button" id="btnToday">
+                Hoy
+              </button>
+
+            </div>
+
+          </div>
+
+          <!-- Filtros de búsqueda -->
+          <div class="calendar-advanced-filters">
+
+            <div class="calendar-search calendar-filter-field">
+              <label for="calendarSearchInput">Buscar tarea o módulo</label>
+              <input type="search" id="calendarSearchInput" placeholder="Ej. Spring Boot, examen, actividad..."
+                autocomplete="off" />
+              <div id="calendarSearchResults" class="calendar-search-results hidden"></div>
+            </div>
+
+            <div class="calendar-filter-field">
+              <label for="calendarSubjectFilter">Asignatura</label>
+              <select id="calendarSubjectFilter">
+                <option value="">Todas las asignaturas</option>
+              </select>
+            </div>
+
+            <div class="calendar-filter-field">
+              <label for="calendarStatusFilter">Estado</label>
+              <select id="calendarStatusFilter">
+                <option value="">Todos los estados</option>
+                <option value="CALIFICADA">Calificadas</option>
+                <option value="SIN_CALIFICAR">Sin calificar</option>
+              </select>
+            </div>
+
+            <div class="calendar-filter-field">
+              <label for="calendarMinGrade">Nota mín.</label>
+              <input type="number" id="calendarMinGrade" min="0" max="10" step="0.1" placeholder="Ej. 5" />
+            </div>
+
+            <div class="calendar-filter-field">
+              <label for="calendarMaxGrade">Nota máx.</label>
+              <input type="number" id="calendarMaxGrade" min="0" max="10" step="0.1" placeholder="Ej. 10" />
+            </div>
+
+            <button type="button" id="btnResetCalendarFilters">
+              Resetear
+            </button>
+
+          </div>
+
+          <!-- Calendario principal -->
+          <div class="calendar-grid" id="calendarGrid">
+
+            <div class="calendar-weekday">Lunes</div>
+            <div class="calendar-weekday">Martes</div>
+            <div class="calendar-weekday">Miércoles</div>
+            <div class="calendar-weekday">Jueves</div>
+            <div class="calendar-weekday">Viernes</div>
+            <div class="calendar-weekday">Sábado</div>
+            <div class="calendar-weekday">Domingo</div>
+
+          </div>
 
         </div>
-
-        <div class="calendar-month-controls">
-
-          <button type="button" id="btnPrevMonth" aria-label="Mes anterior">
-            ←
-          </button>
-
-          <h3 id="calendarMonth"></h3>
-
-          <button type="button" id="btnNextMonth" aria-label="Mes siguiente">
-            →
-          </button>
-
-          <button type="button" id="btnToday">
-            Hoy
-          </button>
-
-        </div>
-
-        <button type="button" id="btnAddEvent" class="btn-primary">
-          + Nuevo evento
-        </button>
 
       </div>
 
-      <!-- Filtros interactivos del calendario -->
-      <div class="calendar-filter-chips">
-
-        <span class="calendar-filters-title">Filtros:</span>
-
-        <label class="filter-chip academic-chip">
-          <input type="checkbox" class="calendar-filter" value="academico" checked>
-          <span class="chip-dot"></span>
-          <span>Entregas</span>
-        </label>
-
-        <label class="filter-chip exam-chip">
-          <input type="checkbox" class="calendar-filter" value="examen" checked>
-          <span class="chip-dot"></span>
-          <span>Exámenes</span>
-        </label>
-
-        <label class="filter-chip study-chip">
-          <input type="checkbox" class="calendar-filter" value="estudio" checked>
-          <span class="chip-dot"></span>
-          <span>Estudio</span>
-        </label>
-
-        <label class="filter-chip personal-chip">
-          <input type="checkbox" class="calendar-filter" value="personal" checked>
-          <span class="chip-dot"></span>
-          <span>Personal</span>
-        </label>
-
-        <label class="filter-chip reminder-chip">
-          <input type="checkbox" class="calendar-filter" value="recordatorio" checked>
-          <span class="chip-dot"></span>
-          <span>Recordatorios</span>
-        </label>
-
-      </div>
-
-
-
-      <!-- Filtros unificados del calendario -->
-      <div class="calendar-advanced-filters">
-
-        <!-- Búsqueda global -->
-        <div class="calendar-search calendar-filter-field">
-          <label for="calendarSearchInput">Buscar tarea o módulo</label>
-
-          <input type="search" id="calendarSearchInput" placeholder="Ej. Spring Boot, examen, actividad..."
-            autocomplete="off" />
-
-          <div id="calendarSearchResults" class="calendar-search-results hidden"></div>
-        </div>
-
-        <!-- Asignatura -->
-        <div class="calendar-filter-field">
-          <label for="calendarSubjectFilter">Asignatura</label>
-          <select id="calendarSubjectFilter">
-            <option value="">Todas las asignaturas</option>
-          </select>
-        </div>
-
-        <!-- Estado -->
-        <div class="calendar-filter-field">
-          <label for="calendarStatusFilter">Estado</label>
-          <select id="calendarStatusFilter">
-            <option value="">Todos los estados</option>
-            <option value="CALIFICADA">Calificadas</option>
-            <option value="SIN_CALIFICAR">Sin calificar</option>
-          </select>
-        </div>
-
-        <!-- Nota mínima -->
-        <div class="calendar-filter-field">
-          <label for="calendarMinGrade">Nota mín.</label>
-          <input type="number" id="calendarMinGrade" min="0" max="10" step="0.1" placeholder="Ej. 5" />
-        </div>
-
-        <!-- Nota máxima -->
-        <div class="calendar-filter-field">
-          <label for="calendarMaxGrade">Nota máx.</label>
-          <input type="number" id="calendarMaxGrade" min="0" max="10" step="0.1" placeholder="Ej. 10" />
-        </div>
-
-        <!-- Restablecer -->
-        <button type="button" id="btnResetCalendarFilters">
-          Resetear
-        </button>
-
-      </div>
-
-
-
-      <div class="calendar-grid" id="calendarGrid">
-
-        <div class="calendar-weekday">Lun</div>
-        <div class="calendar-weekday">Mar</div>
-        <div class="calendar-weekday">Mié</div>
-        <div class="calendar-weekday">Jue</div>
-        <div class="calendar-weekday">Vie</div>
-        <div class="calendar-weekday">Sáb</div>
-        <div class="calendar-weekday">Dom</div>
-
-      </div>
 
       <!-- Modal para crear eventos -->
       <div id="eventModal" class="modal-overlay hidden">

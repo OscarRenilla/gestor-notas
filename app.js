@@ -61,6 +61,35 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+function formatDateTime(dateValue) {
+  if (!dateValue) return '-';
+
+  const date = new Date(dateValue);
+
+  if (Number.isNaN(date.getTime())) {
+    return formatShortDate(dateValue);
+  }
+
+  const formattedDate = date.toLocaleDateString('es-ES', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric'
+  });
+
+  // Si el origen solo proporciona una fecha, no inventar una hora.
+  const hasTime = /T\d{2}:\d{2}| \d{1,2}:\d{2}/.test(String(dateValue));
+
+  if (!hasTime) return formattedDate;
+
+  const formattedTime = date.toLocaleTimeString('es-ES', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false
+  });
+
+  return `${formattedDate} · ${formattedTime} h`;
+}
+
 function loadRecords(records, sourceName = 'Sesión guardada', { persist = true, savedDate = null } = {}) {
   allRecords = records;
   const displayDate = savedDate || new Date().toLocaleString('es-ES');
@@ -544,7 +573,7 @@ function renderTable() {
 
     tr.innerHTML = `
       <td><span class="badge badge-term">${escapeHtml(r.Trimestre)}</span></td>
-      <td class="date-cell">${formatShortDate(r.FechaEntrega)}</td>
+      <td class="date-cell">${formatDateTime(r.FechaEntrega)}</td>
       <td><strong>${escapeHtml(r.Asignatura)}</strong></td>
       <td>${escapeHtml(r.Modulo)}</td>
       <td>${escapeHtml(r.Tarea)}${rubricTag}</td>
@@ -560,7 +589,7 @@ function renderTable() {
 function openModal(record) {
   $('modalSubject').textContent = `${record.Asignatura} • ${record.Trimestre}`;
   $('modalTitle').textContent = record.Tarea;
-  $('modalModule').textContent = `Módulo: ${record.Modulo} | Fecha: ${formatShortDate(record.FechaEntrega)}`;
+  $('modalModule').textContent = `Módulo: ${record.Modulo} | Fecha: ${formatDateTime(record.FechaEntrega)}`;
   $('modalScore').textContent = record.NotaNum !== null ? record.NotaNum.toFixed(2) : 'S/C';
 
   const badgeClass = record.Estado === 'APPROVED' ? 'badge-approved' : 'badge-pending';
@@ -707,6 +736,91 @@ function matchesCalendarAcademicFilters(record) {
   return true;
 }
 
+function renderMiniCalendar() {
+  const grid = $('miniCalendarGrid');
+
+  if (!grid) return;
+
+  grid.innerHTML = '';
+
+  const year = calendarDate.getFullYear();
+  const month = calendarDate.getMonth();
+
+  const miniMonth = $('miniCalendarMonth');
+
+  if (miniMonth) {
+    miniMonth.textContent = calendarDate.toLocaleDateString('es-ES', {
+      month: 'long',
+      year: 'numeric'
+    });
+  }
+
+  const weekdays = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+
+  // Encabezados de los días de la semana.
+  weekdays.forEach(weekday => {
+    const header = document.createElement('div');
+    header.className = 'mini-calendar-weekday';
+    header.textContent = weekday;
+    grid.appendChild(header);
+  });
+
+  // Calcular el primer día visible del mini calendario.
+  const firstDay = new Date(year, month, 1);
+  const startDay = (firstDay.getDay() + 6) % 7;
+  const startDate = new Date(year, month, 1 - startDay);
+
+  const todayKey = getLocalDateKey(new Date());
+  const selectedKey = getLocalDateKey(calendarDate);
+
+  // Generar las seis semanas.
+  for (let i = 0; i < 42; i++) {
+    const currentDate = new Date(startDate);
+    currentDate.setDate(startDate.getDate() + i);
+
+    const dateKey = getLocalDateKey(currentDate);
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'mini-calendar-day';
+    button.textContent = currentDate.getDate();
+
+    if (currentDate.getMonth() !== month) {
+      button.classList.add('other-month');
+    }
+
+    if (dateKey === todayKey) {
+      button.classList.add('today');
+    }
+
+    if (dateKey === selectedKey) {
+      button.classList.add('selected');
+    }
+
+    button.setAttribute(
+      'aria-label',
+      currentDate.toLocaleDateString('es-ES', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      })
+    );
+
+    // Al pulsar un día, actualizar el calendario principal.
+    button.addEventListener('click', () => {
+      calendarDate = new Date(
+        currentDate.getFullYear(),
+        currentDate.getMonth(),
+        currentDate.getDate()
+      );
+
+      renderCalendar();
+    });
+
+    grid.appendChild(button);
+  }
+}
 
 function renderCalendar() {
   const grid = $('calendarGrid');
@@ -721,6 +835,8 @@ function renderCalendar() {
     month: 'long',
     year: 'numeric'
   });
+
+  renderMiniCalendar();
 
   const firstDay = new Date(year, month, 1);
   const startDay = (firstDay.getDay() + 6) % 7;
@@ -923,24 +1039,9 @@ function showDeliveryDetails(record) {
   $('academicDetailInfo').classList.remove('hidden');
 
   // Formatear la fecha de entrega.
-  let formattedDate = 'Sin fecha';
-
-  if (record.FechaEntrega) {
-    const [year, month, day] = String(record.FechaEntrega)
-      .slice(0, 10)
-      .split('-');
-
-    formattedDate = new Date(
-      Number(year),
-      Number(month) - 1,
-      Number(day)
-    ).toLocaleDateString('es-ES', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric'
-    });
-  }
+  const formattedDate = record.FechaEntrega
+    ? formatDateTime(record.FechaEntrega)
+    : 'Sin fecha';
 
   $('detailEventTitle').textContent = record.Tarea || 'Sin título';
   $('detailEventDate').textContent = formattedDate;
@@ -1315,6 +1416,15 @@ function init() {
   });
 
   $('btnNextMonth')?.addEventListener('click', () => {
+    changeCalendarMonth(1);
+  });
+
+  // Navegación del mini calendario lateral.
+  $('miniCalendarPrev').addEventListener('click', () => {
+    changeCalendarMonth(-1);
+  });
+
+  $('miniCalendarNext').addEventListener('click', () => {
     changeCalendarMonth(1);
   });
 
