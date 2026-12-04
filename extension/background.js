@@ -3,7 +3,7 @@ import {
   detectMoodleInPage,
   isLikelyMoodleUrl,
   matchPlatformByUrl
-} from './platforms.js';
+} from './platforms/index.js';
 
 export const DEFAULT_APP_URL = 'https://gestor-notas-teal.vercel.app/';
 export const APP_URL_PATTERNS = [
