@@ -61,6 +61,35 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+function formatDateTime(dateValue) {
+  if (!dateValue) return '-';
+
+  const date = new Date(dateValue);
+
+  if (Number.isNaN(date.getTime())) {
+    return formatShortDate(dateValue);
+  }
+
+  const formattedDate = date.toLocaleDateString('es-ES', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric'
+  });
+
+  // Si el origen solo proporciona una fecha, no inventar una hora.
+  const hasTime = /T\d{2}:\d{2}| \d{1,2}:\d{2}/.test(String(dateValue));
+
+  if (!hasTime) return formattedDate;
+
+  const formattedTime = date.toLocaleTimeString('es-ES', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false
+  });
+
+  return `${formattedDate} · ${formattedTime} h`;
+}
+
 function loadRecords(records, sourceName = 'Sesión guardada', { persist = true, savedDate = null } = {}) {
   allRecords = records;
   const displayDate = savedDate || new Date().toLocaleString('es-ES');
@@ -544,7 +573,7 @@ function renderTable() {
 
     tr.innerHTML = `
       <td><span class="badge badge-term">${escapeHtml(r.Trimestre)}</span></td>
-      <td class="date-cell">${formatShortDate(r.FechaEntrega)}</td>
+      <td class="date-cell">${formatDateTime(r.FechaEntrega)}</td>
       <td><strong>${escapeHtml(r.Asignatura)}</strong></td>
       <td>${escapeHtml(r.Modulo)}</td>
       <td>${escapeHtml(r.Tarea)}${rubricTag}</td>
@@ -560,7 +589,7 @@ function renderTable() {
 function openModal(record) {
   $('modalSubject').textContent = `${record.Asignatura} • ${record.Trimestre}`;
   $('modalTitle').textContent = record.Tarea;
-  $('modalModule').textContent = `Módulo: ${record.Modulo} | Fecha: ${formatShortDate(record.FechaEntrega)}`;
+  $('modalModule').textContent = `Módulo: ${record.Modulo} | Fecha: ${formatDateTime(record.FechaEntrega)}`;
   $('modalScore').textContent = record.NotaNum !== null ? record.NotaNum.toFixed(2) : 'S/C';
 
   const badgeClass = record.Estado === 'APPROVED' ? 'badge-approved' : 'badge-pending';
@@ -923,24 +952,9 @@ function showDeliveryDetails(record) {
   $('academicDetailInfo').classList.remove('hidden');
 
   // Formatear la fecha de entrega.
-  let formattedDate = 'Sin fecha';
-
-  if (record.FechaEntrega) {
-    const [year, month, day] = String(record.FechaEntrega)
-      .slice(0, 10)
-      .split('-');
-
-    formattedDate = new Date(
-      Number(year),
-      Number(month) - 1,
-      Number(day)
-    ).toLocaleDateString('es-ES', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric'
-    });
-  }
+  const formattedDate = record.FechaEntrega
+    ? formatDateTime(record.FechaEntrega)
+    : 'Sin fecha';
 
   $('detailEventTitle').textContent = record.Tarea || 'Sin título';
   $('detailEventDate').textContent = formattedDate;

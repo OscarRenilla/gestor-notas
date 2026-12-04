@@ -941,6 +941,7 @@ body {
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: 36px;
   grid-auto-rows: 140px;
   border-top: 1px solid var(--border);
   border-left: 1px solid var(--border);
@@ -949,7 +950,10 @@ body {
 }
 
 .calendar-weekday {
-  padding: 12px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
   text-align: center;
   font-weight: 600;
   color: var(--text-muted);
@@ -2313,4 +2317,64 @@ html {
   .calendar-advanced-filters {
     grid-template-columns: 1fr;
   }
+}
+
+/* Igualar los filtros del calendario con los de Notas */
+.calendar-advanced-filters {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: grid;
+  grid-template-columns: 2fr 1.5fr 1fr 0.75fr 0.75fr auto;
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 18px;
+}
+
+.calendar-filter-field {
+  min-width: 0;
+  display: block;
+}
+
+.calendar-filter-field label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: normal;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+}
+
+.calendar-filter-field input,
+.calendar-filter-field select,
+.calendar-search input {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 8px 11px;
+  font-size: 0.875rem;
+  outline: none;
+  font-family: inherit;
+}
+
+.calendar-filter-field input:focus,
+.calendar-filter-field select:focus,
+.calendar-search input:focus {
+  border-color: var(--accent);
+  box-shadow: none;
+}
+
+#btnResetCalendarFilters {
+  padding: 8px 11px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface-hover);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: normal;
+  cursor: pointer;
+  white-space: nowrap;
 }
