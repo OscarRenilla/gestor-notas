@@ -36,6 +36,13 @@ let activeCalendarFilters = {
   recordatorio: true
 };
 
+let calendarAcademicFilters = {
+  subject: '',
+  status: '',
+  minGrade: '',
+  maxGrade: ''
+};
+
 const $ = id => document.getElementById(id);
 
 function getTermCutoffs() {
@@ -73,6 +80,7 @@ function loadRecords(records, sourceName = 'Sesión guardada', { persist = true,
   $('lastUpdate').textContent = `Origen activo: ${sourceName} · ${records.length} registros (${displayDate})`;
 
   populateSubjectSelect();
+  populateCalendarSubjectFilter();
   updateTermCounters();
   applyFilters();
 }
@@ -225,6 +233,35 @@ function populateSubjectSelect() {
   });
 }
 
+
+function populateCalendarSubjectFilter() {
+  const select = $('calendarSubjectFilter');
+
+  if (!select) return;
+
+  const selectedSubject = select.value;
+
+  const subjects = [...new Set(
+    allRecords
+      .map(record => record.Asignatura)
+      .filter(subject => subject && subject.trim())
+  )].sort((a, b) => a.localeCompare(b, 'es'));
+
+  select.innerHTML = '<option value="">Todas las asignaturas</option>';
+
+  subjects.forEach(subject => {
+    const option = document.createElement('option');
+    option.value = subject;
+    option.textContent = subject;
+    select.appendChild(option);
+  });
+
+  select.value = subjects.includes(selectedSubject)
+    ? selectedSubject
+    : '';
+}
+
+
 function renderSubjectCards(baseRecords) {
   const bySubject = {};
   baseRecords.forEach(r => {
@@ -333,7 +370,11 @@ function searchCalendarEvents() {
 
       const dateKey = String(record.FechaEntrega || '').slice(0, 10);
 
-      if (searchableText.includes(query) && dateKey) {
+      if (
+        searchableText.includes(query) &&
+        dateKey &&
+        matchesCalendarAcademicFilters(record)
+      ) {
         results.push({
           kind: 'academic',
           title: record.Tarea || 'Entrega académica',
@@ -394,10 +435,10 @@ function searchCalendarEvents() {
     const formattedDate = Number.isNaN(date.getTime())
       ? result.date
       : date.toLocaleDateString('es-ES', {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric'
-        });
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
 
     const meta = document.createElement('span');
     meta.className = 'calendar-search-result-meta';
@@ -612,6 +653,61 @@ function getLocalDateKey(date) {
   return `${year}-${month}-${day}`;
 }
 
+
+function matchesCalendarAcademicFilters(record) {
+  const filters = calendarAcademicFilters;
+
+  // Filtrar por asignatura.
+  if (filters.subject && record.Asignatura !== filters.subject) {
+    return false;
+  }
+
+  // Filtrar por estado.
+  if (filters.status === 'CALIFICADA' && record.NotaNum == null) {
+    return false;
+  }
+
+  if (filters.status === 'SIN_CALIFICAR' && record.NotaNum != null) {
+    return false;
+  }
+
+  if (
+    filters.status &&
+    filters.status !== 'CALIFICADA' &&
+    filters.status !== 'SIN_CALIFICAR' &&
+    record.Estado !== filters.status
+  ) {
+    return false;
+  }
+
+  // Filtrar por nota mínima.
+  const minGrade = filters.minGrade !== ''
+    ? Number(filters.minGrade)
+    : null;
+
+  if (
+    minGrade !== null &&
+    (record.NotaNum == null || record.NotaNum < minGrade)
+  ) {
+    return false;
+  }
+
+  // Filtrar por nota máxima.
+  const maxGrade = filters.maxGrade !== ''
+    ? Number(filters.maxGrade)
+    : null;
+
+  if (
+    maxGrade !== null &&
+    (record.NotaNum == null || record.NotaNum > maxGrade)
+  ) {
+    return false;
+  }
+
+  return true;
+}
+
+
 function renderCalendar() {
   const grid = $('calendarGrid');
 
@@ -656,15 +752,23 @@ function renderCalendar() {
       </div>
     `;
 
-    // Mostrar entregas que tengan una fecha de entrega válida.
+
+    // Mostrar entregas que cumplan los filtros académicos.
     const deliveries = allRecords.filter(record => {
       // Comprobar si las entregas académicas están activadas.
       if (!activeCalendarFilters.academico) return false;
 
       if (!record.FechaEntrega) return false;
 
-      return String(record.FechaEntrega).slice(0, 10) === dateKey;
+      // Comprobar que la entrega corresponde a este día.
+      if (String(record.FechaEntrega).slice(0, 10) !== dateKey) {
+        return false;
+      }
+
+      // Aplicar asignatura, estado y rango de notas.
+      return matchesCalendarAcademicFilters(record);
     });
+
 
     deliveries.forEach(record => {
       const event = document.createElement('div');
@@ -852,20 +956,47 @@ function showDeliveryDetails(record) {
       ? record.NotaNum
       : 'Sin calificación';
 
-  $('detailEventFeedback').textContent =
-    record.Feedback || 'Sin feedback';
+
+  const feedbackContainer = document.createElement('div');
+
+  feedbackContainer.innerHTML = record.Feedback || '';
+
+  $('detailEventFeedback').textContent = feedbackContainer.textContent
+    .replace(/\s+/g, ' ')
+    .trim() || 'Sin feedback';
+
 
   const criteria = Array.isArray(record.Criterios)
     ? record.Criterios
     : [];
 
-  $('detailEventCriteria').textContent = criteria.length
-    ? criteria.map(item =>
-      typeof item === 'object'
-        ? JSON.stringify(item)
-        : String(item)
-    ).join('\n')
+  const formattedCriteria = criteria.map(item => {
+    if (item && typeof item === 'object') {
+      const description = item.criterio || item.descripcion || item.nombre;
+
+      const details = [];
+
+      if (item.maximo != null && Number(item.maximo) > 0) {
+        details.push(`Máximo: ${item.maximo}`);
+      }
+
+      if (item.obtenido != null) {
+        details.push(`Obtenido: ${item.obtenido}`);
+      }
+
+      return [
+        description || 'Criterio de evaluación',
+        ...details
+      ].join(' · ');
+    }
+
+    return String(item);
+  });
+
+  $('detailEventCriteria').textContent = formattedCriteria.length
+    ? formattedCriteria.join('\n')
     : 'Sin criterios de evaluación';
+
 
   $('eventDetailModal').classList.remove('hidden');
 }
@@ -1214,6 +1345,54 @@ function init() {
     });
 
   });
+
+
+  // Filtros académicos del calendario
+  $('calendarSubjectFilter')?.addEventListener('change', event => {
+    calendarAcademicFilters.subject = event.target.value;
+    renderCalendar();
+    searchCalendarEvents();
+  });
+
+  $('calendarStatusFilter')?.addEventListener('change', event => {
+    calendarAcademicFilters.status = event.target.value;
+    renderCalendar();
+    searchCalendarEvents();
+  });
+
+  $('calendarMinGrade')?.addEventListener('input', event => {
+    calendarAcademicFilters.minGrade = event.target.value;
+    renderCalendar();
+    searchCalendarEvents();
+  });
+
+  $('calendarMaxGrade')?.addEventListener('input', event => {
+    calendarAcademicFilters.maxGrade = event.target.value;
+    renderCalendar();
+    searchCalendarEvents();
+  });
+
+
+  $('btnResetCalendarFilters')?.addEventListener('click', () => {
+    // Restablecer el estado de los filtros.
+    calendarAcademicFilters = {
+      subject: '',
+      status: '',
+      minGrade: '',
+      maxGrade: ''
+    };
+
+    // Restablecer los controles visuales.
+    $('calendarSubjectFilter').value = '';
+    $('calendarStatusFilter').value = '';
+    $('calendarMinGrade').value = '';
+    $('calendarMaxGrade').value = '';
+
+    // Actualizar calendario y búsqueda.
+    renderCalendar();
+    searchCalendarEvents();
+  });
+
 
   // Búsqueda global del calendario
   $('calendarSearchInput')?.addEventListener('input', searchCalendarEvents);

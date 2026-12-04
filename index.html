@@ -294,7 +294,7 @@
         <div class="calendar-title-group">
 
           <button type="button" id="btnBackToDashboard" class="calendar-back-button">
-            ← Notas
+            ← Volver a Notas
           </button>
 
           <h2>📅 Calendario académico</h2>
@@ -363,15 +363,57 @@
       </div>
 
 
-      <div class="calendar-search">
-        <div class="field">
-          <label for="calendarSearchInput">Buscar en todo el calendario</label>
+
+      <!-- Filtros unificados del calendario -->
+      <div class="calendar-advanced-filters">
+
+        <!-- Búsqueda global -->
+        <div class="calendar-search calendar-filter-field">
+          <label for="calendarSearchInput">Buscar tarea o módulo</label>
+
           <input type="search" id="calendarSearchInput" placeholder="Ej. Spring Boot, examen, actividad..."
             autocomplete="off" />
+
+          <div id="calendarSearchResults" class="calendar-search-results hidden"></div>
         </div>
 
-        <div id="calendarSearchResults" class="calendar-search-results hidden"></div>
+        <!-- Asignatura -->
+        <div class="calendar-filter-field">
+          <label for="calendarSubjectFilter">Asignatura</label>
+          <select id="calendarSubjectFilter">
+            <option value="">Todas las asignaturas</option>
+          </select>
+        </div>
+
+        <!-- Estado -->
+        <div class="calendar-filter-field">
+          <label for="calendarStatusFilter">Estado</label>
+          <select id="calendarStatusFilter">
+            <option value="">Todos los estados</option>
+            <option value="CALIFICADA">Calificadas</option>
+            <option value="SIN_CALIFICAR">Sin calificar</option>
+          </select>
+        </div>
+
+        <!-- Nota mínima -->
+        <div class="calendar-filter-field">
+          <label for="calendarMinGrade">Nota mín.</label>
+          <input type="number" id="calendarMinGrade" min="0" max="10" step="0.1" placeholder="Ej. 5" />
+        </div>
+
+        <!-- Nota máxima -->
+        <div class="calendar-filter-field">
+          <label for="calendarMaxGrade">Nota máx.</label>
+          <input type="number" id="calendarMaxGrade" min="0" max="10" step="0.1" placeholder="Ej. 10" />
+        </div>
+
+        <!-- Restablecer -->
+        <button type="button" id="btnResetCalendarFilters">
+          Resetear
+        </button>
+
       </div>
+
 
 
       <div class="calendar-grid" id="calendarGrid">
@@ -423,79 +465,108 @@
       </div>
 
       <!-- Modal de detalles del evento -->
+
+      <!-- Modal de detalles del evento -->
       <div id="eventDetailModal" class="modal-overlay hidden">
-        <div class="modal-content">
+        <div class="modal-content event-detail-modal">
 
-          <div class="modal-header">
-            <h2>Detalles del evento</h2>
+          <!-- Cabecera -->
+          <div class="modal-header event-detail-header">
+            <div class="event-detail-heading">
+              <span class="event-detail-icon">📅</span>
+              <div>
+                <span class="event-detail-eyebrow">CALENDARIO</span>
+                <h2>Detalles del evento</h2>
+              </div>
+            </div>
 
-            <button type="button" id="btnCloseEventDetail">
+            <button type="button" id="btnCloseEventDetail" class="event-detail-close" aria-label="Cerrar detalles">
               ✕
             </button>
           </div>
 
           <div class="event-detail-content">
 
-            <h3 id="detailEventTitle"></h3>
-
-            <div class="event-detail-field">
-              <span>Fecha</span>
-              <p id="detailEventDate"></p>
+            <!-- Título -->
+            <div class="event-detail-main">
+              <h3 id="detailEventTitle"></h3>
             </div>
 
-            <div class="event-detail-field">
-              <span>Tipo</span>
-              <p id="detailEventType"></p>
+            <!-- Fecha y tipo -->
+            <div class="event-detail-overview">
+
+              <div class="event-detail-date-card">
+                <span class="event-detail-label">FECHA</span>
+                <p id="detailEventDate"></p>
+              </div>
+
+              <div class="event-detail-type-card">
+                <span class="event-detail-label">TIPO DE EVENTO</span>
+                <p id="detailEventType"></p>
+              </div>
+
             </div>
 
-            <div class="event-detail-field">
-              <span>Descripción</span>
+            <!-- Descripción -->
+            <div class="event-detail-section">
+              <h4>Descripción</h4>
               <p id="detailEventDescription"></p>
             </div>
-            <!-- Información académica de entregas -->
-            <div id="academicDetailInfo" class="hidden">
 
-              <div class="event-detail-field">
-                <span>Módulo</span>
-                <p id="detailEventModule"></p>
+            <!-- Información académica -->
+            <div id="academicDetailInfo" class="hidden event-detail-academic">
+
+              <div class="event-detail-section-title">
+                <span>🎓</span>
+                <h4>Información académica</h4>
               </div>
 
-              <div class="event-detail-field">
-                <span>Estado de la entrega</span>
-                <p id="detailEventStatus"></p>
-              </div>
+              <div class="event-detail-academic-grid">
 
-              <div class="event-detail-field">
-                <span>Calificación</span>
-                <p id="detailEventGrade"></p>
-              </div>
+                <div class="event-detail-field">
+                  <span>Módulo</span>
+                  <p id="detailEventModule"></p>
+                </div>
 
-              <div class="event-detail-field">
-                <span>Feedback del profesor</span>
-                <p id="detailEventFeedback"></p>
-              </div>
+                <div class="event-detail-field">
+                  <span>Estado de la entrega</span>
+                  <p id="detailEventStatus"></p>
+                </div>
 
-              <div class="event-detail-field">
-                <span>Criterios de evaluación</span>
-                <p id="detailEventCriteria"></p>
-              </div>
+                <div class="event-detail-field">
+                  <span>Calificación</span>
+                  <p id="detailEventGrade"></p>
+                </div>
 
+                <div class="event-detail-field">
+                  <span>Feedback del profesor</span>
+                  <p id="detailEventFeedback"></p>
+                </div>
+
+                <div class="event-detail-field event-detail-field-full">
+                  <span>Criterios de evaluación</span>
+                  <p id="detailEventCriteria"></p>
+                </div>
+
+              </div>
             </div>
 
           </div>
 
-          <div class="event-form-actions">
+          <!-- Acciones -->
+          <div class="event-form-actions event-detail-actions">
             <button type="button" id="btnDeleteEvent" class="btn-danger">
-              Eliminar
+              🗑️ Eliminar
             </button>
 
             <button type="button" id="btnEditEvent" class="btn-primary">
-              Editar
+              ✏️ Editar evento
             </button>
           </div>
 
         </div>
       </div>
+
 
       <!-- Modal de confirmación de eliminación -->
       <div id="deleteEventModal" class="modal-overlay hidden">

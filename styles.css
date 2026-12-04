@@ -1746,18 +1746,43 @@ html {
 /* Búsqueda global del calendario */
 .calendar-search {
   position: relative;
-  margin-bottom: 16px;
   width: 100%;
+  box-sizing: border-box;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 18px;
 }
+
 
 .calendar-search .field {
   margin-bottom: 0;
 }
 
+
 .calendar-search input {
   width: 100%;
   box-sizing: border-box;
+  padding: 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
+
+.calendar-search input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.calendar-search input::placeholder {
+  color: var(--text-muted);
+}
+
 
 .calendar-search-results {
   position: absolute;
@@ -1813,4 +1838,479 @@ html {
   color: #94a3b8;
   font-size: 0.85rem;
   text-align: center;
+}
+
+
+/* Botón de regreso al panel de notas */
+.calendar-back-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border: 1px solid #3b82f6;
+  border-radius: 9px;
+  background: rgba(59, 130, 246, 0.14);
+  color: #93c5fd;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.calendar-back-button:hover {
+  background: #2563eb;
+  border-color: #60a5fa;
+  color: #ffffff;
+  transform: translateX(-3px);
+  box-shadow: 0 3px 12px rgba(37, 99, 235, 0.25);
+}
+
+.calendar-back-button:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 3px;
+}
+
+
+/* =========================================
+   MODAL DE DETALLES DEL CALENDARIO
+========================================= */
+
+.event-detail-modal {
+  width: min(600px, 94vw);
+  max-height: 85vh;
+  overflow-y: auto;
+  border: 1px solid #334155;
+  border-radius: 16px;
+  background: #0f172a;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+/* Cabecera */
+
+.event-detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid #263449;
+}
+
+.event-detail-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.event-detail-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(59, 130, 246, 0.15);
+  font-size: 1.35rem;
+}
+
+.event-detail-eyebrow {
+  display: block;
+  margin-bottom: 4px;
+  color: #60a5fa;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.event-detail-header h2 {
+  margin: 0;
+  color: #f8fafc;
+  font-size: 1.15rem;
+}
+
+.event-detail-close {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  background: #1e293b;
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.event-detail-close:hover {
+  background: #334155;
+  color: #ffffff;
+}
+
+/* Contenido */
+
+.event-detail-content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px 24px;
+}
+
+.event-detail-main h3 {
+  margin: 0;
+  color: #f8fafc;
+  font-size: 1.4rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* Fecha y tipo */
+
+.event-detail-overview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.event-detail-date-card,
+.event-detail-type-card {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #334155;
+  border-radius: 11px;
+  background: #1e293b;
+}
+
+.event-detail-date-card {
+  border-left: 3px solid #3b82f6;
+}
+
+.event-detail-type-card {
+  border-left: 3px solid #8b5cf6;
+}
+
+.event-detail-label {
+  display: block;
+  margin-bottom: 8px;
+  color: #94a3b8;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}
+
+.event-detail-overview p {
+  margin: 0;
+  color: #f1f5f9;
+  font-size: 0.9rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Secciones */
+
+.event-detail-section {
+  padding: 15px;
+  border: 1px solid #334155;
+  border-radius: 11px;
+  background: #172235;
+}
+
+.event-detail-section h4,
+.event-detail-section-title h4 {
+  margin: 0 0 10px;
+  color: #e2e8f0;
+  font-size: 0.9rem;
+}
+
+.event-detail-section > p {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Información académica */
+
+.event-detail-academic {
+  padding: 16px;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  border-radius: 12px;
+  background: rgba(30, 58, 95, 0.18);
+}
+
+.event-detail-section-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 15px;
+}
+
+.event-detail-section-title h4 {
+  margin: 0;
+}
+
+.event-detail-academic-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.event-detail-field {
+  min-width: 0;
+  padding: 12px;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.65);
+}
+
+.event-detail-field span {
+  display: block;
+  margin-bottom: 7px;
+  color: #94a3b8;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.event-detail-field p {
+  margin: 0;
+  color: #e2e8f0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.event-detail-field-full {
+  grid-column: 1 / -1;
+}
+
+/* Botones */
+
+.event-detail-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 24px 20px;
+  border-top: 1px solid #263449;
+}
+
+.event-detail-actions button {
+  min-height: 40px;
+  padding: 9px 16px;
+  border-radius: 9px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.event-detail-actions .btn-danger:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}
+
+.event-detail-actions .btn-primary:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}
+
+/* Adaptación móvil */
+
+@media (max-width: 600px) {
+  .event-detail-modal {
+    width: 94vw;
+    max-height: 90vh;
+  }
+
+  .event-detail-header {
+    padding: 16px;
+  }
+
+  .event-detail-content {
+    padding: 17px 16px;
+  }
+
+  .event-detail-overview,
+  .event-detail-academic-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .event-detail-field-full {
+    grid-column: auto;
+  }
+
+  .event-detail-actions {
+    padding: 14px 16px 17px;
+  }
+
+  .event-detail-actions button {
+    flex: 1;
+  }
+}
+
+
+/* =========================================
+   FILTROS AVANZADOS DEL CALENDARIO
+========================================= */
+
+
+/* Panel unificado de filtros del calendario */
+.calendar-advanced-filters {
+  display: grid;
+  grid-template-columns: 2fr 1.5fr 1fr 0.75fr 0.75fr auto;
+  align-items: end;
+  gap: 12px;
+  padding: 16px;
+  margin-bottom: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* Cada campo */
+.calendar-filter-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.calendar-filter-field label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.calendar-filter-field input,
+.calendar-filter-field select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+/* Búsqueda: integrada en el mismo panel */
+.calendar-search {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+}
+
+/* Resultados de búsqueda */
+.calendar-search-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 320px;
+  overflow-y: auto;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.calendar-search-results.hidden {
+  display: none;
+}
+
+/* Botón resetear */
+#btnResetCalendarFilters {
+  padding: 11px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-hover);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+#btnResetCalendarFilters:hover {
+  background: var(--border);
+  border-color: var(--primary);
+}
+
+/* Adaptación a pantallas medianas */
+@media (max-width: 1024px) {
+  .calendar-advanced-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Adaptación a móviles */
+@media (max-width: 600px) {
+  .calendar-advanced-filters {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+.calendar-filter-field {
+  min-width: 0;
+}
+
+.calendar-filter-field label {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.calendar-filter-field input,
+.calendar-filter-field select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.calendar-filter-field input:focus,
+.calendar-filter-field select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.calendar-filter-field input::placeholder {
+  color: var(--text-muted);
+}
+
+#btnResetCalendarFilters {
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-hover);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+#btnResetCalendarFilters:hover {
+  background: var(--border);
+}
+
+@media (max-width: 1024px) {
+  .calendar-advanced-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .calendar-advanced-filters {
+    grid-template-columns: 1fr;
+  }
 }
