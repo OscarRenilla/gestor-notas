@@ -1165,7 +1165,6 @@ body {
 }
 
 /* Eventos manuales del calendario */
-
 .calendar-event.manual-event {
   border-left: 3px solid var(--accent);
   font-weight: 600;
@@ -1990,7 +1989,7 @@ html {
   font-size: 0.9rem;
 }
 
-.event-detail-section > p {
+.event-detail-section>p {
   margin: 0;
   color: #cbd5e1;
   font-size: 0.88rem;
@@ -2123,12 +2122,7 @@ html {
 .calendar-main .calendar-advanced-filters {
   display: grid;
   grid-template-columns:
-    minmax(180px, 2fr)
-    minmax(130px, 1.2fr)
-    minmax(110px, 1fr)
-    minmax(85px, 0.7fr)
-    minmax(85px, 0.7fr)
-    auto;
+    minmax(180px, 2fr) minmax(130px, 1.2fr) minmax(110px, 1fr) minmax(85px, 0.7fr) minmax(85px, 0.7fr) auto;
   align-items: end;
   gap: 12px;
   padding: 16px;
@@ -2473,7 +2467,7 @@ html {
     font-size: 11px;
   }
 
-  .calendar-main .calendar-day-number > span:first-child {
+  .calendar-main .calendar-day-number>span:first-child {
     width: 24px;
     height: 24px;
     font-size: 11px;
@@ -2578,7 +2572,7 @@ html {
   gap: 5px;
 }
 
-.calendar-main .calendar-day-number > span:first-child {
+.calendar-main .calendar-day-number>span:first-child {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2589,7 +2583,7 @@ html {
   font-weight: 600;
 }
 
-.calendar-main .calendar-day.today .calendar-day-number > span:first-child {
+.calendar-main .calendar-day.today .calendar-day-number>span:first-child {
   background: var(--primary);
   color: white;
 }
@@ -2761,3 +2755,455 @@ html {
   }
 }
 
+
+/* =========================================
+   VISTA ANUAL DEL CALENDARIO
+========================================= */
+
+.calendar-main .calendar-grid.year-view {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto;
+  grid-auto-rows: auto;
+  gap: 24px;
+  padding: 18px;
+  border: none;
+  overflow: visible;
+  background: transparent;
+}
+
+.year-month-card {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.year-month-title {
+  display: block;
+  margin-bottom: 12px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: capitalize;
+  cursor: pointer;
+}
+
+.year-month-title:hover {
+  color: var(--primary);
+}
+
+.year-month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  text-align: center;
+}
+
+.year-weekday,
+.year-day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  aspect-ratio: 1;
+  font-size: 11px;
+}
+
+.year-weekday {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.year-day {
+  position: relative;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.year-day:not(.empty):hover {
+  background: var(--background);
+}
+
+.year-day.today {
+  background: var(--primary);
+  color: white;
+  font-weight: 700;
+}
+
+.year-day.has-events:not(.today)::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--primary);
+  transform: translateX(-50%);
+}
+
+.year-day.empty {
+  pointer-events: none;
+}
+
+@media (max-width: 1000px) {
+  .calendar-main .calendar-grid.year-view {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .calendar-main .calendar-grid.year-view {
+    grid-template-columns: 1fr;
+    padding: 8px;
+  }
+
+  .year-month-card {
+    padding: 12px;
+  }
+}
+
+
+/* =========================================
+   CALENDARIO - VISTA SEMANAL
+========================================= */
+
+
+.calendar-main .calendar-grid.week-view {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: minmax(350px, auto);
+  grid-auto-rows: auto;
+  gap: 8px;
+  align-items: stretch;
+  overflow-x: auto;
+  overflow-y: visible;
+  border: none;
+  border-radius: 0;
+}
+
+.week-day-header {
+  padding: 12px 6px;
+  text-align: center;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.week-day-column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 350px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.week-day-events {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px;
+  flex: 1;
+}
+
+.week-day-events .calendar-event {
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.week-day-events .academic-event {
+  border-left: 3px solid var(--primary-color, #3b82f6);
+}
+
+.week-day-events .manual-event {
+  border-left: 3px solid var(--success-color, #16a34a);
+}
+
+.week-day-events .empty-day {
+  padding: 12px 4px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-muted, #9ca3af);
+}
+
+/* Adaptación a pantallas medianas */
+@media (max-width: 1000px) {
+  .calendar-main .calendar-grid.week-view {
+    grid-template-columns: repeat(7, minmax(120px, 1fr));
+  }
+}
+
+/* Adaptación a móviles */
+@media (max-width: 650px) {
+  .calendar-main .calendar-grid.week-view {
+    grid-template-columns: repeat(7, minmax(145px, 1fr));
+  }
+
+  .week-day-column {
+    min-height: 300px;
+  }
+}
+
+
+/* =========================================
+   CALENDARIO - VISTA DIARIA
+========================================= */
+
+.calendar-main .calendar-grid.day-view {
+  display: block;
+  width: 100%;
+}
+
+.day-view-container {
+  width: 100%;
+  max-width: 900px;
+  min-height: 350px;
+  margin: 0 auto;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.day-view-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  text-align: center;
+  text-transform: capitalize;
+}
+
+.day-view-header span {
+  font-size: 1rem;
+  color: var(--text-muted, #6b7280);
+}
+
+.day-view-header strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  font-size: 2rem;
+  font-weight: 600;
+}
+
+.day-view-header.today strong {
+  background: var(--primary);
+  color: white;
+}
+
+.day-view-events {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.day-view-events .calendar-event {
+  width: 100%;
+  padding: 14px 16px;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.day-view-events .academic-event {
+  border-left: 4px solid var(--primary);
+}
+
+.day-view-events .manual-event {
+  border-left: 4px solid var(--success);
+}
+
+.day-empty-message {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--text-muted, #9ca3af);
+  font-size: 0.95rem;
+}
+
+@media (max-width: 650px) {
+  .day-view-container {
+    padding: 12px;
+  }
+
+  .day-view-header {
+    padding: 14px;
+  }
+}
+
+
+/* =========================================
+   CALENDARIO - VISTA AGENDA
+========================================= */
+
+.calendar-main .calendar-grid.agenda-view {
+  display: block;
+  width: 100%;
+}
+
+.agenda-view-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 950px;
+  margin: 0 auto;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.agenda-day-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+}
+
+.agenda-day-section:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.agenda-date-header {
+  margin: 0 0 5px;
+  padding: 8px 0;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: capitalize;
+  color: var(--text);
+}
+
+.agenda-event {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 13px 16px;
+  text-align: left;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.agenda-event:hover {
+  background: var(--surface-hover);
+  transform: translateX(3px);
+}
+
+.agenda-event.academic-event {
+  border-left: 4px solid var(--primary);
+}
+
+.agenda-event.manual-event {
+  border-left: 4px solid var(--success);
+}
+
+.agenda-event-icon {
+  flex-shrink: 0;
+  font-size: 1.4rem;
+}
+
+.agenda-event-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.agenda-event-content strong {
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.agenda-event-content small {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.agenda-empty-message {
+  padding: 45px 20px;
+  text-align: center;
+  color: var(--text-muted, #9ca3af);
+}
+
+@media (max-width: 650px) {
+  .agenda-view-container {
+    padding: 12px;
+  }
+
+  .agenda-event {
+    padding: 11px;
+  }
+}
+
+.week-empty-message {
+  color: var(--text-muted);
+}
+
+.day-empty-message {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-style: italic;
+}
+
+/* Colores de eventos manuales en Agenda */
+.calendar-main .agenda-event.examen {
+  background: rgba(239, 68, 68, 0.14);
+  color: #dc2626;
+  border-left: 4px solid #ef4444;
+}
+
+.calendar-main .agenda-event.estudio {
+  background: rgba(34, 197, 94, 0.14);
+  color: #16a34a;
+  border-left: 4px solid #22c55e;
+}
+
+.calendar-main .agenda-event.personal {
+  background: rgba(168, 85, 247, 0.14);
+  color: #9333ea;
+  border-left: 4px solid #a855f7;
+}
+
+.calendar-main .agenda-event.recordatorio {
+  background: rgba(234, 179, 8, 0.16);
+  color: #a16207;
+  border-left: 4px solid #eab308;
+}
