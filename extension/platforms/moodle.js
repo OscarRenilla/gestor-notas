@@ -3,41 +3,40 @@
  * Lee el resumen de calificaciones y los informes de usuario de cada curso
  * utilizando las cookies de sesión actuales del navegador.
  */
-function extractMoodleActivityDates(root = document) {
-  const datesContainer = root.querySelector('[data-region="activity-dates"]');
-
-  if (!datesContainer) {
-    return {
-      FechaApertura: null,
-      FechaEntrega: null,
-    };
-  }
-
-  const dateElements = datesContainer.querySelectorAll(":scope > div");
-
-  let fechaApertura = null;
-  let fechaEntrega = null;
-
-  dateElements.forEach((element) => {
-    const text = element.innerText.trim();
-
-    if (text.startsWith("Apertura:")) {
-      fechaApertura = text.replace(/^Apertura:\s*/, "").trim();
-    }
-
-    if (text.startsWith("Cierre:")) {
-      fechaEntrega = text.replace(/^Cierre:\s*/, "").trim();
-    }
-  });
-
-  return {
-    FechaApertura: fechaApertura,
-    FechaEntrega: fechaEntrega,
-  };
-}
-
 export async function extractMoodleRecords() {
   try {
+    const extractMoodleActivityDates = (root = document) => {
+      const datesContainer = root.querySelector('[data-region="activity-dates"]');
+
+      if (!datesContainer) {
+        return {
+          FechaApertura: null,
+          FechaEntrega: null,
+        };
+      }
+
+      const dateElements = datesContainer.querySelectorAll(":scope > div");
+
+      let fechaApertura = null;
+      let fechaEntrega = null;
+
+      dateElements.forEach((element) => {
+        const text = element.innerText.trim();
+
+        if (text.startsWith("Apertura:")) {
+          fechaApertura = text.replace(/^Apertura:\s*/, "").trim();
+        }
+
+        if (text.startsWith("Cierre:")) {
+          fechaEntrega = text.replace(/^Cierre:\s*/, "").trim();
+        }
+      });
+
+      return {
+        FechaApertura: fechaApertura,
+        FechaEntrega: fechaEntrega,
+      };
+    };
     const cleanText = (value) =>
       String(value || "")
         .replace(/\s+/g, " ")

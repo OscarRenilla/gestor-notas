@@ -6,7 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="app-id" content="gestor-notas" />
   <title>Aulink — ThePower</title>
-  <link rel="stylesheet" href="styles.css?v=20261201b" />
+  <link rel="stylesheet" href="assets/css/base.css?v=20261207" />
+  <link rel="stylesheet" href="assets/css/layout.css?v=20261207" />
+  <link rel="stylesheet" href="assets/css/components.css?v=20261207" />
+  <link rel="stylesheet" href="assets/css/dashboard.css?v=20261207" />
+  <link rel="stylesheet" href="assets/css/calendar.css?v=20261207" />
   <meta name="description"
     content="Portfolio personal de Óscar Renilla Rodríguez - DAM, Ciberseguridad e Inteligencia Artificial" />
   <meta name="keywords"
@@ -377,15 +381,17 @@
 
             <div class="calendar-month-controls">
 
-              <button type="button" id="btnPrevMonth" aria-label="Mes anterior">
-                ←
-              </button>
+              <div class="calendar-date-switcher">
+                <button type="button" id="btnPrevMonth" aria-label="Mes anterior">
+                  ←
+                </button>
 
-              <h3 id="calendarMonth"></h3>
+                <h3 id="calendarMonth"></h3>
 
-              <button type="button" id="btnNextMonth" aria-label="Mes siguiente">
-                →
-              </button>
+                <button type="button" id="btnNextMonth" aria-label="Mes siguiente">
+                  →
+                </button>
+              </div>
 
               <button type="button" id="btnToday">
                 Hoy
@@ -501,8 +507,6 @@
           </form>
         </div>
       </div>
-
-      <!-- Modal de detalles del evento -->
 
       <!-- Modal de detalles del evento -->
       <div id="eventDetailModal" class="modal-overlay hidden">
@@ -805,7 +809,7 @@
     </div>
   </footer>
 
-  <script type="module" src="app.js?v=20261201b"></script>
+  <script type="module" src="assets/js/app.js?v=20261207"></script>
 
 </body>
 

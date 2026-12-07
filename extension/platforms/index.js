@@ -2,6 +2,8 @@
 import { extractThePowerRecords } from './thepower.js';
 import { extractMoodleRecords } from './moodle.js';
 
+export { extractThePowerRecords, extractMoodleRecords };
+
 /**
  * Registro de plataformas educativas compatibles.
  * Cada extractor debe ser autocontenido porque se ejecuta
@@ -64,7 +66,10 @@ export function isLikelyMoodleUrl(url) {
       return false;
     }
 
-    if (parsed.hostname === 'gestor-notas-teal.vercel.app') {
+    if (
+      parsed.hostname === 'gestor-notas-teal.vercel.app' ||
+      parsed.hostname === 'oscarrenilla.github.io'
+    ) {
       return false;
     }
 

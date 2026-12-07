@@ -4,8 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { computeTerm, normalizeRecord, mergeRecords, parseCSV } from '../parser.js';
-import { matchPlatformByUrl, extractThePowerRecords } from '../extension/platforms.js';
+import { computeTerm, normalizeRecord, mergeRecords, parseCSV } from '../assets/js/parser.js';
+import { matchPlatformByUrl, extractThePowerRecords } from '../extension/platforms/index.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -168,7 +168,7 @@ test('extractThePowerRecords returns structured records in mocked DOM environmen
     const result = await extractThePowerRecords();
     assert.equal(result.ok, true);
     assert.equal(result.records.length, 1);
-    assert.equal(result.records[0].id, '65f1a2b3c4d5e6f7a8b9c0d1');
+    assert.equal(result.records[0].id, 'thepower:65f1a2b3c4d5e6f7a8b9c0d1');
     assert.equal(result.records[0].Asignatura, 'Backend');
     assert.equal(result.records[0].Nota, 9);
     assert.deepEqual(result.records[0].Criterios, [
