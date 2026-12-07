@@ -128,12 +128,9 @@ Para instalar la extensión en Chrome y configurar entornos locales o despliegue
 
 ---
 
-## 🌐 Despliegue en GitHub Pages
+## 🌐 Despliegue en Vercel
 
-1. Sube el repositorio a GitHub.
-2. Ve a **Settings → Pages**.
-3. En **Build and deployment**, selecciona **Deploy from a branch**, rama `main` y carpeta `/ (root)`.
-4. Todas las rutas de CSS, JS e imágenes son relativas desde la raíz publicada, por lo que funciona sin *backend* ni paso de compilación.
+Este proyecto está deplegado con vercel. 
 
 ---
 
