@@ -18,6 +18,7 @@ let allRecords = [];
 let filteredRecords = [];
 let activeTerm = '';
 let calendarDate = new Date();
+let calendarViewMode = 'month';
 let sortState = { key: 'FechaTimestamp', asc: false };
 let extensionState = {
   available: false,
@@ -736,6 +737,36 @@ function matchesCalendarAcademicFilters(record) {
   return true;
 }
 
+function getCalendarEventsForDate(date) {
+  const dateKey = getLocalDateKey(date);
+
+  // Entregas académicas.
+  const deliveries = allRecords.filter(record => {
+    if (!activeCalendarFilters.academico) return false;
+    if (!record.FechaEntrega) return false;
+
+    if (String(record.FechaEntrega).slice(0, 10) !== dateKey) {
+      return false;
+    }
+
+    return matchesCalendarAcademicFilters(record);
+  });
+
+  // Eventos creados manualmente.
+  const manualEvents = calendarEvents.filter(event => {
+    return (
+      event.date === dateKey &&
+      activeCalendarFilters[event.type] === true
+    );
+  });
+
+  return {
+    deliveries,
+    manualEvents,
+    total: deliveries.length + manualEvents.length
+  };
+}
+
 function renderMiniCalendar() {
   const grid = $('miniCalendarGrid');
 
@@ -820,13 +851,56 @@ function renderMiniCalendar() {
 
     grid.appendChild(button);
   }
+
+
+  // Navegación del mini calendario.
+  const prevButton = $('miniCalendarPrev');
+  const nextButton = $('miniCalendarNext');
+
+  if (prevButton && !prevButton.dataset.listenerAdded) {
+    prevButton.dataset.listenerAdded = 'true';
+
+    prevButton.addEventListener('click', () => {
+      calendarDate.setDate(1);
+      calendarDate.setMonth(calendarDate.getMonth() - 1);
+      renderCalendar();
+    });
+  }
+
+  if (nextButton && !nextButton.dataset.listenerAdded) {
+    nextButton.dataset.listenerAdded = 'true';
+
+    nextButton.addEventListener('click', () => {
+      calendarDate.setDate(1);
+      calendarDate.setMonth(calendarDate.getMonth() + 1);
+      renderCalendar();
+    });
+  }
+
 }
 
-function renderCalendar() {
+function renderMonthCalendar() {
   const grid = $('calendarGrid');
 
-  // Mantener los encabezados de los días de la semana.
-  grid.querySelectorAll('.calendar-day').forEach(day => day.remove());
+  // Limpiar completamente la vista anterior.
+  grid.innerHTML = '';
+
+  grid.classList.remove(
+    'year-view',
+    'week-view',
+    'day-view',
+    'agenda-view'
+  );
+
+  // Reconstruir los encabezados de los días.
+  const weekdays = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+
+  weekdays.forEach(weekday => {
+    const header = document.createElement('div');
+    header.className = 'calendar-weekday';
+    header.textContent = weekday;
+    grid.appendChild(header);
+  });
 
   const year = calendarDate.getFullYear();
   const month = calendarDate.getMonth();
@@ -869,21 +943,9 @@ function renderCalendar() {
     `;
 
 
-    // Mostrar entregas que cumplan los filtros académicos.
-    const deliveries = allRecords.filter(record => {
-      // Comprobar si las entregas académicas están activadas.
-      if (!activeCalendarFilters.academico) return false;
-
-      if (!record.FechaEntrega) return false;
-
-      // Comprobar que la entrega corresponde a este día.
-      if (String(record.FechaEntrega).slice(0, 10) !== dateKey) {
-        return false;
-      }
-
-      // Aplicar asignatura, estado y rango de notas.
-      return matchesCalendarAcademicFilters(record);
-    });
+    const dayEvents = getCalendarEventsForDate(currentDate);
+    const deliveries = dayEvents.deliveries;
+    const manualEvents = dayEvents.manualEvents;
 
 
     deliveries.forEach(record => {
@@ -900,14 +962,6 @@ function renderCalendar() {
       });
 
       day.appendChild(event);
-    });
-
-    // Mostrar eventos creados manualmente
-    const manualEvents = calendarEvents.filter(event => {
-      return (
-        event.date === dateKey &&
-        activeCalendarFilters[event.type] === true
-      );
     });
 
     manualEvents.forEach(manualEvent => {
@@ -940,7 +994,7 @@ function renderCalendar() {
     });
 
     // Actualizar el contador de eventos del día.
-    const eventCount = deliveries.length + manualEvents.length;
+    const eventCount = dayEvents.total;
     const countElement = day.querySelector('.calendar-event-count');
 
     if (eventCount > 0) {
@@ -952,10 +1006,502 @@ function renderCalendar() {
   }
 }
 
+
+function renderYearCalendar() {
+  const grid = $('calendarGrid');
+  const year = calendarDate.getFullYear();
+
+  grid.innerHTML = '';
+  grid.classList.add('year-view');
+
+  $('calendarMonth').textContent = String(year);
+
+  renderMiniCalendar();
+
+  const todayKey = getLocalDateKey(new Date());
+
+  for (let month = 0; month < 12; month++) {
+    const monthCard = document.createElement('div');
+    monthCard.className = 'year-month-card';
+
+    const monthDate = new Date(year, month, 1);
+
+    const monthTitle = document.createElement('button');
+    monthTitle.type = 'button';
+    monthTitle.className = 'year-month-title';
+    monthTitle.textContent = monthDate.toLocaleDateString('es-ES', {
+      month: 'long'
+    });
+
+    monthTitle.addEventListener('click', () => {
+      calendarDate = new Date(year, month, 1);
+      calendarViewMode = 'month';
+      $('calendarViewMode').value = 'month';
+      renderCalendar();
+    });
+
+    monthCard.appendChild(monthTitle);
+
+    const monthGrid = document.createElement('div');
+    monthGrid.className = 'year-month-grid';
+
+    ['L', 'M', 'X', 'J', 'V', 'S', 'D'].forEach(label => {
+      const weekday = document.createElement('span');
+      weekday.className = 'year-weekday';
+      weekday.textContent = label;
+      monthGrid.appendChild(weekday);
+    });
+
+    const firstDay = new Date(year, month, 1);
+    const offset = (firstDay.getDay() + 6) % 7;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    for (let i = 0; i < offset; i++) {
+      const empty = document.createElement('span');
+      empty.className = 'year-day empty';
+      monthGrid.appendChild(empty);
+    }
+
+    for (let dayNumber = 1; dayNumber <= daysInMonth; dayNumber++) {
+      const date = new Date(year, month, dayNumber);
+      const dateKey = getLocalDateKey(date);
+      const events = getCalendarEventsForDate(date);
+
+      const dayButton = document.createElement('button');
+      dayButton.type = 'button';
+      dayButton.className = 'year-day';
+      dayButton.textContent = dayNumber;
+
+      if (dateKey === todayKey) {
+        dayButton.classList.add('today');
+      }
+
+      if (events.total > 0) {
+        dayButton.classList.add('has-events');
+        dayButton.title = `${events.total} evento(s)`;
+      }
+
+      dayButton.addEventListener('click', () => {
+        calendarDate = date;
+        calendarViewMode = 'month';
+        $('calendarViewMode').value = 'month';
+        renderCalendar();
+      });
+
+      monthGrid.appendChild(dayButton);
+    }
+
+    monthCard.appendChild(monthGrid);
+    grid.appendChild(monthCard);
+  }
+}
+
+
+function renderWeekCalendar() {
+  const grid = $('calendarGrid');
+
+  grid.innerHTML = '';
+  grid.classList.remove('year-view');
+  grid.classList.add('week-view');
+
+  // Calcular el lunes de la semana seleccionada.
+  const startDate = new Date(calendarDate);
+  const dayOffset = (startDate.getDay() + 6) % 7;
+  startDate.setDate(startDate.getDate() - dayOffset);
+  startDate.setHours(0, 0, 0, 0);
+
+  const endDate = new Date(startDate);
+  endDate.setDate(endDate.getDate() + 6);
+
+  const formatRangeDate = date => date.toLocaleDateString('es-ES', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  });
+
+  $('calendarMonth').textContent =
+    `${formatRangeDate(startDate)} – ${formatRangeDate(endDate)}`;
+
+  renderMiniCalendar();
+
+  const todayKey = getLocalDateKey(new Date());
+
+  const icons = {
+    examen: '📝',
+    estudio: '📖',
+    personal: '👤',
+    recordatorio: '🔔'
+  };
+
+  const weekdays = [
+    'Lunes', 'Martes', 'Miércoles', 'Jueves',
+    'Viernes', 'Sábado', 'Domingo'
+  ];
+
+  for (let i = 0; i < 7; i++) {
+    const currentDate = new Date(startDate);
+    currentDate.setDate(startDate.getDate() + i);
+
+    const dateKey = getLocalDateKey(currentDate);
+    const events = getCalendarEventsForDate(currentDate);
+
+    const column = document.createElement('div');
+    column.className = 'week-day-column';
+
+    if (dateKey === todayKey) {
+      column.classList.add('today');
+    }
+
+    const header = document.createElement('div');
+    header.className = 'week-day-header';
+    header.innerHTML = `
+      <span>${weekdays[i]}</span>
+      <strong>${currentDate.getDate()}</strong>
+    `;
+
+    column.appendChild(header);
+
+    const eventsContainer = document.createElement('div');
+    eventsContainer.className = 'week-day-events';
+
+    events.deliveries.forEach(record => {
+      const eventElement = document.createElement('button');
+      eventElement.type = 'button';
+      eventElement.className = 'calendar-event academic-event';
+      eventElement.textContent = `📚 ${record.Tarea}`;
+      eventElement.title = `${record.Asignatura} - ${record.Tarea}`;
+
+      eventElement.addEventListener('click', () => {
+        showDeliveryDetails(record);
+      });
+
+      eventsContainer.appendChild(eventElement);
+    });
+
+    events.manualEvents.forEach(manualEvent => {
+      const eventElement = document.createElement('button');
+      eventElement.type = 'button';
+      eventElement.className =
+        `calendar-event manual-event ${manualEvent.type}`;
+
+      eventElement.textContent =
+        `${icons[manualEvent.type] || '📌'} ${manualEvent.title}`;
+
+      eventElement.title = manualEvent.description
+        ? `${manualEvent.title} - ${manualEvent.description}`
+        : manualEvent.title;
+
+      eventElement.addEventListener('click', () => {
+        showEventDetails(manualEvent.id);
+      });
+
+      eventsContainer.appendChild(eventElement);
+    });
+
+    if (events.total === 0) {
+      const emptyMessage = document.createElement('span');
+      emptyMessage.className = 'week-empty-message';
+      emptyMessage.textContent = 'Sin eventos';
+      eventsContainer.appendChild(emptyMessage);
+    }
+
+    column.appendChild(eventsContainer);
+    grid.appendChild(column);
+  }
+}
+
+
+function renderDayCalendar() {
+  const grid = $('calendarGrid');
+
+  grid.innerHTML = '';
+  grid.classList.remove('year-view');
+  grid.classList.remove('week-view');
+  grid.classList.add('day-view');
+
+  const currentDate = new Date(calendarDate);
+  currentDate.setHours(0, 0, 0, 0);
+
+  const dateKey = getLocalDateKey(currentDate);
+  const events = getCalendarEventsForDate(currentDate);
+
+  $('calendarMonth').textContent = currentDate.toLocaleDateString('es-ES', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  });
+
+  renderMiniCalendar();
+
+  const container = document.createElement('div');
+  container.className = 'day-view-container';
+
+  const header = document.createElement('div');
+  header.className = 'day-view-header';
+
+  header.innerHTML = `
+    <span>${currentDate.toLocaleDateString('es-ES', {
+    weekday: 'long'
+  })}</span>
+    <strong>${currentDate.getDate()}</strong>
+  `;
+
+  if (dateKey === getLocalDateKey(new Date())) {
+    header.classList.add('today');
+  }
+
+  container.appendChild(header);
+
+  const eventsContainer = document.createElement('div');
+  eventsContainer.className = 'day-view-events';
+
+  events.deliveries.forEach(record => {
+    const eventElement = document.createElement('button');
+    eventElement.type = 'button';
+    eventElement.className = 'calendar-event academic-event';
+    eventElement.textContent = `📚 ${record.Tarea}`;
+    eventElement.title = `${record.Asignatura} - ${record.Tarea}`;
+
+    eventElement.addEventListener('click', () => {
+      showDeliveryDetails(record);
+    });
+
+    eventsContainer.appendChild(eventElement);
+  });
+
+  const icons = {
+    examen: '📝',
+    estudio: '📖',
+    personal: '👤',
+    recordatorio: '🔔'
+  };
+
+  events.manualEvents.forEach(manualEvent => {
+    const eventElement = document.createElement('button');
+    eventElement.type = 'button';
+    eventElement.className =
+      `calendar-event manual-event ${manualEvent.type}`;
+
+    eventElement.textContent =
+      `${icons[manualEvent.type] || '📌'} ${manualEvent.title}`;
+
+    eventElement.title = manualEvent.description
+      ? `${manualEvent.title} - ${manualEvent.description}`
+      : manualEvent.title;
+
+    eventElement.addEventListener('click', () => {
+      showEventDetails(manualEvent.id);
+    });
+
+    eventsContainer.appendChild(eventElement);
+  });
+
+  if (events.total === 0) {
+    const emptyMessage = document.createElement('p');
+    emptyMessage.className = 'day-empty-message';
+    emptyMessage.textContent = 'No hay eventos para este día.';
+    eventsContainer.appendChild(emptyMessage);
+  }
+
+  container.appendChild(eventsContainer);
+  grid.appendChild(container);
+}
+
+
+function renderAgendaCalendar() {
+  const grid = $('calendarGrid');
+
+  grid.innerHTML = '';
+  grid.classList.remove('year-view', 'week-view', 'day-view');
+  grid.classList.add('agenda-view');
+
+  $('calendarMonth').textContent = 'Agenda';
+
+  renderMiniCalendar();
+
+  const container = document.createElement('div');
+  container.className = 'agenda-view-container';
+
+  const startDate = new Date(calendarDate);
+  startDate.setHours(0, 0, 0, 0);
+
+  const daysToShow = 60;
+  const eventsByDate = new Map();
+
+  for (let i = 0; i < daysToShow; i++) {
+    const currentDate = new Date(startDate);
+    currentDate.setDate(startDate.getDate() + i);
+
+    const events = getCalendarEventsForDate(currentDate);
+
+    if (events.total > 0) {
+      eventsByDate.set(getLocalDateKey(currentDate), {
+        date: currentDate,
+        deliveries: events.deliveries,
+        manualEvents: events.manualEvents
+      });
+    }
+  }
+
+  if (eventsByDate.size === 0) {
+    const emptyMessage = document.createElement('p');
+    emptyMessage.className = 'agenda-empty-message';
+    emptyMessage.textContent = 'No hay eventos próximos.';
+    container.appendChild(emptyMessage);
+  }
+
+  const icons = {
+    examen: '📝',
+    estudio: '📖',
+    personal: '👤',
+    recordatorio: '🔔'
+  };
+
+  eventsByDate.forEach(dayEvents => {
+    const daySection = document.createElement('section');
+    daySection.className = 'agenda-day-section';
+
+    const dateHeader = document.createElement('h3');
+    dateHeader.className = 'agenda-date-header';
+
+    dateHeader.textContent = dayEvents.date.toLocaleDateString('es-ES', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    });
+
+    daySection.appendChild(dateHeader);
+
+    dayEvents.deliveries.forEach(record => {
+      const eventElement = document.createElement('button');
+      eventElement.type = 'button';
+      eventElement.className = 'agenda-event academic-event';
+
+      eventElement.innerHTML = `
+        <span class="agenda-event-icon">📚</span>
+        <span class="agenda-event-content">
+          <strong>${record.Tarea}</strong>
+          <small>${record.Asignatura || 'Entrega académica'}</small>
+        </span>
+      `;
+
+      eventElement.addEventListener('click', () => {
+        showDeliveryDetails(record);
+      });
+
+      daySection.appendChild(eventElement);
+    });
+
+    dayEvents.manualEvents.forEach(manualEvent => {
+      const eventElement = document.createElement('button');
+      eventElement.type = 'button';
+      eventElement.className =
+        `agenda-event manual-event ${manualEvent.type}`;
+
+      eventElement.innerHTML = `
+        <span class="agenda-event-icon">
+          ${icons[manualEvent.type] || '📌'}
+        </span>
+        <span class="agenda-event-content">
+          <strong>${manualEvent.title}</strong>
+          <small>${manualEvent.description || 'Evento personal'}</small>
+        </span>
+      `;
+
+      eventElement.addEventListener('click', () => {
+        showEventDetails(manualEvent.id);
+      });
+
+      daySection.appendChild(eventElement);
+    });
+
+    container.appendChild(daySection);
+  });
+
+  grid.appendChild(container);
+}
+
+function renderCalendar() {
+
+  const grid = $('calendarGrid');
+
+  grid.classList.remove(
+    'year-view',
+    'week-view',
+    'day-view',
+    'agenda-view'
+  );
+
+  switch (calendarViewMode) {
+    case 'year':
+      renderYearCalendar();
+      break;
+    case 'month':
+      renderMonthCalendar();
+      break;
+    case 'week':
+      renderWeekCalendar();
+      break;
+    case 'day':
+      renderDayCalendar();
+      break;
+    case 'agenda':
+      renderAgendaCalendar();
+      break;
+
+    default:
+      renderMonthCalendar();
+      break;
+  }
+}
+
+
 function changeCalendarMonth(amount) {
-  calendarDate.setMonth(calendarDate.getMonth() + amount);
+  switch (calendarViewMode) {
+    case 'year':
+      calendarDate.setFullYear(
+        calendarDate.getFullYear() + amount
+      );
+      break;
+
+    case 'month': {
+      const currentDay = calendarDate.getDate();
+
+      calendarDate.setDate(1);
+      calendarDate.setMonth(calendarDate.getMonth() + amount);
+
+      const lastDay = new Date(
+        calendarDate.getFullYear(),
+        calendarDate.getMonth() + 1,
+        0
+      ).getDate();
+
+      calendarDate.setDate(Math.min(currentDay, lastDay));
+      break;
+    }
+
+    case 'week':
+      calendarDate.setDate(calendarDate.getDate() + (amount * 7));
+      break;
+
+    case 'day':
+      calendarDate.setDate(calendarDate.getDate() + amount);
+      break;
+
+    case 'agenda':
+      calendarDate.setDate(calendarDate.getDate() + (amount * 30));
+      break;
+
+    default:
+      calendarDate.setMonth(calendarDate.getMonth() + amount);
+      break;
+  }
+
   renderCalendar();
 }
+
 
 // =========================================
 // GESTIÓN DE EVENTOS MANUALES
@@ -1432,6 +1978,12 @@ function init() {
     calendarDate = new Date();
     renderCalendar();
   });
+
+  $('calendarViewMode')?.addEventListener('change', event => {
+    calendarViewMode = event.target.value;
+    renderCalendar();
+  });
+
   $('btnOnboardingSync')?.addEventListener('click', triggerOneClickSync);
   $('btnInstallHelp')?.addEventListener('click', openInstallModal);
   $('btnCloseSyncBanner')?.addEventListener('click', hideSyncBanner);
