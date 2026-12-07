@@ -8,6 +8,7 @@ import {
 export const DEFAULT_APP_URL = 'https://gestor-notas-teal.vercel.app/';
 export const APP_URL_PATTERNS = [
   'https://gestor-notas-teal.vercel.app/*',
+  'https://oscarrenilla.github.io/gestor-notas/*',
   'http://localhost/*',
   'http://127.0.0.1/*'
 ];

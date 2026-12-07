@@ -7,6 +7,7 @@
   "host_permissions": [
     "https://*.thepowermba.com/*",
     "https://gestor-notas-teal.vercel.app/*",
+    "https://oscarrenilla.github.io/gestor-notas/*",
     "http://localhost/*",
     "http://127.0.0.1/*"
   ],
@@ -26,6 +27,7 @@
     {
       "matches": [
         "https://gestor-notas-teal.vercel.app/*",
+        "https://oscarrenilla.github.io/gestor-notas/*",
         "http://localhost/*",
         "http://127.0.0.1/*"
       ],

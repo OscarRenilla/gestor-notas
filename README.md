@@ -1,62 +1,151 @@
-# 📊 Gestor de Notas Académicas
+# 📊 Aulink — Gestor de Notas Académicas
 
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 ![Client-Side](https://img.shields.io/badge/Storage-LocalStorage-4CAF50?style=for-the-badge)
 
-Aplicación web interactiva y herramienta de extracción automática diseñada para exportar, analizar y visualizar calificaciones académicas desde la plataforma educativa **ThePower / Prometeo**. Permite transformar los registros de evaluaciones en un panel de control visual con métricas en tiempo real, filtros por asignatura y cálculo automático de medias.
+Aplicación web interactiva (100 % *client-side*) y extensión de navegador Manifest V3 diseñadas para sincronizar, analizar y visualizar calificaciones y entregas académicas desde plataformas educativas como **ThePower / Prometeo** y **Moodle**, junto con un calendario académico integrado.
 
 ---
 
-## ✨ Características Principales
+## ✨ Funcionalidades Principales
 
-*Instrucciones para añadir la extensión de chrome más adelante*
-
-* **Arquitectura híbrida Web + Extensión (`extension/`):** La extensión de Chrome detecta plataformas compatibles abiertas (como ThePower / Prometeo), obtiene las entregas de la sesión activa y las sincroniza con la web en un clic (desde el botón **Sincronizar notas** del gestor o desde el popup de la extensión), sin copiar scripts ni importar CSV manualmente.
-* **Actualización inteligente (`parser.js`):** Fusión incremental por identificador de entrega para actualizar calificaciones, estados, criterios y feedback manteniendo el historial en `localStorage`, además de lectura local de archivos JSON/CSV como respaldo.
-* **Extractor manual de respaldo (`Script-Notas.js`):** Conservado como alternativa opcional desde consola para entornos donde no se instale la extensión.
-* **Dashboard de Estadísticas:** Cálculo automático de nota media global, media por módulo/asignatura, total de entregas realizadas, pendientes y tasa de aprobados.
-* **Filtrado y Búsqueda Dinámica:** Filtrado instantáneo por asignatura, estado de calificación (aprobado, suspenso, pendiente) y buscador por nombre de actividad.
-* **Persistencia en el Navegador:** Almacenamiento automático en `localStorage` para conservar el historial cargado entre sesiones.
-* **Interfaz Adaptable:** Diseño *responsive* con soporte de temas y visualización clara en escritorio y móvil.
+- **Sincronización en un clic con extensión (`extension/`):** Detecta pestañas abiertas compatibles (ThePower / Prometeo y Moodle), extrae entregas y calificaciones desde la sesión activa del navegador (sin almacenar contraseñas ni enviar tokens fuera de la pestaña) y las sincroniza con la aplicación web.
+- **Fusión incremental e importación/exportación:** Actualiza notas, estados, rúbricas y *feedback* por identificador sin perder registros anteriores (`assets/js/parser.js`). Incluye carga manual de archivos `.json` / `.csv` (*drag & drop* o selector) y exportación a `.csv`.
+- **Extractor manual de respaldo (`Script-Notas.js`):** Script opcional para ejecutar desde la consola del navegador en ThePower si no se instala la extensión.
+- **Dashboard académico:**
+  - Pestañas por trimestre con fechas de corte editables.
+  - Indicadores KPI (media global, entregas totales, aprobadas, pendientes, nota máxima y mínima).
+  - Tarjetas resumen interactivas por asignatura.
+  - Buscador, filtros combinados y tabla ordenable con modal de rúbrica y *feedback*.
+- **Calendario académico (`assets/js/calendar/`):**
+  - Cinco vistas completas: **Año**, **Mes**, **Semana**, **Día** y **Agenda**.
+  - Mini calendario lateral y navegación rápida con botón **Hoy**.
+  - Creación, edición, consulta de detalles y eliminación confirmada de eventos manuales (Exámenes, Estudio, Personal, Recordatorios).
+  - Visualización integrada de entregas académicas importadas, filtros por categoría/asignatura/estado/nota y búsqueda global.
+- **Persistencia local:** Conservación de calificaciones, fechas de trimestres, eventos manuales y filtros en `localStorage`.
+- **Soporte de variables CSS y temas:** Sistema centralizado de variables en `assets/css/base.css` (tema oscuro por defecto y definición preparada para tema claro `[data-theme="light"]`).
 
 ---
 
-## 🛠️ Estructura del Proyecto
+## 🛠️ Tecnologías Utilizadas
+
+- **HTML5** semántico y accesible.
+- **CSS3** modular con variables CSS, Grid, Flexbox y diseño *responsive*.
+- **JavaScript Vanilla (ES6 Modules)** sin *frameworks* ni dependencias de compilación.
+- **Chrome Extension Manifest V3** (`scripting`, `tabs`, `activeTab`, `storage`).
+- **Node.js `node:test`** para pruebas unitarias y de integración.
+
+---
+
+## 📁 Estructura del Proyecto
 
 ```text
 gestor-notas/
-├── index.html          # Estructura principal de la interfaz web y paneles de métricas
-├── styles.css          # Estilos, variables CSS, diseño responsive y modo oscuro
-├── app.js              # Lógica de negocio, puente de sincronización, filtros y DOM
-├── parser.js           # Lectura, normalización, fusión incremental y exportación CSV
-├── Script-Notas.js     # Extractor manual de respaldo
-├── extension/          # Extensión Chrome (Manifest V3) para sincronización en 1 clic
-│   ├── manifest.json   # Permisos, hosts (GitHub Pages + localhost) y service worker
-│   ├── platforms.js    # Registro de plataformas compatibles y extractores
-│   ├── background.js   # Detección de pestañas, ejecución y entrega al gestor
-│   ├── content.js      # Puente bidireccional entre la web y la extensión
-│   ├── popup.html      # Interfaz emergente de estado y sincronización
-│   ├── popup.js        # Control del popup y preferencia de auto-sync
-│   └── README.md       # Guía de instalación y detalles de la extensión
-├── tests/              # Pruebas automatizadas con node --test
-└── README.md           # Documentación del proyecto
+├── index.html                           # Punto de entrada HTML de la aplicación web
+├── README.md                            # Documentación principal
+├── Script-Notas.js                      # Extractor manual de respaldo para consola
+│
+├── assets/
+│   ├── css/
+│   │   ├── base.css                     # Variables CSS, temas, reset y tipografía
+│   │   ├── layout.css                   # Contenedor principal, cabecera, menú y footer
+│   │   ├── components.css               # Botones, formularios, badges, modales y toasts
+│   │   ├── dashboard.css                # Onboarding, KPIs, asignaturas, filtros y tabla
+│   │   └── calendar.css                 # Layout, mini calendario, 5 vistas y modales
+│   │
+│   ├── js/
+│   │   ├── app.js                       # Inicialización, puente con extensión y eventos globales
+│   │   ├── state.js                     # Estado centralizado compartido
+│   │   ├── storage.js                   # Persistencia en localStorage y compatibilidad
+│   │   ├── parser.js                    # Normalización, fusión incremental y CSV
+│   │   ├── dashboard.js                 # Lógica del dashboard y modal de entregas
+│   │   └── calendar/
+│   │       ├── calendar.js              # Coordinación e inicialización del calendario
+│   │       ├── calendar-render.js       # Renderizado de las 5 vistas y mini calendario
+│   │       ├── calendar-navigation.js   # Navegación temporal y selector de vista
+│   │       ├── calendar-events.js       # CRUD de eventos, filtros, búsqueda y detalles
+│   │       └── calendar-utils.js        # Utilidades de fechas, constantes y toasts
+│   │
+│   └── images/                          # Recursos gráficos de marca e iconos
+│
+├── extension/                           # Extensión de navegador (Manifest V3)
+│   ├── manifest.json                    # Permisos, hosts y service worker
+│   ├── background.js                    # Detección de pestañas y entrega de datos
+│   ├── content.js                       # Puente bidireccional web <-> extensión
+│   ├── popup.html                       # Interfaz emergente de la extensión
+│   ├── popup.js                         # Control del popup y auto-sync
+│   ├── README.md                        # Guía rápida de la extensión
+│   └── platforms/
+│       ├── index.js                     # Registro de plataformas y detección de URLs
+│       ├── thepower.js                  # Extractor de ThePower / Prometeo
+│       └── moodle.js                    # Extractor de Moodle (3.x / 4.x)
+│
+├── docs/
+│   ├── installation.md                  # Guía de instalación, uso local y GitHub Pages
+│   ├── development.md                   # Arquitectura modular y dependencias técnicas
+│   └── gestor-notas-ideas-y-hoja-de-ruta.md
+│
+└── tests/
+    └── sync.test.mjs                    # Batería de pruebas con node --test
 ```
 
-## Sincronización automática con Chrome
+---
 
-La carpeta `extension/` implementa la sincronización en un clic entre ThePower y el Gestor de Notas (tanto en GitHub Pages como en `localhost`). Consulta [`extension/README.md`](extension/README.md) para instalarla en modo desarrollador.
+## 🚀 Instalación y Ejecución Local
 
-La extensión utiliza el endpoint interno observado en el extractor anterior de ThePower. No es una API pública documentada y puede cambiar; comprueba las condiciones de uso de la plataforma. El token de sesión se utiliza temporalmente en la pestaña de ThePower y no se guarda ni se transmite a la aplicación.
+La aplicación utiliza módulos ES6 (`<script type="module">`), por lo que en local debe servirse mediante HTTP (no abriendo `index.html` con `file://`).
 
-La importación manual JSON/CSV continúa disponible como alternativa. 
+```bash
+# Clonar el repositorio
+git clone https://github.com/OscarRenilla/gestor-notas.git
+cd gestor-notas
+
+# Servir en local (cualquiera de las siguientes opciones)
+npx serve .
+# o con Python:
+python -m http.server 8080
+```
+
+Luego abre `http://localhost:8080` (o el puerto indicado) en tu navegador.
+
+Para instalar la extensión en Chrome y configurar entornos locales o despliegue estático, consulta:
+- [Guía de instalación y despliegue](docs/installation.md)
+- [Documentación técnica de arquitectura](docs/development.md)
+
+---
+
+## 🧩 Configuración de la Extensión
+
+1. Abre `chrome://extensions` en Google Chrome o navegador Chromium.
+2. Activa **Modo de desarrollador**.
+3. Pulsa **Cargar descomprimida** y selecciona la carpeta `extension/`.
+4. Recarga la pestaña de Gestor de Notas para activar el puente (`extension/content.js`).
 
 > [!IMPORTANT]
-> **¿Por qué es importante añadir la extensión de Chrome?**
-> Por motivos de seguridad del navegador (*Same-Origin Policy*), la web del Gestor de Notas no puede acceder directamente a tu sesión en las plataformas educativas. La extensión incluida en `extension/` actúa como puente seguro en tu propio navegador: detecta la plataforma abierta, lee únicamente las calificaciones accesibles para tu sesión (sin guardar ni enviar tu token) y te permite **sincronizar tus asignaturas y notas en un solo clic**, sin copiar scripts ni exportar archivos manualmente.
+> Por seguridad del navegador (*Same-Origin Policy*), la web no accede directamente a tu sesión en plataformas educativas. La extensión lee únicamente los datos de tu sesión dentro de la propia pestaña, sin almacenar contraseñas ni transmitir tokens.
 
-## Autor
+---
 
-- **Óscar Renilla Rodríguez** - [@OscarRenilla](https://github.com/OscarRenilla)
-- **Prtfolio Web** - [PortfolioWeb](https://oscar-renilla-portfolio.vercel.app/)
+## 🌐 Despliegue en GitHub Pages
+
+1. Sube el repositorio a GitHub.
+2. Ve a **Settings → Pages**.
+3. En **Build and deployment**, selecciona **Deploy from a branch**, rama `main` y carpeta `/ (root)`.
+4. Todas las rutas de CSS, JS e imágenes son relativas desde la raíz publicada, por lo que funciona sin *backend* ni paso de compilación.
+
+---
+
+## 🧪 Pruebas Automatizadas
+
+```bash
+node --test tests/sync.test.mjs
+```
+
+---
+
+## 👤 Autor
+
+- **Óscar Renilla Rodríguez** — [@OscarRenilla](https://github.com/OscarRenilla)
+- **Portfolio Web** — [oscar-renilla-portfolio.vercel.app](https://oscar-renilla-portfolio.vercel.app/)
