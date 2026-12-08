@@ -19,6 +19,197 @@ import { formatDateTime } from '../parser.js';
 
 const $ = id => document.getElementById(id);
 
+function getEventTime(event) {
+  if (event.time) {
+    return event.time;
+  }
+
+  if (event.FechaEntrega) {
+    const formattedDate = formatDateTime(event.FechaEntrega);
+    const timeMatch = formattedDate.match(/·\s*(\d{2}:\d{2})/);
+
+    return timeMatch ? timeMatch[1] : null;
+  }
+
+  return null;
+}
+
+function sortCalendarEvents(deliveries, manualEvents) {
+  const events = [
+    ...deliveries.map(event => ({
+      data: event,
+      type: 'delivery'
+    })),
+    ...manualEvents.map(event => ({
+      data: event,
+      type: 'manual'
+    }))
+  ];
+
+  return events.sort((a, b) => {
+    const timeA = getEventTime(a.data);
+    const timeB = getEventTime(b.data);
+
+    // Los eventos sin hora aparecen al final
+    if (!timeA && !timeB) return 0;
+    if (!timeA) return 1;
+    if (!timeB) return -1;
+
+    return timeA.localeCompare(timeB);
+  });
+}
+
+function dateToOrdinal(dateKey) {
+  const [year, month, day] = dateKey.split('-').map(Number);
+  return Date.UTC(year, month - 1, day) / 86400000;
+}
+
+
+function getMonthMultidayLayout(startDate) {
+  const visibleStart = getLocalDateKey(startDate);
+  const visibleStartOrdinal = dateToOrdinal(visibleStart);
+  const visibleEndOrdinal = visibleStartOrdinal + 41;
+
+  const occupiedLanes = Array.from({ length: 6 }, () => []);
+  const segments = [];
+  const dayLaneCounts = Array(42).fill(0);
+
+  const events = state.calendarEvents
+    .filter(event => {
+      const endDate = event.endDate || event.date;
+
+      return (
+        endDate > event.date &&
+        state.activeCalendarFilters[event.type] === true &&
+        dateToOrdinal(event.date) <= visibleEndOrdinal &&
+        dateToOrdinal(endDate) >= visibleStartOrdinal
+      );
+    })
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  events.forEach(event => {
+    const eventStart = dateToOrdinal(event.date);
+    const eventEnd = dateToOrdinal(event.endDate || event.date);
+
+    const startOffset = Math.max(0, eventStart - visibleStartOrdinal);
+    const endOffset = Math.min(41, eventEnd - visibleStartOrdinal);
+
+    for (
+      let week = Math.floor(startOffset / 7);
+      week <= Math.floor(endOffset / 7);
+      week++
+    ) {
+      const weekStart = week * 7;
+
+      const columnStart = Math.max(startOffset, weekStart) - weekStart;
+      const columnEnd = Math.min(endOffset, weekStart + 6) - weekStart;
+
+      let lane = 0;
+
+      while (
+        occupiedLanes[week][lane] &&
+        occupiedLanes[week][lane].some(range =>
+          columnStart <= range.end && columnEnd >= range.start
+        )
+      ) {
+        lane++;
+      }
+
+      if (!occupiedLanes[week][lane]) {
+        occupiedLanes[week][lane] = [];
+      }
+
+      occupiedLanes[week][lane].push({
+        start: columnStart,
+        end: columnEnd
+      });
+
+      // Reservar espacio únicamente en los días
+      // que atraviesa este tramo de la barra.
+      for (
+        let column = columnStart;
+        column <= columnEnd;
+        column++
+      ) {
+        const dayIndex = weekStart + column;
+
+        dayLaneCounts[dayIndex] = Math.max(
+          dayLaneCounts[dayIndex],
+          lane + 1
+        );
+      }
+
+      segments.push({
+        event,
+        week,
+        weekStart,
+        columnStart,
+        columnEnd,
+        lane
+      });
+    }
+  });
+
+  return {
+    segments,
+    laneCounts: occupiedLanes.map(lanes => lanes.length),
+    dayLaneCounts
+  };
+}
+
+function renderMonthMultidayEvents(layer, startDate, layout) {
+  layout.segments.forEach(segment => {
+    const {
+      event,
+      weekStart,
+      columnStart,
+      columnEnd,
+      lane
+    } = segment;
+
+    const firstDate = new Date(startDate);
+    firstDate.setDate(
+      firstDate.getDate() + weekStart + columnStart
+    );
+
+    const lastDate = new Date(startDate);
+    lastDate.setDate(
+      lastDate.getDate() + weekStart + columnEnd
+    );
+
+    const firstCell = layer.parentElement.querySelector(
+      `.calendar-day[data-date="${getLocalDateKey(firstDate)}"]`
+    );
+
+    const lastCell = layer.parentElement.querySelector(
+      `.calendar-day[data-date="${getLocalDateKey(lastDate)}"]`
+    );
+
+    if (!firstCell || !lastCell) return;
+
+    const layerRect = layer.getBoundingClientRect();
+    const firstRect = firstCell.getBoundingClientRect();
+    const lastRect = lastCell.getBoundingClientRect();
+
+    const bar = document.createElement('button');
+    bar.type = 'button';
+    bar.className = `calendar-multiday-bar ${event.type}`;
+    bar.textContent = event.title;
+    bar.title = event.title;
+
+    bar.style.left = `${firstRect.left - layerRect.left + 2}px`;
+    bar.style.top = `${firstRect.top - layerRect.top + 42 + lane * 25}px`;
+    bar.style.width = `${lastRect.right - firstRect.left - 4}px`;
+
+    bar.addEventListener('click', clickEvent => {
+      clickEvent.stopPropagation();
+      showEventDetails(event.id);
+    });
+
+    layer.appendChild(bar);
+  });
+}
+
 function createAcademicEventElement(record, { asButton = false, stopPropagation = false } = {}) {
   const el = document.createElement(asButton ? 'button' : 'div');
   if (asButton) el.type = 'button';
@@ -49,7 +240,9 @@ function createManualEventElement(manualEvent, { asButton = false, stopPropagati
   el.className = `calendar-event manual-event ${manualEvent.type}`;
 
   const icon = EVENT_TYPE_ICONS[manualEvent.type] || '📌';
-  const time = manualEvent.time ? ` · ${manualEvent.time}` : '';
+  const time = manualEvent.time
+    ? ` · ${manualEvent.time}${manualEvent.endTime ? `–${manualEvent.endTime}` : ''}`
+    : '';
 
   el.textContent = `${icon} ${manualEvent.title}${time}`;
 
@@ -160,9 +353,12 @@ export function renderMonthCalendar() {
 
   renderMiniCalendar();
 
+  const eventsLayer = document.createElement('div');
+  eventsLayer.className = 'calendar-multiday-layer';
   const firstDay = new Date(year, month, 1);
   const startDay = (firstDay.getDay() + 6) % 7;
   const startDate = new Date(year, month, 1 - startDay);
+  const multidayLayout = getMonthMultidayLayout(startDate);
   const todayKey = getLocalDateKey(new Date());
 
   for (let i = 0; i < 42; i++) {
@@ -172,6 +368,7 @@ export function renderMonthCalendar() {
     const dateKey = getLocalDateKey(currentDate);
     const day = document.createElement('div');
     day.className = 'calendar-day';
+    day.dataset.date = dateKey;
 
     if (currentDate.getMonth() !== month) day.classList.add('other-month');
     if (dateKey === todayKey) day.classList.add('today');
@@ -179,28 +376,60 @@ export function renderMonthCalendar() {
     day.innerHTML = `
       <div class="calendar-day-number">
         <span>${currentDate.getDate()}</span>
-        <span class="calendar-event-count hidden"></span>
+        <span class="calendar-event-indicator hidden"></span>
       </div>
     `;
 
     const dayEvents = getCalendarEventsForDate(currentDate);
 
-    dayEvents.deliveries.forEach(record => {
-      day.appendChild(createAcademicEventElement(record, { asButton: false, stopPropagation: true }));
-    });
+    const reservedSpace = multidayLayout.dayLaneCounts[i] * 25;
 
-    dayEvents.manualEvents.forEach(manualEvent => {
-      day.appendChild(createManualEventElement(manualEvent, { asButton: false, stopPropagation: true }));
-    });
+    const eventsContainer = document.createElement('div');
+    eventsContainer.className = 'calendar-day-events';
+    eventsContainer.style.paddingTop = `${reservedSpace}px`;
 
-    const countElement = day.querySelector('.calendar-event-count');
+    day.appendChild(eventsContainer);
+
+    sortCalendarEvents(dayEvents.deliveries, dayEvents.manualEvents)
+      .forEach(event => {
+        let eventElement;
+
+        if (event.type === 'delivery') {
+          eventElement = createAcademicEventElement(event.data, {
+            asButton: false,
+            stopPropagation: true
+          });
+        } else {
+          // Los eventos de varios días se dibujan como barras.
+          if (event.data.endDate && event.data.endDate > event.data.date) {
+            return;
+          }
+
+          eventElement = createManualEventElement(event.data, {
+            asButton: false,
+            stopPropagation: true
+          });
+        }
+
+        eventElement.style.marginTop = '0';
+
+        eventsContainer.appendChild(eventElement);
+      });
+
+    const indicator = day.querySelector('.calendar-event-indicator');
+
     if (dayEvents.total > 0) {
-      countElement.textContent = dayEvents.total;
-      countElement.classList.remove('hidden');
+      indicator.classList.remove('hidden');
     }
 
     grid.appendChild(day);
   }
+  grid.appendChild(eventsLayer);
+  renderMonthMultidayEvents(
+    eventsLayer,
+    startDate,
+    multidayLayout
+  );
 }
 
 export function renderYearCalendar() {
@@ -335,13 +564,18 @@ export function renderWeekCalendar() {
     const eventsContainer = document.createElement('div');
     eventsContainer.className = 'week-day-events';
 
-    events.deliveries.forEach(record => {
-      eventsContainer.appendChild(createAcademicEventElement(record, { asButton: true }));
-    });
-
-    events.manualEvents.forEach(manualEvent => {
-      eventsContainer.appendChild(createManualEventElement(manualEvent, { asButton: true }));
-    });
+    sortCalendarEvents(events.deliveries, events.manualEvents)
+      .forEach(event => {
+        if (event.type === 'delivery') {
+          eventsContainer.appendChild(
+            createAcademicEventElement(event.data, { asButton: true })
+          );
+        } else {
+          eventsContainer.appendChild(
+            createManualEventElement(event.data, { asButton: true })
+          );
+        }
+      });
 
     if (events.total === 0) {
       const emptyMessage = document.createElement('span');
@@ -393,13 +627,18 @@ export function renderDayCalendar() {
   const eventsContainer = document.createElement('div');
   eventsContainer.className = 'day-view-events';
 
-  events.deliveries.forEach(record => {
-    eventsContainer.appendChild(createAcademicEventElement(record, { asButton: true }));
-  });
-
-  events.manualEvents.forEach(manualEvent => {
-    eventsContainer.appendChild(createManualEventElement(manualEvent, { asButton: true }));
-  });
+  sortCalendarEvents(events.deliveries, events.manualEvents)
+    .forEach(event => {
+      if (event.type === 'delivery') {
+        eventsContainer.appendChild(
+          createAcademicEventElement(event.data, { asButton: true })
+        );
+      } else {
+        eventsContainer.appendChild(
+          createManualEventElement(event.data, { asButton: true })
+        );
+      }
+    });
 
   if (events.total === 0) {
     const emptyMessage = document.createElement('p');
@@ -467,65 +706,92 @@ export function renderAgendaCalendar() {
     });
     daySection.appendChild(dateHeader);
 
-    dayEvents.deliveries.forEach(record => {
-      const eventElement = document.createElement('button');
-      eventElement.type = 'button';
-      eventElement.className = 'agenda-event academic-event';
 
-      const iconEl = document.createElement('span');
-      iconEl.className = 'agenda-event-icon';
-      iconEl.textContent = '📚';
+    sortCalendarEvents(dayEvents.deliveries, dayEvents.manualEvents)
+      .forEach(event => {
+        if (event.type === 'delivery') {
+          const record = event.data;
 
-      const contentEl = document.createElement('span');
-      contentEl.className = 'agenda-event-content';
-      const titleEl = document.createElement('strong');
-      titleEl.textContent = record.Tarea;
-      const subtitleEl = document.createElement('small');
+          const eventElement = document.createElement('button');
+          eventElement.type = 'button';
+          eventElement.className = 'agenda-event academic-event';
 
-      const formattedDate = formatDateTime(record.FechaEntrega);
-      const timeMatch = formattedDate.match(/·\s*(\d{2}:\d{2})/);
-      const time = timeMatch ? ` · ${timeMatch[1]}` : '';
+          const iconEl = document.createElement('span');
+          iconEl.className = 'agenda-event-icon';
+          iconEl.textContent = '📚';
 
-      subtitleEl.textContent = `${record.Asignatura || 'Entrega académica'}${time}`;
+          const contentEl = document.createElement('span');
+          contentEl.className = 'agenda-event-content';
 
-      contentEl.append(titleEl, subtitleEl);
+          const titleEl = document.createElement('strong');
+          titleEl.textContent = record.Tarea;
 
-      eventElement.append(iconEl, contentEl);
-      eventElement.addEventListener('click', () => showDeliveryDetails(record));
-      daySection.appendChild(eventElement);
-    });
+          const subtitleEl = document.createElement('small');
 
-    dayEvents.manualEvents.forEach(manualEvent => {
-      const eventElement = document.createElement('button');
-      eventElement.type = 'button';
-      eventElement.className = `agenda-event manual-event ${manualEvent.type}`;
+          const formattedDate = formatDateTime(record.FechaEntrega);
+          const timeMatch = formattedDate.match(/·\s*(\d{2}:\d{2})/);
+          const time = timeMatch ? ` · ${timeMatch[1]}` : '';
 
-      const iconEl = document.createElement('span');
-      iconEl.className = 'agenda-event-icon';
-      iconEl.textContent = EVENT_TYPE_ICONS[manualEvent.type] || '📌';
+          subtitleEl.textContent = `${record.Asignatura || 'Entrega académica'}${time}`;
 
-      const contentEl = document.createElement('span');
-      contentEl.className = 'agenda-event-content';
-      const titleEl = document.createElement('strong');
-      titleEl.textContent = manualEvent.title;
-      const subtitleEl = document.createElement('small');
+          contentEl.append(titleEl, subtitleEl);
+          eventElement.append(iconEl, contentEl);
 
-      const details = [];
+          eventElement.addEventListener('click', () => showDeliveryDetails(record));
 
-      if (manualEvent.time) {
-        details.push(`🕒 ${manualEvent.time}`);
-      }
+          daySection.appendChild(eventElement);
 
-      details.push(manualEvent.description || 'Evento personal');
+        } else {
+          const manualEvent = event.data;
 
-      subtitleEl.textContent = details.join(' · ');
+          const eventElement = document.createElement('button');
+          eventElement.type = 'button';
+          eventElement.className = `agenda-event manual-event ${manualEvent.type}`;
 
-      contentEl.append(titleEl, subtitleEl);
+          const iconEl = document.createElement('span');
+          iconEl.className = 'agenda-event-icon';
+          iconEl.textContent = EVENT_TYPE_ICONS[manualEvent.type] || '📌';
 
-      eventElement.append(iconEl, contentEl);
-      eventElement.addEventListener('click', () => showEventDetails(manualEvent.id));
-      daySection.appendChild(eventElement);
-    });
+          const contentEl = document.createElement('span');
+          contentEl.className = 'agenda-event-content';
+
+          const titleEl = document.createElement('strong');
+          titleEl.textContent = manualEvent.title;
+
+          const subtitleEl = document.createElement('small');
+
+          const eventEndDate = manualEvent.endDate || manualEvent.date;
+
+          const dateRange = eventEndDate !== manualEvent.date
+            ? `📅 ${manualEvent.date} – ${eventEndDate}`
+            : '';
+
+          const details = [];
+
+          if (dateRange) {
+            details.push(dateRange);
+          }
+
+          if (manualEvent.time) {
+            const timeRange = manualEvent.endTime
+              ? `${manualEvent.time}–${manualEvent.endTime}`
+              : manualEvent.time;
+
+            details.push(`🕒 ${timeRange}`);
+          }
+
+          details.push(manualEvent.description || 'Evento personal');
+
+          subtitleEl.textContent = details.join(' · ');
+
+          contentEl.append(titleEl, subtitleEl);
+          eventElement.append(iconEl, contentEl);
+
+          eventElement.addEventListener('click', () => showEventDetails(manualEvent.id));
+
+          daySection.appendChild(eventElement);
+        }
+      });
 
     container.appendChild(daySection);
   });

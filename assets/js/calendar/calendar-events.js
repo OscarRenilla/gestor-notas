@@ -71,8 +71,12 @@ export function getCalendarEventsForDate(date) {
   });
 
   const manualEvents = state.calendarEvents.filter(event => {
+    const startDate = event.date;
+    const endDate = event.endDate || event.date;
+
     return (
-      event.date === dateKey &&
+      dateKey >= startDate &&
+      dateKey <= endDate &&
       state.activeCalendarFilters[event.type] === true
     );
   });
@@ -291,9 +295,25 @@ export function showEventDetails(eventId) {
 
   $('detailEventTitle').textContent = event.title;
   const formattedDate = formatLongDateFromKey(event.date);
-  $('detailEventDate').textContent = event.time
-    ? `${formattedDate} · ${event.time}`
-    : formattedDate;
+  const endDate = event.endDate || event.date;
+
+  let dateText = formattedDate;
+
+  // Si el evento dura varios días, mostrar también la fecha final.
+  if (endDate !== event.date) {
+    dateText += ` - ${formatLongDateFromKey(endDate)}`;
+  }
+
+  // Mostrar el horario completo si existe.
+  if (event.time) {
+    dateText += ` · ${event.time}`;
+
+    if (event.endTime) {
+      dateText += `–${event.endTime}`;
+    }
+  }
+
+  $('detailEventDate').textContent = dateText;
   $('detailEventType').textContent = EVENT_TYPE_LABELS[event.type] || 'Evento';
   $('detailEventDescription').textContent = event.description || 'Sin descripción';
 
@@ -313,6 +333,8 @@ export function editCalendarEvent(eventId) {
   $('eventTitle').value = event.title;
   $('eventDate').value = event.date;
   $('eventTime').value = event.time || '';
+  $('eventEndDate').value = event.endDate || '';
+  $('eventEndTime').value = event.endTime || '';
   $('eventType').value = event.type;
   $('eventDescription').value = event.description || '';
 
@@ -370,11 +392,34 @@ export function handleEventSubmit(event) {
   const title = $('eventTitle').value.trim();
   const date = $('eventDate').value;
   const time = $('eventTime').value;
+  const endDateInput = $('eventEndDate').value;
+  const endTime = $('eventEndTime').value;
   const type = $('eventType').value;
   const description = $('eventDescription').value.trim();
 
   if (!title || !date) {
-    showToast('Debes introducir un título y una fecha.', 'error');
+    showToast('Debes introducir un título y una fecha de inicio.', 'error');
+    return;
+  }
+
+  // Si se indica hora de finalización sin fecha,
+  // se considera que termina el mismo día.
+  const endDate = endDateInput || (endTime ? date : '');
+
+  // Validar que la fecha final no sea anterior a la inicial.
+  if (endDate && endDate < date) {
+    showToast('La fecha de finalización no puede ser anterior a la de inicio.', 'error');
+    return;
+  }
+
+  // Validar las horas cuando el evento comienza y termina el mismo día.
+  if (
+    endDate === date &&
+    time &&
+    endTime &&
+    endTime <= time
+  ) {
+    showToast('La hora de finalización debe ser posterior a la de inicio.', 'error');
     return;
   }
 
@@ -385,6 +430,8 @@ export function handleEventSubmit(event) {
     existingEvent.title = title;
     existingEvent.date = date;
     existingEvent.time = time;
+    existingEvent.endDate = endDate;
+    existingEvent.endTime = endTime;
     existingEvent.type = type;
     existingEvent.description = description;
 
@@ -399,6 +446,8 @@ export function handleEventSubmit(event) {
       title,
       date,
       time,
+      endDate,
+      endTime,
       type,
       description
     });

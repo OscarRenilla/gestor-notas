@@ -26,12 +26,24 @@ export function normalizeCalendarEvent(raw) {
 
   const title = String(raw.title || '').trim();
   const date = String(raw.date || '').slice(0, 10);
+
   if (!title || !date) return null;
+
+  const time = typeof raw.time === 'string' ? raw.time : '';
+  const endDate = typeof raw.endDate === 'string'
+    ? raw.endDate.slice(0, 10)
+    : '';
+  const endTime = typeof raw.endTime === 'string'
+    ? raw.endTime
+    : '';
 
   return {
     id: raw.id ? String(raw.id) : generateFallbackId(),
     title,
     date,
+    time,
+    endDate,
+    endTime,
     type: VALID_EVENT_TYPES.has(raw.type) ? raw.type : 'personal',
     description: typeof raw.description === 'string' ? raw.description : ''
   };
