@@ -10,6 +10,7 @@ export const STORAGE_KEY = 'thepower_grades_data_v3';
 export const DATES_KEY = 'thepower_term_dates_v1';
 export const CALENDAR_EVENTS_KEY = 'aulink_calendar_events_v1';
 export const CALENDAR_FILTERS_KEY = 'aulink_calendar_filters_v1';
+export const NOTIFICATIONS_KEY = 'aulink_notifications_v1';
 
 const VALID_EVENT_TYPES = new Set(['examen', 'estudio', 'personal', 'recordatorio']);
 
@@ -25,12 +26,24 @@ export function normalizeCalendarEvent(raw) {
 
   const title = String(raw.title || '').trim();
   const date = String(raw.date || '').slice(0, 10);
+
   if (!title || !date) return null;
+
+  const time = typeof raw.time === 'string' ? raw.time : '';
+  const endDate = typeof raw.endDate === 'string'
+    ? raw.endDate.slice(0, 10)
+    : '';
+  const endTime = typeof raw.endTime === 'string'
+    ? raw.endTime
+    : '';
 
   return {
     id: raw.id ? String(raw.id) : generateFallbackId(),
     title,
     date,
+    time,
+    endDate,
+    endTime,
     type: VALID_EVENT_TYPES.has(raw.type) ? raw.type : 'personal',
     description: typeof raw.description === 'string' ? raw.description : ''
   };
@@ -129,4 +142,23 @@ export function loadCalendarFilters() {
 
 export function saveCalendarFilters(filters) {
   localStorage.setItem(CALENDAR_FILTERS_KEY, JSON.stringify(filters));
+}
+
+export function loadNotifications() {
+  try {
+    const saved = localStorage.getItem(NOTIFICATIONS_KEY);
+    const parsed = saved ? JSON.parse(saved) : [];
+
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (error) {
+    console.error('Error al cargar las notificaciones:', error);
+    return [];
+  }
+}
+
+export function saveNotifications(notifications) {
+  localStorage.setItem(
+    NOTIFICATIONS_KEY,
+    JSON.stringify(notifications)
+  );
 }

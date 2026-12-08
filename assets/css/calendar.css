@@ -660,20 +660,6 @@
   transform: translateY(-1px);
 }
 
-.calendar-event-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 5px;
-  border-radius: 50%;
-  background: #3b82f6;
-  color: #ffffff;
-  font-size: 0.7rem;
-  font-weight: 700;
-}
-
 .calendar-main .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -766,7 +752,18 @@
   font-weight: 600;
 }
 
-.calendar-main .calendar-event-count.hidden {
+.calendar-main .calendar-event-indicator {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: #3b82f6;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.calendar-main .calendar-event-indicator.hidden {
   display: none;
 }
 
@@ -1857,4 +1854,99 @@
     min-width: 0;
     font-size: 0.92rem;
   }
+}
+
+
+/* =========================================
+   EVENTOS MULTIDÍA - VISTA MENSUAL
+   ========================================= */
+
+.calendar-main .calendar-grid {
+  position: relative;
+}
+
+.calendar-main .calendar-multiday-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+  overflow: visible;
+}
+
+.calendar-main .calendar-multiday-bar {
+  pointer-events: auto;
+  position: absolute;
+  box-sizing: border-box;
+  height: 22px;
+  min-width: 0;
+  margin: 0;
+  padding: 3px 7px;
+  border: none;
+  border-radius: 5px;
+  overflow: hidden;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+
+/* Colores de las barras de eventos multidía */
+
+.calendar-main .calendar-multiday-bar.examen {
+  background: rgba(239, 68, 68, 0.18);
+  color: #dc2626;
+  border-left: 3px solid #ef4444;
+}
+
+.calendar-main .calendar-multiday-bar.estudio {
+  background: rgba(34, 197, 94, 0.18);
+  color: #16a34a;
+  border-left: 3px solid #22c55e;
+}
+
+.calendar-main .calendar-multiday-bar.personal {
+  background: rgba(168, 85, 247, 0.18);
+  color: #9333ea;
+  border-left: 3px solid #a855f7;
+}
+
+.calendar-main .calendar-multiday-bar.recordatorio {
+  background: rgba(234, 179, 8, 0.2);
+  color: #a16207;
+  border-left: 3px solid #eab308;
+}
+
+.calendar-main .calendar-multiday-bar:hover {
+  filter: brightness(0.94);
+}
+
+/* Contenedor de eventos individuales de cada día */
+.calendar-main .calendar-day-events {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Capa de barras multidía de la vista semanal */
+.calendar-main .calendar-grid.week-view {
+  position: relative;
+}
+
+.calendar-main .week-multiday-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+  overflow: visible;
 }

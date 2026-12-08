@@ -6,6 +6,7 @@
 import { state, resetCalendarAcademicFiltersState } from '../state.js';
 import { formatDateTime } from '../parser.js';
 import { saveCalendarEvents, saveCalendarFilters } from '../storage.js';
+import { addNotification } from '../notifications.js';
 import {
   EVENT_TYPE_LABELS,
   extractRecordDateKey,
@@ -70,8 +71,12 @@ export function getCalendarEventsForDate(date) {
   });
 
   const manualEvents = state.calendarEvents.filter(event => {
+    const startDate = event.date;
+    const endDate = event.endDate || event.date;
+
     return (
-      event.date === dateKey &&
+      dateKey >= startDate &&
+      dateKey <= endDate &&
       state.activeCalendarFilters[event.type] === true
     );
   });
@@ -180,15 +185,19 @@ export function searchCalendarEvents() {
     const formattedDate = Number.isNaN(date.getTime())
       ? result.date
       : date.toLocaleDateString('es-ES', {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric'
-        });
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
 
     const meta = document.createElement('span');
     meta.className = 'calendar-search-result-meta';
     const category = result.kind === 'academic' ? '📚 Entrega' : `📌 ${result.event.type}`;
-    meta.textContent = `${category} · ${result.subtitle} · ${formattedDate}`;
+    const eventTime = result.kind === 'manual' && result.event.time
+      ? ` · ${result.event.time}`
+      : '';
+
+    meta.textContent = `${category} · ${result.subtitle} · ${formattedDate}${eventTime}`;
 
     item.appendChild(title);
     item.appendChild(meta);
@@ -285,7 +294,26 @@ export function showEventDetails(eventId) {
   state.selectedCalendarEventId = event.id;
 
   $('detailEventTitle').textContent = event.title;
-  $('detailEventDate').textContent = formatLongDateFromKey(event.date);
+  const formattedDate = formatLongDateFromKey(event.date);
+  const endDate = event.endDate || event.date;
+
+  let dateText = formattedDate;
+
+  // Si el evento dura varios días, mostrar también la fecha final.
+  if (endDate !== event.date) {
+    dateText += ` - ${formatLongDateFromKey(endDate)}`;
+  }
+
+  // Mostrar el horario completo si existe.
+  if (event.time) {
+    dateText += ` · ${event.time}`;
+
+    if (event.endTime) {
+      dateText += `–${event.endTime}`;
+    }
+  }
+
+  $('detailEventDate').textContent = dateText;
   $('detailEventType').textContent = EVENT_TYPE_LABELS[event.type] || 'Evento';
   $('detailEventDescription').textContent = event.description || 'Sin descripción';
 
@@ -304,6 +332,9 @@ export function editCalendarEvent(eventId) {
   $('eventId').value = event.id;
   $('eventTitle').value = event.title;
   $('eventDate').value = event.date;
+  $('eventTime').value = event.time || '';
+  $('eventEndDate').value = event.endDate || '';
+  $('eventEndTime').value = event.endTime || '';
   $('eventType').value = event.type;
   $('eventDescription').value = event.description || '';
 
@@ -330,13 +361,29 @@ export function confirmDeleteCalendarEvent() {
   if (!state.pendingDeleteEventId) return;
 
   const eventId = state.pendingDeleteEventId;
-  state.calendarEvents = state.calendarEvents.filter(item => item.id !== eventId);
+  const deletedEvent = state.calendarEvents.find(
+    item => item.id === eventId
+  );
+
+  if (!deletedEvent) return;
+
+  state.calendarEvents = state.calendarEvents.filter(
+    item => item.id !== eventId
+  );
 
   saveCalendarEvents(state.calendarEvents);
+
+  addNotification(
+    'Evento eliminado',
+    `Se ha eliminado "${deletedEvent.title}".`,
+    'warning'
+  );
+
   closeDeleteEventModal();
   closeEventDetails();
   eventHandlers.onCalendarChange?.();
 }
+
 
 export function handleEventSubmit(event) {
   event.preventDefault();
@@ -344,11 +391,35 @@ export function handleEventSubmit(event) {
   const id = $('eventId').value;
   const title = $('eventTitle').value.trim();
   const date = $('eventDate').value;
+  const time = $('eventTime').value;
+  const endDateInput = $('eventEndDate').value;
+  const endTime = $('eventEndTime').value;
   const type = $('eventType').value;
   const description = $('eventDescription').value.trim();
 
   if (!title || !date) {
-    showToast('Debes introducir un título y una fecha.', 'error');
+    showToast('Debes introducir un título y una fecha de inicio.', 'error');
+    return;
+  }
+
+  // Si se indica hora de finalización sin fecha,
+  // se considera que termina el mismo día.
+  const endDate = endDateInput || (endTime ? date : '');
+
+  // Validar que la fecha final no sea anterior a la inicial.
+  if (endDate && endDate < date) {
+    showToast('La fecha de finalización no puede ser anterior a la de inicio.', 'error');
+    return;
+  }
+
+  // Validar las horas cuando el evento comienza y termina el mismo día.
+  if (
+    endDate === date &&
+    time &&
+    endTime &&
+    endTime <= time
+  ) {
+    showToast('La hora de finalización debe ser posterior a la de inicio.', 'error');
     return;
   }
 
@@ -358,16 +429,34 @@ export function handleEventSubmit(event) {
 
     existingEvent.title = title;
     existingEvent.date = date;
+    existingEvent.time = time;
+    existingEvent.endDate = endDate;
+    existingEvent.endTime = endTime;
     existingEvent.type = type;
     existingEvent.description = description;
+
+    addNotification(
+      'Evento actualizado',
+      `Se ha actualizado "${title}".`,
+      'info'
+    );
   } else {
     state.calendarEvents.push({
       id: generateEventId(),
       title,
       date,
+      time,
+      endDate,
+      endTime,
       type,
       description
     });
+
+    addNotification(
+      'Nuevo evento',
+      `Se ha creado "${title}" para el ${date}${time ? ` a las ${time}` : ''}.`,
+      'success'
+    );
   }
 
   saveCalendarEvents(state.calendarEvents);

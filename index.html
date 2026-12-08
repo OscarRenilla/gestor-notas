@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="assets/css/components.css?v=20261207" />
   <link rel="stylesheet" href="assets/css/dashboard.css?v=20261207" />
   <link rel="stylesheet" href="assets/css/calendar.css?v=20261207" />
+  <link rel="stylesheet" href="assets/css/notifications.css?v=20261208" />
   <meta name="description"
     content="Portfolio personal de Óscar Renilla Rodríguez - DAM, Ciberseguridad e Inteligencia Artificial" />
   <meta name="keywords"
@@ -39,6 +40,48 @@
       </div>
 
       <div class="header-actions">
+
+        <div class="notifications-wrapper">
+
+          <!-- Botón y panel de notificaciones -->
+          <button type="button" id="btnNotifications" class="notifications-button" aria-expanded="false"
+            aria-controls="notificationsPanel">
+            <span>🔔 Notificaciones</span>
+            <span id="notificationBadge" class="notification-badge hidden">0</span>
+          </button>
+
+          <div id="notificationsPanel" class="notifications-panel hidden">
+
+            <div class="notifications-header">
+              <div>
+                <h3>Notificaciones</h3>
+                <p id="notificationsSummary">Tu actividad reciente</p>
+              </div>
+
+              <button type="button" id="btnCloseNotifications" aria-label="Cerrar notificaciones">
+                ✕
+              </button>
+            </div>
+
+            <div class="notifications-actions">
+              <button type="button" id="btnMarkAllRead">
+                Marcar todas como leídas
+              </button>
+            </div>
+
+            <div id="notificationsList" class="notifications-list">
+
+              <div class="notifications-empty">
+                <span>🔔</span>
+                <p>No tienes notificaciones.</p>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
 
         <button type="button" id="btnCalendar">
           <span>📅 Calendario</span>
@@ -486,8 +529,17 @@
             <label for="eventTitle">Título</label>
             <input type="text" id="eventTitle" placeholder="Ej. Examen de programación" maxlength="100" required>
 
-            <label for="eventDate">Fecha</label>
+            <label for="eventDate">Fecha de inicio</label>
             <input type="date" id="eventDate" required>
+
+            <label for="eventTime">Hora de inicio (opcional)</label>
+            <input type="time" id="eventTime">
+
+            <label for="eventEndDate">Fecha de finalización (opcional)</label>
+            <input type="date" id="eventEndDate">
+
+            <label for="eventEndTime">Hora de finalización (opcional)</label>
+            <input type="time" id="eventEndTime">
 
             <label for="eventType">Tipo de evento</label>
             <select id="eventType" required>
