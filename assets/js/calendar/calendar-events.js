@@ -6,6 +6,7 @@
 import { state, resetCalendarAcademicFiltersState } from '../state.js';
 import { formatDateTime } from '../parser.js';
 import { saveCalendarEvents, saveCalendarFilters } from '../storage.js';
+import { addNotification } from '../notifications.js';
 import {
   EVENT_TYPE_LABELS,
   extractRecordDateKey,
@@ -180,15 +181,19 @@ export function searchCalendarEvents() {
     const formattedDate = Number.isNaN(date.getTime())
       ? result.date
       : date.toLocaleDateString('es-ES', {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric'
-        });
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
 
     const meta = document.createElement('span');
     meta.className = 'calendar-search-result-meta';
     const category = result.kind === 'academic' ? '📚 Entrega' : `📌 ${result.event.type}`;
-    meta.textContent = `${category} · ${result.subtitle} · ${formattedDate}`;
+    const eventTime = result.kind === 'manual' && result.event.time
+      ? ` · ${result.event.time}`
+      : '';
+
+    meta.textContent = `${category} · ${result.subtitle} · ${formattedDate}${eventTime}`;
 
     item.appendChild(title);
     item.appendChild(meta);
@@ -285,7 +290,10 @@ export function showEventDetails(eventId) {
   state.selectedCalendarEventId = event.id;
 
   $('detailEventTitle').textContent = event.title;
-  $('detailEventDate').textContent = formatLongDateFromKey(event.date);
+  const formattedDate = formatLongDateFromKey(event.date);
+  $('detailEventDate').textContent = event.time
+    ? `${formattedDate} · ${event.time}`
+    : formattedDate;
   $('detailEventType').textContent = EVENT_TYPE_LABELS[event.type] || 'Evento';
   $('detailEventDescription').textContent = event.description || 'Sin descripción';
 
@@ -304,6 +312,7 @@ export function editCalendarEvent(eventId) {
   $('eventId').value = event.id;
   $('eventTitle').value = event.title;
   $('eventDate').value = event.date;
+  $('eventTime').value = event.time || '';
   $('eventType').value = event.type;
   $('eventDescription').value = event.description || '';
 
@@ -330,13 +339,29 @@ export function confirmDeleteCalendarEvent() {
   if (!state.pendingDeleteEventId) return;
 
   const eventId = state.pendingDeleteEventId;
-  state.calendarEvents = state.calendarEvents.filter(item => item.id !== eventId);
+  const deletedEvent = state.calendarEvents.find(
+    item => item.id === eventId
+  );
+
+  if (!deletedEvent) return;
+
+  state.calendarEvents = state.calendarEvents.filter(
+    item => item.id !== eventId
+  );
 
   saveCalendarEvents(state.calendarEvents);
+
+  addNotification(
+    'Evento eliminado',
+    `Se ha eliminado "${deletedEvent.title}".`,
+    'warning'
+  );
+
   closeDeleteEventModal();
   closeEventDetails();
   eventHandlers.onCalendarChange?.();
 }
+
 
 export function handleEventSubmit(event) {
   event.preventDefault();
@@ -344,6 +369,7 @@ export function handleEventSubmit(event) {
   const id = $('eventId').value;
   const title = $('eventTitle').value.trim();
   const date = $('eventDate').value;
+  const time = $('eventTime').value;
   const type = $('eventType').value;
   const description = $('eventDescription').value.trim();
 
@@ -358,16 +384,30 @@ export function handleEventSubmit(event) {
 
     existingEvent.title = title;
     existingEvent.date = date;
+    existingEvent.time = time;
     existingEvent.type = type;
     existingEvent.description = description;
+
+    addNotification(
+      'Evento actualizado',
+      `Se ha actualizado "${title}".`,
+      'info'
+    );
   } else {
     state.calendarEvents.push({
       id: generateEventId(),
       title,
       date,
+      time,
       type,
       description
     });
+
+    addNotification(
+      'Nuevo evento',
+      `Se ha creado "${title}" para el ${date}${time ? ` a las ${time}` : ''}.`,
+      'success'
+    );
   }
 
   saveCalendarEvents(state.calendarEvents);

@@ -6,6 +6,8 @@
 import { state } from './state.js';
 import { normalizeRecord, mergeRecords } from './parser.js';
 import { loadSavedRecords, loadTermCutoffs } from './storage.js';
+import { addNotification } from './notifications.js';
+import { initNotifications } from './notifications.js';
 import {
   initDashboard,
   loadRecords,
@@ -21,6 +23,7 @@ import {
 } from './calendar/calendar.js';
 
 const $ = id => document.getElementById(id);
+let syncBannerTimeoutId = null;
 
 function showCalendarView() {
   $('onboarding').classList.add('hidden');
@@ -42,7 +45,14 @@ function showSyncBanner(message, type = 'info', actionLink = null) {
   const banner = $('syncBanner');
   const textEl = $('syncBannerText');
   const actionEl = $('syncBannerAction');
+
   if (!banner || !textEl) return;
+
+  // Cancelar cualquier temporizador anterior.
+  if (syncBannerTimeoutId) {
+    clearTimeout(syncBannerTimeoutId);
+    syncBannerTimeoutId = null;
+  }
 
   banner.className = `sync-banner sync-banner-${type}`;
   textEl.textContent = message;
@@ -58,9 +68,22 @@ function showSyncBanner(message, type = 'info', actionLink = null) {
   }
 
   banner.classList.remove('hidden');
+
+  // Los mensajes de éxito desaparecen automáticamente a los 10 segundos.
+  if (type === 'ok') {
+    syncBannerTimeoutId = setTimeout(() => {
+      banner.classList.add('hidden');
+      syncBannerTimeoutId = null;
+    }, 10000);
+  }
 }
 
 function hideSyncBanner() {
+  if (syncBannerTimeoutId) {
+    clearTimeout(syncBannerTimeoutId);
+    syncBannerTimeoutId = null;
+  }
+
   $('syncBanner')?.classList.add('hidden');
 }
 
@@ -209,34 +232,79 @@ function registerExtensionBridgeEvents() {
     const normalized = incoming.map(record => normalizeRecord(record, cutoffs));
     const sourceName = event.detail?.sourceName || 'Sincronización con ThePower';
 
-    let finalRecords = normalized;
-    let summaryText =
-      `Sincronización completada: ${normalized.length} entregas cargadas desde ${event.detail?.platformName || 'ThePower'}.`;
+    const previousRecords = state.allRecords;
+    const comparison = mergeRecords(previousRecords, normalized);
 
-    if (state.allRecords.length > 0 && event.detail?.mode !== 'replace') {
-      const merged = mergeRecords(state.allRecords, normalized);
-      finalRecords = merged.records;
-      const { added, updated, incoming: incomingCount } = merged.stats;
-      summaryText =
-        `Sincronización completada: ${incomingCount} entregas revisadas (${added} nuevas, ${updated} actualizadas). Total: ${finalRecords.length}.`;
+    const { added, updated, unchanged } = comparison.stats;
+
+    let finalRecords = normalized;
+
+    if (previousRecords.length > 0 && event.detail?.mode !== 'replace') {
+      finalRecords = comparison.records;
     }
 
+    const platformName = event.detail?.platformName || 'la plataforma';
+
+    const changes = [];
+
+    if (added > 0) {
+      changes.push(`${added} nuevas`);
+    }
+
+    if (updated > 0) {
+      changes.push(`${updated} actualizadas`);
+    }
+
+    let changeMessage;
+
+    if (previousRecords.length === 0) {
+      changeMessage = `Primera importación: ${normalized.length} entregas cargadas desde ${platformName}.`;
+    } else if (changes.length > 0) {
+      changeMessage = `Cambios detectados: ${changes.join(', ')}.`;
+    } else {
+      changeMessage = `No se han detectado cambios en las ${unchanged} entregas revisadas.`;
+    }
+
+    const summaryText =
+      `Sincronización completada: ${normalized.length} entregas revisadas. ${changeMessage}`;
+
     loadRecords(finalRecords, sourceName, { persist: true });
+
+    addNotification(
+      'Sincronización completada',
+      changeMessage,
+      added > 0 || updated > 0 ? 'success' : 'info'
+    );
+
     setSyncLoading(false);
     showSyncBanner(summaryText, 'ok');
   });
 
+
   window.addEventListener('gestor-notas:sync-result', event => {
     const result = event.detail;
+
     setSyncLoading(false);
+
     if (!result) return;
 
     if (!result.ok) {
-      const needsPlatform = result.code === 'NO_PLATFORM_TAB' || result.code === 'NO_SESSION';
+      const needsPlatform =
+        result.code === 'NO_PLATFORM_TAB' ||
+        result.code === 'NO_SESSION';
+
       showSyncBanner(
         result.error || 'No se pudo completar la sincronización.',
         'error',
-        needsPlatform ? { href: 'https://app.thepowermba.com/', label: 'Abrir ThePower' } : null
+        needsPlatform
+          ? { href: 'https://app.thepowermba.com/', label: 'Abrir ThePower' }
+          : null
+      );
+
+      addNotification(
+        'Error de sincronización',
+        result.error || 'No se pudo completar la sincronización.',
+        'error'
       );
     }
   });
@@ -324,6 +392,8 @@ function init() {
       savedDate: saved.date
     });
   }
+
+  initNotifications();
 }
 
 init();

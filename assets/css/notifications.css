@@ -1,0 +1,182 @@
+
+/* =========================================
+   NOTIFICACIONES
+   ========================================= */
+
+.notifications-wrapper {
+  position: relative;
+}
+
+.notifications-button {
+  position: relative;
+  white-space: nowrap;
+}
+
+.notification-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.notifications-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 1100;
+  width: min(390px, calc(100vw - 32px));
+  max-height: 480px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+}
+
+.notifications-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.notifications-header h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.notifications-header p {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
+.notifications-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.notifications-actions button {
+  padding: 5px 8px;
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.78rem;
+}
+
+.notifications-list {
+  overflow-y: auto;
+  max-height: 350px;
+}
+
+.notification-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 15px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.15s ease;
+}
+
+.notification-item:last-child {
+  border-bottom: none;
+}
+
+.notification-item:hover {
+  background: var(--surface-hover);
+}
+
+.notification-item.unread {
+  background: rgba(56, 189, 248, 0.06);
+}
+
+.notification-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--surface-hover);
+  font-size: 0.95rem;
+}
+
+.notification-content {
+  min-width: 0;
+  flex: 1;
+}
+
+.notification-content h4 {
+  margin: 0 0 4px;
+  font-size: 0.86rem;
+}
+
+.notification-content p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.notification-date {
+  display: block;
+  margin-top: 6px;
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+}
+
+.notification-item.unread .notification-content h4::after {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: middle;
+}
+
+.notifications-empty {
+  padding: 30px 15px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.notifications-empty span {
+  font-size: 1.8rem;
+}
+
+.notifications-empty p {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 600px) {
+  .notifications-panel {
+    position: fixed;
+    top: 85px;
+    left: 16px;
+    right: 16px;
+    width: auto;
+    max-height: calc(100vh - 110px);
+  }
+
+  .notifications-list {
+    max-height: calc(100vh - 230px);
+  }
+}

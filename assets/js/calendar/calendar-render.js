@@ -15,6 +15,7 @@ import {
   showDeliveryDetails,
   showEventDetails
 } from './calendar-events.js';
+import { formatDateTime } from '../parser.js';
 
 const $ = id => document.getElementById(id);
 
@@ -23,8 +24,14 @@ function createAcademicEventElement(record, { asButton = false, stopPropagation 
   if (asButton) el.type = 'button';
 
   el.className = 'calendar-event academic-event';
-  el.textContent = `📚 ${record.Tarea}`;
-  el.title = `${record.Asignatura} - ${record.Tarea}`;
+
+  const formattedDate = formatDateTime(record.FechaEntrega);
+  const timeMatch = formattedDate.match(/·\s*(\d{2}:\d{2})/);
+  const time = timeMatch ? ` · ${timeMatch[1]}` : '';
+
+  el.textContent = `📚 ${record.Tarea}${time}`;
+  el.title = `${record.Asignatura} - ${record.Tarea}${time}`;
+
   el.style.cursor = 'pointer';
 
   el.addEventListener('click', clickEvent => {
@@ -40,10 +47,16 @@ function createManualEventElement(manualEvent, { asButton = false, stopPropagati
   if (asButton) el.type = 'button';
 
   el.className = `calendar-event manual-event ${manualEvent.type}`;
-  el.textContent = `${EVENT_TYPE_ICONS[manualEvent.type] || '📌'} ${manualEvent.title}`;
+
+  const icon = EVENT_TYPE_ICONS[manualEvent.type] || '📌';
+  const time = manualEvent.time ? ` · ${manualEvent.time}` : '';
+
+  el.textContent = `${icon} ${manualEvent.title}${time}`;
+
   el.title = manualEvent.description
-    ? `${manualEvent.title} - ${manualEvent.description}`
-    : manualEvent.title;
+    ? `${manualEvent.title}${time} - ${manualEvent.description}`
+    : `${manualEvent.title}${time}`;
+
   el.style.cursor = 'pointer';
 
   el.addEventListener('click', clickEvent => {
@@ -468,7 +481,13 @@ export function renderAgendaCalendar() {
       const titleEl = document.createElement('strong');
       titleEl.textContent = record.Tarea;
       const subtitleEl = document.createElement('small');
-      subtitleEl.textContent = record.Asignatura || 'Entrega académica';
+
+      const formattedDate = formatDateTime(record.FechaEntrega);
+      const timeMatch = formattedDate.match(/·\s*(\d{2}:\d{2})/);
+      const time = timeMatch ? ` · ${timeMatch[1]}` : '';
+
+      subtitleEl.textContent = `${record.Asignatura || 'Entrega académica'}${time}`;
+
       contentEl.append(titleEl, subtitleEl);
 
       eventElement.append(iconEl, contentEl);
@@ -490,7 +509,17 @@ export function renderAgendaCalendar() {
       const titleEl = document.createElement('strong');
       titleEl.textContent = manualEvent.title;
       const subtitleEl = document.createElement('small');
-      subtitleEl.textContent = manualEvent.description || 'Evento personal';
+
+      const details = [];
+
+      if (manualEvent.time) {
+        details.push(`🕒 ${manualEvent.time}`);
+      }
+
+      details.push(manualEvent.description || 'Evento personal');
+
+      subtitleEl.textContent = details.join(' · ');
+
       contentEl.append(titleEl, subtitleEl);
 
       eventElement.append(iconEl, contentEl);

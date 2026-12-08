@@ -10,6 +10,7 @@ export const STORAGE_KEY = 'thepower_grades_data_v3';
 export const DATES_KEY = 'thepower_term_dates_v1';
 export const CALENDAR_EVENTS_KEY = 'aulink_calendar_events_v1';
 export const CALENDAR_FILTERS_KEY = 'aulink_calendar_filters_v1';
+export const NOTIFICATIONS_KEY = 'aulink_notifications_v1';
 
 const VALID_EVENT_TYPES = new Set(['examen', 'estudio', 'personal', 'recordatorio']);
 
@@ -129,4 +130,23 @@ export function loadCalendarFilters() {
 
 export function saveCalendarFilters(filters) {
   localStorage.setItem(CALENDAR_FILTERS_KEY, JSON.stringify(filters));
+}
+
+export function loadNotifications() {
+  try {
+    const saved = localStorage.getItem(NOTIFICATIONS_KEY);
+    const parsed = saved ? JSON.parse(saved) : [];
+
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (error) {
+    console.error('Error al cargar las notificaciones:', error);
+    return [];
+  }
+}
+
+export function saveNotifications(notifications) {
+  localStorage.setItem(
+    NOTIFICATIONS_KEY,
+    JSON.stringify(notifications)
+  );
 }
