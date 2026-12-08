@@ -210,6 +210,66 @@ function renderMonthMultidayEvents(layer, startDate, layout) {
   });
 }
 
+
+function renderWeekMultidayEvents(layer, startDate, layout) {
+  // En la vista semanal solo necesitamos el primer tramo.
+  layout.segments
+    .filter(segment => segment.week === 0)
+    .forEach(segment => {
+      const {
+        event,
+        columnStart,
+        columnEnd,
+        lane
+      } = segment;
+
+      const firstDate = new Date(startDate);
+      firstDate.setDate(firstDate.getDate() + columnStart);
+
+      const lastDate = new Date(startDate);
+      lastDate.setDate(lastDate.getDate() + columnEnd);
+
+      const firstKey = getLocalDateKey(firstDate);
+      const lastKey = getLocalDateKey(lastDate);
+
+      const firstColumn = layer.parentElement.querySelector(
+        `.week-day-column[data-date="${firstKey}"]`
+      );
+
+      const lastColumn = layer.parentElement.querySelector(
+        `.week-day-column[data-date="${lastKey}"]`
+      );
+
+      if (!firstColumn || !lastColumn) return;
+
+      const firstEvents = firstColumn.querySelector('.week-day-events');
+
+      if (!firstEvents) return;
+
+      const layerRect = layer.getBoundingClientRect();
+      const firstRect = firstColumn.getBoundingClientRect();
+      const lastRect = lastColumn.getBoundingClientRect();
+      const eventsRect = firstEvents.getBoundingClientRect();
+
+      const bar = document.createElement('button');
+      bar.type = 'button';
+      bar.className = `calendar-multiday-bar ${event.type}`;
+      bar.textContent = event.title;
+      bar.title = event.title;
+
+      bar.style.left = `${firstRect.left - layerRect.left + 2}px`;
+      bar.style.top = `${eventsRect.top - layerRect.top + 8 + lane * 25}px`;
+      bar.style.width = `${lastRect.right - firstRect.left - 4}px`;
+
+      bar.addEventListener('click', clickEvent => {
+        clickEvent.stopPropagation();
+        showEventDetails(event.id);
+      });
+
+      layer.appendChild(bar);
+    });
+}
+
 function createAcademicEventElement(record, { asButton = false, stopPropagation = false } = {}) {
   const el = document.createElement(asButton ? 'button' : 'div');
   if (asButton) el.type = 'button';
@@ -540,6 +600,11 @@ export function renderWeekCalendar() {
   $('calendarMonth').textContent = `${formatRangeDate(startDate)} – ${formatRangeDate(endDate)}`;
   renderMiniCalendar();
 
+  const eventsLayer = document.createElement('div');
+  eventsLayer.className = 'week-multiday-layer';
+
+  const multidayLayout = getMonthMultidayLayout(startDate);
+
   const todayKey = getLocalDateKey(new Date());
 
   for (let i = 0; i < 7; i++) {
@@ -551,6 +616,7 @@ export function renderWeekCalendar() {
 
     const column = document.createElement('div');
     column.className = 'week-day-column';
+    column.dataset.date = dateKey;
     if (dateKey === todayKey) column.classList.add('today');
 
     const header = document.createElement('div');
@@ -564,6 +630,9 @@ export function renderWeekCalendar() {
     const eventsContainer = document.createElement('div');
     eventsContainer.className = 'week-day-events';
 
+    const reservedSpace = multidayLayout.dayLaneCounts[i] * 25;
+    eventsContainer.style.paddingTop = `${8 + reservedSpace}px`;
+
     sortCalendarEvents(events.deliveries, events.manualEvents)
       .forEach(event => {
         if (event.type === 'delivery') {
@@ -571,6 +640,11 @@ export function renderWeekCalendar() {
             createAcademicEventElement(event.data, { asButton: true })
           );
         } else {
+          // Los eventos multidía se representarán mediante barras.
+          if (event.data.endDate && event.data.endDate > event.data.date) {
+            return;
+          }
+
           eventsContainer.appendChild(
             createManualEventElement(event.data, { asButton: true })
           );
@@ -587,6 +661,13 @@ export function renderWeekCalendar() {
     column.appendChild(eventsContainer);
     grid.appendChild(column);
   }
+  grid.appendChild(eventsLayer);
+
+  renderWeekMultidayEvents(
+    eventsLayer,
+    startDate,
+    multidayLayout
+  );
 }
 
 export function renderDayCalendar() {
