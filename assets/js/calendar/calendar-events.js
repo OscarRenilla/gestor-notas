@@ -251,6 +251,11 @@ export function showDeliveryDetails(record) {
   $('detailEventTitle').textContent = record.Tarea || 'Sin título';
   $('detailEventDate').textContent = formattedDate;
   $('detailEventType').textContent = 'Entrega académica';
+  const eventTypeCard = $('detailEventType').closest('.event-detail-type-card');
+
+  if (eventTypeCard) {
+    eventTypeCard.style.setProperty('--event-color', '#3b82f6');
+  }
   $('detailEventDescription').textContent = record.Asignatura || 'Sin asignatura';
   $('detailEventModule').textContent = record.Modulo || 'Sin módulo';
   $('detailEventStatus').textContent = record.Estado || 'Sin estado';
@@ -315,6 +320,22 @@ export function showEventDetails(eventId) {
 
   $('detailEventDate').textContent = dateText;
   $('detailEventType').textContent = EVENT_TYPE_LABELS[event.type] || 'Evento';
+  const eventColors = {
+    entrega: '#3b82f6',
+    estudio: '#10b981',
+    examen: '#ef4444',
+    personal: '#a855f7',
+    recordatorio: '#eab308'
+  };
+
+  const eventTypeCard = $('detailEventType').closest('.event-detail-type-card');
+
+  if (eventTypeCard) {
+    eventTypeCard.style.setProperty(
+      '--event-color',
+      eventColors[event.type] || '#8b5cf6'
+    );
+  }
   $('detailEventDescription').textContent = event.description || 'Sin descripción';
 
   $('eventDetailModal').classList.remove('hidden');
