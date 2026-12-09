@@ -1950,3 +1950,13 @@
   z-index: 5;
   overflow: visible;
 }
+
+/* Información de duración de eventos multidía en vista diaria */
+.calendar-main .day-event-duration {
+  display: block;
+  margin-top: 5px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  opacity: 0.9;
+}
