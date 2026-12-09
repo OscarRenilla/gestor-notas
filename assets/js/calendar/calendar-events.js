@@ -230,7 +230,16 @@ export function openEventModal() {
   $('eventForm').reset();
   $('eventId').value = '';
   $('eventModalTitle').textContent = 'Nuevo evento';
-  $('eventDate').value = getLocalDateKey(new Date());
+
+  const today = getLocalDateKey(new Date());
+
+  $('eventDate').value = today;
+  $('eventEndDate').value = today;
+
+  // Todo el día activado por defecto
+  $('eventAllDay').checked = true;
+  toggleAllDayFields();
+
   $('eventModal').classList.remove('hidden');
   $('eventTitle').focus();
 }
@@ -299,27 +308,35 @@ export function showEventDetails(eventId) {
   state.selectedCalendarEventId = event.id;
 
   $('detailEventTitle').textContent = event.title;
+
   const formattedDate = formatLongDateFromKey(event.date);
   const endDate = event.endDate || event.date;
+  const formattedEndDate = formatLongDateFromKey(endDate);
 
-  let dateText = formattedDate;
+  const dateElement = $('detailEventDate');
+  const allDayElement = $('detailEventAllDay');
 
-  // Si el evento dura varios días, mostrar también la fecha final.
-  if (endDate !== event.date) {
-    dateText += ` - ${formatLongDateFromKey(endDate)}`;
-  }
+  // Construir la línea de fechas y horarios.
+  let scheduleText = formattedDate;
 
-  // Mostrar el horario completo si existe.
-  if (event.time) {
-    dateText += ` · ${event.time}`;
+  if (event.allDay !== true && event.time) {
+    scheduleText += ` · ${formatEventTime(event.time)}`;
 
     if (event.endTime) {
-      dateText += `–${event.endTime}`;
+      scheduleText += ` hasta ${formatEventTime(event.endTime)}`;
     }
   }
 
-  $('detailEventDate').textContent = dateText;
-  $('detailEventType').textContent = EVENT_TYPE_LABELS[event.type] || 'Evento';
+  scheduleText += ` · ${formattedEndDate}`;
+
+  dateElement.textContent = scheduleText;
+
+  // Mostrar "Todo el día" debajo, cuando corresponda.
+  allDayElement.classList.toggle('hidden', event.allDay !== true);
+
+  $('detailEventType').textContent =
+    EVENT_TYPE_LABELS[event.type] || 'Evento';
+
   const eventColors = {
     entrega: '#3b82f6',
     estudio: '#10b981',
@@ -328,7 +345,8 @@ export function showEventDetails(eventId) {
     recordatorio: '#eab308'
   };
 
-  const eventTypeCard = $('detailEventType').closest('.event-detail-type-card');
+  const eventTypeCard = $('detailEventType')
+    .closest('.event-detail-type-card');
 
   if (eventTypeCard) {
     eventTypeCard.style.setProperty(
@@ -336,9 +354,21 @@ export function showEventDetails(eventId) {
       eventColors[event.type] || '#8b5cf6'
     );
   }
-  $('detailEventDescription').textContent = event.description || 'Sin descripción';
+
+  $('detailEventDescription').textContent =
+    event.description || 'Sin descripción';
 
   $('eventDetailModal').classList.remove('hidden');
+}
+
+function formatEventTime(time) {
+  if (!time) return '';
+
+  const [hours, minutes] = time.split(':').map(Number);
+  const period = hours >= 12 ? 'pm' : 'am';
+  const displayHours = hours % 12 || 12;
+
+  return `${displayHours}:${String(minutes).padStart(2, '0')}${period}`;
 }
 
 export function closeEventDetails() {
@@ -362,6 +392,9 @@ export function editCalendarEvent(eventId) {
   $('eventModalTitle').textContent = 'Editar evento';
   $('eventModal').classList.remove('hidden');
   $('eventTitle').focus();
+
+  document.getElementById('eventAllDay').checked = event.allDay === true;
+  toggleAllDayFields();
 }
 
 export function deleteCalendarEvent(eventId) {
@@ -412,14 +445,25 @@ export function handleEventSubmit(event) {
   const id = $('eventId').value;
   const title = $('eventTitle').value.trim();
   const date = $('eventDate').value;
-  const time = $('eventTime').value;
+  const allDay = $('eventAllDay').checked;
+  const time = allDay ? '' : $('eventTime').value;
   const endDateInput = $('eventEndDate').value;
-  const endTime = $('eventEndTime').value;
+  const endTime = allDay ? '' : $('eventEndTime').value;
   const type = $('eventType').value;
   const description = $('eventDescription').value.trim();
 
   if (!title || !date) {
     showToast('Debes introducir un título y una fecha de inicio.', 'error');
+    return;
+  }
+
+  // Si no es un evento de todo el día, la hora de inicio es obligatoria.
+  if (!allDay && !time) {
+    showToast(
+      'Debes indicar una hora de inicio o marcar "Todo el día".',
+      'error'
+    );
+    $('eventTime').focus();
     return;
   }
 
@@ -453,6 +497,7 @@ export function handleEventSubmit(event) {
     existingEvent.time = time;
     existingEvent.endDate = endDate;
     existingEvent.endTime = endTime;
+    existingEvent.allDay = allDay;
     existingEvent.type = type;
     existingEvent.description = description;
 
@@ -469,6 +514,7 @@ export function handleEventSubmit(event) {
       time,
       endDate,
       endTime,
+      allDay,
       type,
       description
     });
@@ -492,6 +538,9 @@ export function handleEventSubmit(event) {
 
 export function initCalendarEvents({ onCalendarChange } = {}) {
   eventHandlers = { onCalendarChange: onCalendarChange || null };
+
+  document.getElementById('eventAllDay')
+    ?.addEventListener('change', toggleAllDayFields);
 
   // Filtros laterales por categoría
   document.querySelectorAll('.calendar-filter').forEach(filter => {
@@ -578,4 +627,22 @@ export function initCalendarEvents({ onCalendarChange } = {}) {
   $('deleteEventModal')?.addEventListener('click', event => {
     if (event.target === $('deleteEventModal')) closeDeleteEventModal();
   });
+}
+
+function toggleAllDayFields() {
+  const allDayCheckbox = document.getElementById('eventAllDay');
+  const timeFields = document.getElementById('eventTimeFields');
+  const eventTime = document.getElementById('eventTime');
+  const eventEndTime = document.getElementById('eventEndTime');
+
+  if (!allDayCheckbox || !timeFields) return;
+
+  const isAllDay = allDayCheckbox.checked;
+
+  timeFields.style.display = isAllDay ? 'none' : '';
+
+  if (isAllDay) {
+    eventTime.value = '';
+    eventEndTime.value = '';
+  }
 }

@@ -44,6 +44,7 @@ export function normalizeCalendarEvent(raw) {
     time,
     endDate,
     endTime,
+    allDay: raw.allDay === true,
     type: VALID_EVENT_TYPES.has(raw.type) ? raw.type : 'personal',
     description: typeof raw.description === 'string' ? raw.description : ''
   };

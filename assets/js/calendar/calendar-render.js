@@ -194,8 +194,17 @@ function renderMonthMultidayEvents(layer, startDate, layout) {
     const bar = document.createElement('button');
     bar.type = 'button';
     bar.className = `calendar-multiday-bar ${event.type}`;
-    bar.textContent = event.title;
-    bar.title = event.title;
+
+    if (event.allDay === true) {
+      bar.classList.add('all-day-event');
+    }
+
+    const eventLabel = event.allDay === true
+      ? `${event.title} · Todo el día`
+      : event.title;
+
+    bar.textContent = eventLabel;
+    bar.title = eventLabel;
 
     bar.style.left = `${firstRect.left - layerRect.left + 2}px`;
     bar.style.top = `${firstRect.top - layerRect.top + 42 + lane * 25}px`;
@@ -254,8 +263,17 @@ function renderWeekMultidayEvents(layer, startDate, layout) {
       const bar = document.createElement('button');
       bar.type = 'button';
       bar.className = `calendar-multiday-bar ${event.type}`;
-      bar.textContent = event.title;
-      bar.title = event.title;
+
+      if (event.allDay === true) {
+        bar.classList.add('all-day-event');
+      }
+
+      const eventLabel = event.allDay === true
+        ? `${event.title} · Todo el día`
+        : event.title;
+
+      bar.textContent = eventLabel;
+      bar.title = eventLabel;
 
       bar.style.left = `${firstRect.left - layerRect.left + 2}px`;
       bar.style.top = `${eventsRect.top - layerRect.top + 8 + lane * 25}px`;
@@ -299,10 +317,17 @@ function createManualEventElement(manualEvent, { asButton = false, stopPropagati
 
   el.className = `calendar-event manual-event ${manualEvent.type}`;
 
+  if (manualEvent.allDay === true) {
+    el.classList.add('all-day-event');
+  }
+
   const icon = EVENT_TYPE_ICONS[manualEvent.type] || '📌';
-  const time = manualEvent.time
-    ? ` · ${manualEvent.time}${manualEvent.endTime ? `–${manualEvent.endTime}` : ''}`
-    : '';
+
+  const time = manualEvent.allDay === true
+    ? ' · Todo el día'
+    : manualEvent.time
+      ? ` · ${manualEvent.time}${manualEvent.endTime ? `–${manualEvent.endTime}` : ''}`
+      : '';
 
   el.textContent = `${icon} ${manualEvent.title}${time}`;
 
@@ -908,7 +933,9 @@ export function renderAgendaCalendar() {
             details.push(dateRange);
           }
 
-          if (manualEvent.time) {
+          if (manualEvent.allDay === true) {
+            details.push('📅 Todo el día');
+          } else if (manualEvent.time) {
             const timeRange = manualEvent.endTime
               ? `${manualEvent.time}–${manualEvent.endTime}`
               : manualEvent.time;
