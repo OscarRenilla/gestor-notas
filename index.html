@@ -203,7 +203,8 @@
             </li>
             <li>
               <strong>Listo para sincronizar:</strong> recarga esta página (el indicador cambiará a verde), abre
-              <a href="https://app.thepowermba.com/challenges-and-projects" target="_blank" rel="noopener">app.thepowermba.com</a>
+              <a href="https://app.thepowermba.com/challenges-and-projects" target="_blank"
+                rel="noopener">app.thepowermba.com</a>
               en la pantalla de tus <strong>TAREAS/ENTREGAS</strong> y pulsa <strong>Sincronizar notas</strong>.
             </li>
           </ol>
@@ -533,17 +534,40 @@
             <label for="eventTitle">Título</label>
             <input type="text" id="eventTitle" placeholder="Ej. Examen de programación" maxlength="100" required>
 
-            <label for="eventDate">Fecha de inicio</label>
-            <input type="date" id="eventDate" required>
+            <div class="event-schedule-row">
 
-            <label for="eventTime">Hora de inicio (opcional)</label>
-            <input type="time" id="eventTime">
+              <div class="event-schedule-field">
+                <label for="eventDate">Fecha de inicio</label>
+                <input type="date" id="eventDate" required>
+              </div>
 
-            <label for="eventEndDate">Fecha de finalización (opcional)</label>
-            <input type="date" id="eventEndDate">
+              <div id="eventTimeFields" class="event-time-fields">
 
-            <label for="eventEndTime">Hora de finalización (opcional)</label>
-            <input type="time" id="eventEndTime">
+                <div class="event-schedule-field">
+                  <label for="eventTime">Hora de inicio</label>
+                  <input type="time" id="eventTime">
+                </div>
+
+                <span class="event-schedule-separator">hasta</span>
+
+                <div class="event-schedule-field">
+                  <label for="eventEndTime">Hora de finalización</label>
+                  <input type="time" id="eventEndTime">
+                </div>
+
+              </div>
+
+              <div class="event-schedule-field">
+                <label for="eventEndDate">Fecha de finalización</label>
+                <input type="date" id="eventEndDate">
+              </div>
+
+            </div>
+
+            <div class="event-all-day-option">
+              <input type="checkbox" id="eventAllDay">
+              <label for="eventAllDay">Todo el día</label>
+            </div>
 
             <label for="eventType">Tipo de evento</label>
             <select id="eventType" required>
@@ -594,8 +618,13 @@
             <div class="event-detail-overview">
 
               <div class="event-detail-date-card">
-                <span class="event-detail-label">FECHA</span>
-                <p id="detailEventDate"></p>
+                <span class="event-detail-label">FECHA Y HORARIO</span>
+
+                <p id="detailEventDate" class="event-detail-schedule"></p>
+
+                <p id="detailEventAllDay" class="event-detail-all-day hidden">
+                  📅 Todo el día
+                </p>
               </div>
 
               <div class="event-detail-type-card">
