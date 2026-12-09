@@ -25,6 +25,53 @@ import {
 const $ = id => document.getElementById(id);
 let syncBannerTimeoutId = null;
 
+const THEME_STORAGE_KEY = 'aulink_theme';
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+
+  const icon = $('themeToggleIcon');
+  const text = $('themeToggleText');
+  const button = $('btnThemeToggle');
+
+  if (!icon || !text || !button) return;
+
+  if (theme === 'dark') {
+    icon.textContent = '☀️';
+    text.textContent = 'Modo claro';
+    button.setAttribute('aria-label', 'Cambiar a modo claro');
+    button.title = 'Cambiar a modo claro';
+  } else {
+    icon.textContent = '🌙';
+    text.textContent = 'Modo oscuro';
+    button.setAttribute('aria-label', 'Cambiar a modo oscuro');
+    button.title = 'Cambiar a modo oscuro';
+  }
+}
+
+function initTheme() {
+  const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+
+  const systemTheme = window.matchMedia('(prefers-color-scheme: light)').matches
+    ? 'light'
+    : 'dark';
+
+  const initialTheme =
+    savedTheme === 'light' || savedTheme === 'dark'
+      ? savedTheme
+      : systemTheme;
+
+  applyTheme(initialTheme);
+}
+
+function toggleTheme() {
+  const currentTheme = document.documentElement.dataset.theme;
+  const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+  applyTheme(newTheme);
+  localStorage.setItem(THEME_STORAGE_KEY, newTheme);
+}
+
 function showCalendarView() {
   $('onboarding').classList.add('hidden');
   $('dashboard').classList.add('hidden');
@@ -339,6 +386,7 @@ function registerGlobalEvents() {
 
   $('btnCalendar')?.addEventListener('click', showCalendarView);
   $('btnBackToDashboard')?.addEventListener('click', showDashboardView);
+  $('btnThemeToggle')?.addEventListener('click', toggleTheme);
 
   document.addEventListener('click', async e => {
     const copyBtn = e.target instanceof Element ? e.target.closest('[data-copy-chrome-url]') : null;
@@ -370,6 +418,8 @@ function registerGlobalEvents() {
 }
 
 function init() {
+  initTheme();
+
   // 1. Restaurar fechas de corte antes de normalizar registros guardados
   const cutoffs = loadTermCutoffs();
   applyTermCutoffsToInputs(cutoffs);
