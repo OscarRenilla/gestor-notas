@@ -8,6 +8,7 @@ import { normalizeRecord, mergeRecords } from './parser.js';
 import { loadSavedRecords, loadTermCutoffs } from './storage.js';
 import { addNotification } from './notifications.js';
 import { initNotifications } from './notifications.js';
+import { initLanguage, t } from './i18n.js';
 import {
   initDashboard,
   loadRecords,
@@ -24,6 +25,7 @@ import {
 
 const $ = id => document.getElementById(id);
 let syncBannerTimeoutId = null;
+let currentSyncBanner = null;
 
 const THEME_STORAGE_KEY = 'aulink_theme';
 
@@ -72,6 +74,20 @@ function toggleTheme() {
   localStorage.setItem(THEME_STORAGE_KEY, newTheme);
 }
 
+function updateCalendarButtonLanguage() {
+  const isCalendarVisible = !$('calendarView').classList.contains('hidden');
+
+  if (isCalendarVisible) {
+    $('btnCalendarText').textContent = t('backToNotes');
+    $('btnCalendar').setAttribute('aria-label', t('backToNotes'));
+    $('btnCalendar').title = t('backToNotes');
+  } else {
+    $('btnCalendarText').textContent = t('calendar');
+    $('btnCalendar').setAttribute('aria-label', t('openCalendar'));
+    $('btnCalendar').title = t('openCalendar');
+  }
+}
+
 function showCalendarView() {
   $('onboarding').classList.add('hidden');
   $('dashboard').classList.add('hidden');
@@ -79,9 +95,9 @@ function showCalendarView() {
 
   // Cambiar el botón de cabecera
   $('btnCalendarIcon').textContent = '←';
-  $('btnCalendarText').textContent = 'Volver a notas';
-  $('btnCalendar').setAttribute('aria-label', 'Volver a notas');
-  $('btnCalendar').title = 'Volver a notas';
+  $('btnCalendarText').textContent = t('backToNotes');
+  $('btnCalendar').setAttribute('aria-label', t('backToNotes'));
+  $('btnCalendar').title = t('backToNotes');
 
   renderCalendar();
 }
@@ -97,12 +113,12 @@ function showDashboardView() {
 
   // Restaurar el botón de cabecera
   $('btnCalendarIcon').textContent = '📅';
-  $('btnCalendarText').textContent = 'Calendario';
-  $('btnCalendar').setAttribute('aria-label', 'Abrir calendario');
-  $('btnCalendar').title = 'Abrir calendario';
+  $('btnCalendarText').textContent = t('calendar');
+  $('btnCalendar').setAttribute('aria-label', t('openCalendar'));
+  $('btnCalendar').title = t('openCalendar');
 }
 
-function showSyncBanner(message, type = 'info', actionLink = null) {
+function showSyncBanner(message, type = 'info', actionLink = null, translationParams = null) {
   const banner = $('syncBanner');
   const textEl = $('syncBannerText');
   const actionEl = $('syncBannerAction');
@@ -113,6 +129,25 @@ function showSyncBanner(message, type = 'info', actionLink = null) {
   if (syncBannerTimeoutId) {
     clearTimeout(syncBannerTimeoutId);
     syncBannerTimeoutId = null;
+  }
+
+  currentSyncBanner = {
+    message,
+    type,
+    actionLink,
+    translationParams
+  };
+
+  if (translationParams) {
+    message = t(translationParams.key);
+
+    Object.entries(translationParams.values || {}).forEach(([key, value]) => {
+      message = message.replaceAll(`{${key}}`, value);
+    });
+
+    if (actionLink?.translationKey) {
+      actionLink.label = t(actionLink.translationKey);
+    }
   }
 
   banner.className = `sync-banner sync-banner-${type}`;
@@ -150,6 +185,7 @@ function hideSyncBanner() {
 
 function setSyncLoading(loading) {
   state.isSyncing = loading;
+
   if (state.syncTimeoutId) {
     clearTimeout(state.syncTimeoutId);
     state.syncTimeoutId = null;
@@ -157,10 +193,15 @@ function setSyncLoading(loading) {
 
   [$('btnSyncExtension'), $('btnOnboardingSync')].forEach(btn => {
     if (!btn) return;
+
     btn.disabled = loading;
+
     const labelEl = btn.querySelector('.sync-btn-label');
+
     if (labelEl) {
-      labelEl.textContent = loading ? 'Sincronizando…' : btn.dataset.defaultLabel;
+      labelEl.textContent = loading
+        ? t('syncInProgress')
+        : btn.dataset.defaultLabel;
     }
   });
 }
@@ -174,38 +215,54 @@ function updateExtensionUI() {
 
   if (!state.extensionState.available) {
     if (statusPill) {
-      statusPill.textContent = 'Extensión no detectada';
+      statusPill.textContent = t('extensionNotDetected');
       statusPill.className = 'ext-badge ext-badge-warn';
     }
+
     if (onboardingHint) {
-      onboardingHint.textContent =
-        'Instala la extensión de Chrome descargando el archivo Aulink-Extension.zip para sincronizar tus notas en un clic.';
+      onboardingHint.textContent = t('installExtensionHint');
     }
+
     onboardingInstallGuide?.classList.remove('hidden');
-    if (onboardingBtn) onboardingBtn.dataset.defaultLabel = 'Comprobar extensión';
+
+    if (onboardingBtn) {
+      onboardingBtn.dataset.defaultLabel = t('checkExtension');
+    }
+
   } else if (detected.length > 0) {
     const platformName = detected[0].platformName || 'ThePower';
+
     if (statusPill) {
-      statusPill.textContent = `${platformName} detectado`;
+      statusPill.textContent = `${platformName} ${t('detected')}`;
       statusPill.className = 'ext-badge ext-badge-ok';
     }
+
     if (onboardingHint) {
-      onboardingHint.textContent =
-        `Plataforma detectada (${platformName}). Pulsa el botón para importar y actualizar tus notas automáticamente. Asegúrate de tener ${platformName} abierto en la pantalla de tus TAREAS/ENTREGAS.`;
+      onboardingHint.textContent = t('platformDetectedHint')
+        .replace('{platform}', platformName);
     }
+
     onboardingInstallGuide?.classList.add('hidden');
-    if (onboardingBtn) onboardingBtn.dataset.defaultLabel = 'Sincronizar notas ahora';
+
+    if (onboardingBtn) {
+      onboardingBtn.dataset.defaultLabel = t('syncNow');
+    }
+
   } else {
     if (statusPill) {
-      statusPill.textContent = 'Extensión lista · Abre ThePower';
+      statusPill.textContent = t('extensionReady');
       statusPill.className = 'ext-badge ext-badge-idle';
     }
+
     if (onboardingHint) {
-      onboardingHint.textContent =
-        'Extensión conectada. Abre app.thepowermba.com en otra pestaña y entra en tus entregas para sincronizar en un clic.';
+      onboardingHint.textContent = t('extensionReadyHint');
     }
+
     onboardingInstallGuide?.classList.add('hidden');
-    if (onboardingBtn) onboardingBtn.dataset.defaultLabel = 'Sincronizar notas ahora';
+
+    if (onboardingBtn) {
+      onboardingBtn.dataset.defaultLabel = t('syncNow');
+    }
   }
 
   if (!state.isSyncing) {
@@ -213,28 +270,43 @@ function updateExtensionUI() {
   }
 }
 
+
 function triggerOneClickSync() {
   if (state.isSyncing) return;
 
   if (!state.extensionState.available) {
     window.dispatchEvent(new CustomEvent('gestor-notas:ping'));
+
     showSyncBanner(
-      'No se detecta la extensión de Chrome en esta pestaña. Descarga y descomprime Aulink-Extension.zip, carga la carpeta que contiene manifest.json en chrome://extensions (Modo desarrollador) y recarga esta página.',
-      'warn'
-    );
-    return;
+      t('syncExtensionMissing'),
+      'warn',
+      null,
+      { key: 'syncExtensionMissing' }
+    ); return;
   }
 
   setSyncLoading(true);
-  showSyncBanner('Conectando con la plataforma compatible y obteniendo entregas…', 'info');
+  showSyncBanner(
+    t('syncConnecting'),
+    'info',
+    null,
+    { key: 'syncConnecting' }
+  );
 
   state.syncTimeoutId = setTimeout(() => {
     if (!state.isSyncing) return;
+
     setSyncLoading(false);
+
     showSyncBanner(
-      'La extensión tardó demasiado en responder. Asegúrate de tener ThePower abierto e intenta de nuevo.',
+      t('syncTimeout'),
       'warn',
-      { href: 'https://app.thepowermba.com/', label: 'Abrir ThePower' }
+      {
+        href: 'https://app.thepowermba.com/',
+        label: t('openThePower'),
+        translationKey: 'openThePower'
+      },
+      { key: 'syncTimeout' }
     );
   }, 20000);
 
@@ -309,26 +381,49 @@ function registerExtensionBridgeEvents() {
     const changes = [];
 
     if (added > 0) {
-      changes.push(`${added} nuevas`);
+      changes.push(t('newRecords').replace('{count}', added));
     }
 
     if (updated > 0) {
-      changes.push(`${updated} actualizadas`);
+      changes.push(t('updatedRecords').replace('{count}', updated));
     }
 
     let changeMessage;
+    let changeTranslation;
 
     if (previousRecords.length === 0) {
-      changeMessage = `Primera importación: ${normalized.length} entregas cargadas desde ${platformName}.`;
+      changeTranslation = {
+        key: 'firstImport',
+        values: {
+          count: normalized.length,
+          platform: platformName
+        }
+      };
     } else if (changes.length > 0) {
-      changeMessage = `Cambios detectados: ${changes.join(', ')}.`;
+      changeTranslation = {
+        key: 'changesDetected',
+        values: {
+          changes: changes.join(', ')
+        }
+      };
     } else {
-      changeMessage = `No se han detectado cambios en las ${unchanged} entregas revisadas.`;
+      changeTranslation = {
+        key: 'noChanges',
+        values: {
+          count: unchanged
+        }
+      };
     }
 
-    const summaryText =
-      `Sincronización completada: ${normalized.length} entregas revisadas. ${changeMessage}`;
+    changeMessage = t(changeTranslation.key);
 
+    Object.entries(changeTranslation.values).forEach(([key, value]) => {
+      changeMessage = changeMessage.replaceAll(`{${key}}`, value);
+    });
+
+    const summaryText = t('syncCompleted')
+      .replace('{count}', normalized.length)
+      .replace('{message}', changeMessage);
     loadRecords(finalRecords, sourceName, { persist: true });
 
     addNotification(
@@ -355,16 +450,16 @@ function registerExtensionBridgeEvents() {
         result.code === 'NO_SESSION';
 
       showSyncBanner(
-        result.error || 'No se pudo completar la sincronización.',
+        result.error || t('syncError'),
         'error',
         needsPlatform
-          ? { href: 'https://app.thepowermba.com/', label: 'Abrir ThePower' }
+          ? { href: 'https://app.thepowermba.com/', label: t('openThePower') }
           : null
       );
 
       addNotification(
-        'Error de sincronización',
-        result.error || 'No se pudo completar la sincronización.',
+        t('syncErrorTitle'),
+        result.error || t('syncError'),
         'error'
       );
     }
@@ -372,6 +467,27 @@ function registerExtensionBridgeEvents() {
 }
 
 function registerGlobalEvents() {
+  window.addEventListener('aulink:language-changed', () => {
+    updateCalendarButtonLanguage();
+    updateExtensionUI();
+
+    if (currentSyncBanner) {
+      const {
+        message,
+        type,
+        actionLink,
+        translationParams
+      } = currentSyncBanner;
+
+      showSyncBanner(
+        message,
+        type,
+        actionLink,
+        translationParams
+      );
+    }
+  });
+
   const optionsMenu = document.querySelector('.header-options-menu');
 
   document.addEventListener('click', event => {
@@ -437,6 +553,7 @@ function registerGlobalEvents() {
 }
 
 function init() {
+  initLanguage();
   initTheme();
 
   // 1. Restaurar fechas de corte antes de normalizar registros guardados

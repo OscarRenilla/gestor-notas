@@ -1,5 +1,5 @@
-
 import { loadNotifications, saveNotifications } from './storage.js';
+import { t, getLanguage } from './i18n.js';
 
 const MAX_NOTIFICATIONS = 100;
 
@@ -46,7 +46,9 @@ function formatNotificationDate(date) {
     return '';
   }
 
-  return new Intl.DateTimeFormat('es-ES', {
+  const locale = getLanguage() === 'en' ? 'en-GB' : 'es-ES';
+
+  return new Intl.DateTimeFormat(locale, {
     dateStyle: 'short',
     timeStyle: 'short'
   }).format(parsedDate);
@@ -69,7 +71,7 @@ function renderNotifications() {
 
   // Actualizar resumen
   summary.textContent =
-    `${unreadCount} sin leer · ${notifications.length} en total`;
+    `${unreadCount} ${t('unread')} · ${notifications.length} ${t('total')}`;
 
   if (markAllButton) {
     markAllButton.disabled = unreadCount === 0;
@@ -87,7 +89,7 @@ function renderNotifications() {
     icon.textContent = '🔔';
 
     const message = document.createElement('p');
-    message.textContent = 'No tienes notificaciones.';
+    message.textContent = t('noNotifications');
 
     empty.append(icon, message);
     list.appendChild(empty);
@@ -111,7 +113,7 @@ function renderNotifications() {
     content.className = 'notification-content';
 
     const title = document.createElement('h4');
-    title.textContent = notification.title || 'Notificación';
+    title.textContent = notification.title || t('notification');
 
     const message = document.createElement('p');
     message.textContent = notification.message || '';
@@ -186,6 +188,7 @@ export function initNotifications() {
 
   // Actualizar cuando se genere una notificación
   window.addEventListener('aulink:notifications-updated', renderNotifications);
+  window.addEventListener('aulink:language-changed', renderNotifications);
 
   // Mostrar el contador al iniciar
   renderNotifications();

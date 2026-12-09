@@ -57,8 +57,7 @@
           title="Abrir calendario">
 
           <span id="btnCalendarIcon" aria-hidden="true">📅</span>
-          <span id="btnCalendarText">Calendario</span>
-
+          <span id="btnCalendarText" data-i18n="calendar">Calendario</span>
         </button>
 
       </nav>
@@ -71,7 +70,9 @@
         <button type="button" id="btnSyncExtension" class="btn-primary header-sync-button"
           data-default-label="Sincronizar notas">
 
-          <span class="sync-btn-label">Sincronizar notas</span>
+          <span class="sync-btn-label" data-i18n="sync">
+            Sincronizar notas
+          </span>
 
         </button>
 
@@ -80,7 +81,8 @@
         <div class="notifications-wrapper">
 
           <button type="button" id="btnNotifications" class="notifications-button header-icon-button"
-            aria-label="Notificaciones" title="Notificaciones" aria-expanded="false" aria-controls="notificationsPanel">
+            aria-label="Notificaciones" title="Notificaciones" data-i18n-aria-label="notifications"
+            data-i18n-title="notifications" aria-expanded="false" aria-controls="notificationsPanel">
 
             <span aria-hidden="true">🔔</span>
 
@@ -94,8 +96,10 @@
             <div class="notifications-header">
 
               <div>
-                <h3>Notificaciones</h3>
-                <p id="notificationsSummary">Tu actividad reciente</p>
+                <h3 data-i18n="notifications">Notificaciones</h3>
+                <p id="notificationsSummary" data-i18n="recentActivity">
+                  Tu actividad reciente
+                </p>
               </div>
 
               <button type="button" id="btnCloseNotifications" aria-label="Cerrar notificaciones">
@@ -106,7 +110,7 @@
 
             <div class="notifications-actions">
 
-              <button type="button" id="btnMarkAllRead">
+              <button type="button" id="btnMarkAllRead" data-i18n="markAllRead">
                 Marcar todas como leídas
               </button>
 
@@ -116,7 +120,7 @@
 
               <div class="notifications-empty">
                 <span>🔔</span>
-                <p>No tienes notificaciones.</p>
+                <p data-i18n="noNotifications">No tienes notificaciones.</p>
               </div>
 
             </div>
@@ -146,6 +150,17 @@
           </summary>
 
           <div class="header-options-content">
+
+            <div class="settings-language">
+              <label for="languageSelect" data-i18n="language">
+                Idioma de la página
+              </label>
+
+              <select id="languageSelect">
+                <option value="es" data-i18n="spanish">🇪🇸 Español</option>
+                <option value="en" data-i18n="english">🇬🇧 English</option>
+              </select>
+            </div>
 
             <label class="btn-upload">
               <span>📂 Cargar JSON / CSV</span>
