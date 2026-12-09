@@ -715,9 +715,40 @@ export function renderDayCalendar() {
           createAcademicEventElement(event.data, { asButton: true })
         );
       } else {
-        eventsContainer.appendChild(
-          createManualEventElement(event.data, { asButton: true })
-        );
+        const manualEvent = event.data;
+        const eventElement = createManualEventElement(manualEvent, {
+          asButton: true
+        });
+
+        const eventEndDate = manualEvent.endDate || manualEvent.date;
+
+        if (eventEndDate > manualEvent.date) {
+          const startDate = new Date(`${manualEvent.date}T00:00:00`);
+          const endDate = new Date(`${eventEndDate}T00:00:00`);
+
+          const formatDay = date => date.toLocaleDateString('es-ES', {
+            day: 'numeric',
+            month: 'short'
+          });
+
+          const durationInfo = document.createElement('small');
+          durationInfo.className = 'day-event-duration';
+
+          if (dateKey === manualEvent.date) {
+            durationInfo.textContent =
+              `📅 Comienza hoy · Hasta ${formatDay(endDate)}`;
+          } else if (dateKey === eventEndDate) {
+            durationInfo.textContent =
+              `📅 Finaliza hoy · Desde ${formatDay(startDate)}`;
+          } else {
+            durationInfo.textContent =
+              `📅 Continúa · ${formatDay(startDate)} – ${formatDay(endDate)}`;
+          }
+
+          eventElement.appendChild(durationInfo);
+        }
+
+        eventsContainer.appendChild(eventElement);
       }
     });
 
@@ -842,6 +873,30 @@ export function renderAgendaCalendar() {
           const subtitleEl = document.createElement('small');
 
           const eventEndDate = manualEvent.endDate || manualEvent.date;
+
+          const agendaDateKey = getLocalDateKey(dayEvents.date);
+
+          const isMultiday = eventEndDate > manualEvent.date;
+
+          let eventStatus = '';
+
+          if (isMultiday) {
+            if (agendaDateKey === manualEvent.date) {
+              eventStatus = 'Comienza hoy';
+            } else if (agendaDateKey === eventEndDate) {
+              eventStatus = 'Finaliza hoy';
+            } else {
+              eventStatus = 'En curso';
+            }
+          }
+
+          if (eventStatus) {
+            const statusEl = document.createElement('span');
+            statusEl.className = 'agenda-event-status';
+            statusEl.textContent = eventStatus;
+
+            titleEl.appendChild(statusEl);
+          }
 
           const dateRange = eventEndDate !== manualEvent.date
             ? `📅 ${manualEvent.date} – ${eventEndDate}`

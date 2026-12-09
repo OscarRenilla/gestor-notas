@@ -1950,3 +1950,26 @@
   z-index: 5;
   overflow: visible;
 }
+
+/* Información de duración de eventos multidía en vista diaria */
+.calendar-main .day-event-duration {
+  display: block;
+  margin-top: 5px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  opacity: 0.9;
+}
+
+/* Estado de eventos multidía en la Agenda */
+.calendar-main .agenda-event-status {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  background: rgba(34, 197, 94, 0.12);
+  color: #16a34a;
+  font-size: 0.7rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
