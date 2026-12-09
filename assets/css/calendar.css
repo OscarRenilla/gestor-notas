@@ -222,15 +222,49 @@
   background: #eab308;
 }
 
-.filter-chip:has(input:checked) {
-  background: var(--border);
-  border-color: var(--border-muted);
-  color: var(--text-strong);
+/* Colores de los filtros según su categoría */
+
+/* Entregas - Azul */
+.academic-chip:has(input:checked) {
+  background: rgba(59, 130, 246, 0.14);
+  border-color: #3b82f6;
+  color: #2563eb;
 }
 
+/* Exámenes - Rojo */
+.exam-chip:has(input:checked) {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: #ef4444;
+  color: #dc2626;
+}
+
+/* Estudio - Verde */
+.study-chip:has(input:checked) {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: #10b981;
+  color: #059669;
+}
+
+/* Personal - Morado */
+.personal-chip:has(input:checked) {
+  background: rgba(168, 85, 247, 0.14);
+  border-color: #a855f7;
+  color: #9333ea;
+}
+
+/* Recordatorios - Amarillo */
+.reminder-chip:has(input:checked) {
+  background: rgba(234, 179, 8, 0.16);
+  border-color: #eab308;
+  color: #a16207;
+}
+
+/* Filtros desactivados */
 .filter-chip:has(input:not(:checked)) {
-  opacity: 0.45;
+  opacity: 0.4;
   background: var(--surface);
+  border-color: var(--border);
+  color: var(--text-muted);
 }
 
 .filter-chip:hover {
@@ -1415,7 +1449,7 @@
 }
 
 .event-detail-type-card {
-  border-left: 3px solid #8b5cf6;
+  border-left: 3px solid var(--event-color, #8b5cf6);
 }
 
 .event-detail-label {
