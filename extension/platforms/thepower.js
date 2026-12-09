@@ -60,7 +60,7 @@ export async function extractThePowerRecords() {
       return {
         ok: false,
         code: 'NO_DELIVERABLES_IN_VIEW',
-        error: 'No se encontraron entregas visibles en esta pantalla de ThePower. Entra en la sección de tareas/entregas y vuelve a sincronizar.'
+        error: 'No se encontraron entregas visibles en esta pantalla de ThePower. Entra en la sección de TAREAS/ENTREGAS y vuelve a sincronizar.'
       };
     }
 
@@ -115,7 +115,7 @@ export async function extractThePowerRecords() {
       return {
         ok: false,
         code: 'EMPTY_RESPONSE',
-        error: 'La plataforma no ha devuelto entregas accesibles para tu sesión actual.'
+        error: 'La plataforma no ha devuelto entregas accesibles para tu sesión actual. Comprueba que estás en la sección de TAREAS/ENTREGAS.'
       };
     }
 
