@@ -130,7 +130,7 @@ function updateExtensionUI() {
     }
     if (onboardingHint) {
       onboardingHint.textContent =
-        `Plataforma detectada (${platformName}). Pulsa el botón para importar y actualizar tus notas automáticamente.`;
+        `Plataforma detectada (${platformName}). Pulsa el botón para importar y actualizar tus notas automáticamente. Asegúrate de tener ${platformName} abierto en la pantalla de tus TAREAS/ENTREGAS.`;
     }
     onboardingInstallGuide?.classList.add('hidden');
     if (onboardingBtn) onboardingBtn.dataset.defaultLabel = 'Sincronizar notas ahora';

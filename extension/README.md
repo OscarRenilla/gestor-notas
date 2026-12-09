@@ -5,7 +5,7 @@ Extensión Manifest V3 para detectar plataformas educativas compatibles (**ThePo
 ## Requisitos
 - Google Chrome o navegador Chromium compatible con Manifest V3.
 - Gestor de Notas abierto en `https://gestor-notas-teal.vercel.app/`, `https://oscarrenilla.github.io/gestor-notas/` o en entorno local (`http://localhost/...`, `http://127.0.0.1/...`) — o bien la extensión lo abrirá automáticamente al sincronizar.
-- Una sesión iniciada en `https://app.thepowermba.com/` (en la pantalla de tareas/entregas) o en tu instancia de Moodle.
+- Una sesión iniciada en `https://app.thepowermba.com/` (en la pantalla de TAREAS/ENTREGAS) o en tu instancia de Moodle.
 
 ## Instalación para desarrollo
 1. Abre `chrome://extensions`.

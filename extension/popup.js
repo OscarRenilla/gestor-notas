@@ -90,7 +90,7 @@ function renderStatus(status) {
           ? 'Moodle detectado en esta pestaña. Pulsa Sincronizar (o Autorizar para hacerlo también desde la web).'
           : 'Moodle autorizado. Listo para sincronizar tus cursos en un clic.')
         : (primary.active
-          ? 'Pestaña activa lista. Asegúrate de estar en Tareas/Entregas.'
+          ? 'Pestaña activa lista. Asegúrate de estar en TAREAS/ENTREGAS.'
           : 'Pestaña abierta en segundo plano. Listo para sincronizar en un clic.');
     }
 
