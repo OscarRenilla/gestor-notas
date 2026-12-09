@@ -76,16 +76,30 @@ function showCalendarView() {
   $('onboarding').classList.add('hidden');
   $('dashboard').classList.add('hidden');
   $('calendarView').classList.remove('hidden');
+
+  // Cambiar el botón de cabecera
+  $('btnCalendarIcon').textContent = '←';
+  $('btnCalendarText').textContent = 'Volver a notas';
+  $('btnCalendar').setAttribute('aria-label', 'Volver a notas');
+  $('btnCalendar').title = 'Volver a notas';
+
   renderCalendar();
 }
 
 function showDashboardView() {
   $('calendarView').classList.add('hidden');
+
   if (state.allRecords.length > 0) {
     $('dashboard').classList.remove('hidden');
   } else {
     $('onboarding').classList.remove('hidden');
   }
+
+  // Restaurar el botón de cabecera
+  $('btnCalendarIcon').textContent = '📅';
+  $('btnCalendarText').textContent = 'Calendario';
+  $('btnCalendar').setAttribute('aria-label', 'Abrir calendario');
+  $('btnCalendar').title = 'Abrir calendario';
 }
 
 function showSyncBanner(message, type = 'info', actionLink = null) {
@@ -384,8 +398,13 @@ function registerGlobalEvents() {
     if (e.target === $('installModal')) closeInstallModal();
   });
 
-  $('btnCalendar')?.addEventListener('click', showCalendarView);
-  $('btnBackToDashboard')?.addEventListener('click', showDashboardView);
+  $('btnCalendar')?.addEventListener('click', () => {
+    if ($('calendarView').classList.contains('hidden')) {
+      showCalendarView();
+    } else {
+      showDashboardView();
+    }
+  });
   $('btnThemeToggle')?.addEventListener('click', toggleTheme);
 
   document.addEventListener('click', async e => {
