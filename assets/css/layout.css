@@ -1,20 +1,33 @@
 /* =========================================
-   ESTRUCTURA GENERAL, HEADER, MENÚ Y FOOTER
+   ESTRUCTURA GENERAL
    ========================================= */
 
 .container {
-  max-width: 1320px;
+  max-width: 100%;
   width: 100%;
   margin: 0 auto;
 }
 
-header {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+/* =========================================
+   HEADER: TRES ZONAS
+   ========================================= */
+
+header.app-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 16px;
+  column-gap: 18px;
+  width: 100%;
   margin-bottom: 20px;
+}
+
+/* Zona izquierda: marca y origen */
+
+.header-brand {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .title-row {
@@ -24,21 +37,100 @@ header {
   gap: 10px;
 }
 
-.header-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+.header-origin {
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* Menú de Datos / Opciones */
+/* Zona central: navegación */
+
+.header-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+}
+
+.header-nav-button {
+  width: 180px;
+  min-width: 180px;
+  white-space: nowrap;
+}
+
+/* Zona derecha: acciones */
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.header-sync-button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.header-icon-button {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Accesibilidad */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* =========================================
+   NOTIFICACIONES
+   ========================================= */
+
+.notifications-wrapper {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.notifications-button {
+  position: relative;
+}
+
+/* =========================================
+   MENÚ DE DATOS Y OPCIONES
+   ========================================= */
+
 .header-options-menu {
   position: relative;
+  flex-shrink: 0;
 }
 
 .header-options-menu summary {
   list-style: none;
   cursor: pointer;
-  padding: 10px 14px;
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
@@ -91,17 +183,116 @@ header {
   background: var(--border);
 }
 
+/* =========================================
+   BOTÓN DE AYUDA
+   ========================================= */
+
 #btnInstallHelp {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
   border-radius: 50%;
   font-weight: bold;
   font-size: 1rem;
   justify-content: center;
   padding: 0;
+  flex-shrink: 0;
 }
 
-/* Footer */
+/* =========================================
+   TEMA
+   ========================================= */
+
+.theme-toggle {
+  flex-shrink: 0;
+}
+
+#themeToggleIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* =========================================
+   RESPONSIVE: TABLETS Y PORTÁTILES
+   ========================================= */
+
+@media (max-width: 1100px) {
+  header.app-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 14px;
+  }
+
+  .header-brand {
+    grid-column: 1 / -1;
+  }
+
+  .header-origin {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .header-navigation {
+    grid-column: 1;
+    grid-row: 2;
+    justify-content: flex-start;
+    margin-left: 0;
+  }
+
+  .header-actions {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
+/* =========================================
+   RESPONSIVE: MÓVILES
+   ========================================= */
+
+@media (max-width: 600px) {
+  header.app-header {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .header-brand,
+  .header-navigation,
+  .header-actions {
+    grid-column: 1;
+    grid-row: auto;
+    width: 100%;
+  }
+
+  .header-origin {
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
+
+  .header-navigation {
+    justify-content: flex-start;
+  }
+
+  .header-nav-button {
+    width: 100%;
+    max-width: 220px;
+  }
+
+  .header-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .header-sync-button {
+    flex: 1 1 100%;
+  }
+}
+
+/* =========================================
+   FOOTER
+   ========================================= */
+
 .app-footer {
   margin-top: auto;
   padding: 1.25rem 1rem;
@@ -136,37 +327,4 @@ header {
 
 .footer-separator {
   opacity: 0.4;
-}
-
-/* Selector de tema claro / oscuro */
-.theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 8px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease;
-}
-
-.theme-toggle:hover {
-  background: var(--surface-hover);
-  border-color: var(--accent);
-}
-
-.theme-toggle:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-#themeToggleIcon {
-  font-size: 1rem;
-  line-height: 1;
 }
