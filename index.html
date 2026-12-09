@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="assets/css/calendar.css?v=20261207" />
   <link rel="stylesheet" href="assets/css/notifications.css?v=20261208" />
   <meta name="description"
-    content="Portfolio personal de Óscar Renilla Rodríguez - DAM, Ciberseguridad e Inteligencia Artificial" />
+    content="Aulink: organiza, sincroniza y gestiona tus notas y tareas académicas de ThePower, Moodle y otras plataformas educativas desde un único lugar." />
   <meta name="keywords"
     content="Aulink, gestor de notas, calculadora de notas, seguimiento académico, notas ThePower, ThePowerMBA, Prometeo, DAM, calificaciones, media ponderada, expediente académico, exportar notas CSV, extensión navegador notas, Óscar Renilla">
   <meta name="author" content="Óscar Renilla" />
@@ -29,30 +29,70 @@
 
 <body>
   <div class="container">
-    <header>
-      <div>
+
+    <header class="app-header">
+
+      <!-- ZONA IZQUIERDA: IDENTIDAD Y ESTADO -->
+      <div class="header-brand">
+
         <div class="title-row">
           <h1>Aulink</h1>
-          <span id="extensionStatusBadge" class="ext-badge ext-badge-warn">Extensión no detectada</span>
+
+          <span id="extensionStatusBadge" class="ext-badge ext-badge-warn">
+            Extensión no detectada
+          </span>
         </div>
-        <p class="subtitle" id="lastUpdate">Sincroniza automáticamente con la extensión o carga un archivo .json / .csv
+
+        <p class="subtitle header-origin" id="lastUpdate">
+          Sincroniza automáticamente con la extensión o carga un archivo .json / .csv
         </p>
+
       </div>
 
+
+      <!-- ZONA CENTRAL: NAVEGACIÓN -->
+      <nav class="header-navigation" aria-label="Navegación principal">
+
+        <button type="button" id="btnCalendar" class="header-nav-button" aria-label="Abrir calendario"
+          title="Abrir calendario">
+
+          <span id="btnCalendarIcon" aria-hidden="true">📅</span>
+          <span id="btnCalendarText">Calendario</span>
+
+        </button>
+
+      </nav>
+
+
+      <!-- ZONA DERECHA: ACCIONES Y UTILIDADES -->
       <div class="header-actions">
 
+        <!-- SINCRONIZACIÓN -->
+        <button type="button" id="btnSyncExtension" class="btn-primary header-sync-button"
+          data-default-label="Sincronizar notas">
+
+          <span class="sync-btn-label">Sincronizar notas</span>
+
+        </button>
+
+
+        <!-- NOTIFICACIONES -->
         <div class="notifications-wrapper">
 
-          <!-- Botón y panel de notificaciones -->
-          <button type="button" id="btnNotifications" class="notifications-button" aria-expanded="false"
-            aria-controls="notificationsPanel">
-            <span>🔔 Notificaciones</span>
+          <button type="button" id="btnNotifications" class="notifications-button header-icon-button"
+            aria-label="Notificaciones" title="Notificaciones" aria-expanded="false" aria-controls="notificationsPanel">
+
+            <span aria-hidden="true">🔔</span>
+
             <span id="notificationBadge" class="notification-badge hidden">0</span>
+
           </button>
+
 
           <div id="notificationsPanel" class="notifications-panel hidden">
 
             <div class="notifications-header">
+
               <div>
                 <h3>Notificaciones</h3>
                 <p id="notificationsSummary">Tu actividad reciente</p>
@@ -61,12 +101,15 @@
               <button type="button" id="btnCloseNotifications" aria-label="Cerrar notificaciones">
                 ✕
               </button>
+
             </div>
 
             <div class="notifications-actions">
+
               <button type="button" id="btnMarkAllRead">
                 Marcar todas como leídas
               </button>
+
             </div>
 
             <div id="notificationsList" class="notifications-list">
@@ -83,22 +126,24 @@
         </div>
 
 
-        <button type="button" id="btnCalendar">
-          <span id="btnCalendarIcon" aria-hidden="true">📅</span>
-          <span id="btnCalendarText">Calendario</span>
-        </button>
+        <!-- CAMBIO DE TEMA -->
+        <button type="button" id="btnThemeToggle" class="theme-toggle header-icon-button" aria-label="Cambiar tema"
+          title="Cambiar tema">
 
-        <button type="button" id="btnThemeToggle" class="theme-toggle" aria-label="Cambiar tema" title="Cambiar tema">
           <span id="themeToggleIcon" aria-hidden="true">☀️</span>
-          <span id="themeToggleText">Modo claro</span>
+          <span id="themeToggleText" class="visually-hidden">Modo claro</span>
+
         </button>
 
-        <button type="button" id="btnSyncExtension" class="btn-primary" data-default-label="Sincronizar notas">
-          <span class="sync-btn-label">Sincronizar notas</span>
-        </button>
 
+        <!-- DATOS Y OPCIONES -->
         <details class="header-options-menu">
-          <summary>⚙️ Datos / Opciones</summary>
+
+          <summary class="header-icon-button" title="Datos y opciones" aria-label="Datos y opciones">
+
+            <span aria-hidden="true">⚙️</span>
+
+          </summary>
 
           <div class="header-options-content">
 
@@ -120,16 +165,22 @@
             </button>
 
           </div>
+
         </details>
 
-        <button type="button" id="btnInstallHelp" aria-label="Cómo añadir la extensión"
-          title="Cómo añadir la extensión">
+
+        <!-- AYUDA -->
+        <button type="button" id="btnInstallHelp" class="header-icon-button header-help-button"
+          aria-label="Cómo añadir la extensión" title="Ayuda">
+
           ?
+
         </button>
 
       </div>
 
     </header>
+
 
     <div id="syncBanner" class="sync-banner sync-banner-info hidden" role="status" aria-live="polite">
       <span id="syncBannerText"></span>
