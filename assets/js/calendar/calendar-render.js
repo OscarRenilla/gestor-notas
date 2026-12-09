@@ -782,7 +782,6 @@ export function renderAgendaCalendar() {
 
   const daysToShow = 60;
   const eventsByDate = new Map();
-  const processedMultidayEvents = new Set();
 
   for (let i = 0; i < daysToShow; i++) {
     const currentDate = new Date(startDate);
@@ -857,20 +856,6 @@ export function renderAgendaCalendar() {
         } else {
           const manualEvent = event.data;
 
-          const isMultiday =
-            manualEvent.endDate &&
-            manualEvent.endDate > manualEvent.date;
-
-          // Mostrar cada evento multidía una sola vez,
-          // en su fecha de inicio.
-          if (isMultiday) {
-            if (processedMultidayEvents.has(manualEvent.id)) {
-              return;
-            }
-
-            processedMultidayEvents.add(manualEvent.id);
-          }
-
           const eventElement = document.createElement('button');
           eventElement.type = 'button';
           eventElement.className = `agenda-event manual-event ${manualEvent.type}`;
@@ -888,6 +873,30 @@ export function renderAgendaCalendar() {
           const subtitleEl = document.createElement('small');
 
           const eventEndDate = manualEvent.endDate || manualEvent.date;
+
+          const agendaDateKey = getLocalDateKey(dayEvents.date);
+
+          const isMultiday = eventEndDate > manualEvent.date;
+
+          let eventStatus = '';
+
+          if (isMultiday) {
+            if (agendaDateKey === manualEvent.date) {
+              eventStatus = 'Comienza hoy';
+            } else if (agendaDateKey === eventEndDate) {
+              eventStatus = 'Finaliza hoy';
+            } else {
+              eventStatus = 'En curso';
+            }
+          }
+
+          if (eventStatus) {
+            const statusEl = document.createElement('span');
+            statusEl.className = 'agenda-event-status';
+            statusEl.textContent = eventStatus;
+
+            titleEl.appendChild(statusEl);
+          }
 
           const dateRange = eventEndDate !== manualEvent.date
             ? `📅 ${manualEvent.date} – ${eventEndDate}`
