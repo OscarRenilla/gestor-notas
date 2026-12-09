@@ -118,7 +118,7 @@ function updateExtensionUI() {
     }
     if (onboardingHint) {
       onboardingHint.textContent =
-        'Instala la extensión de Chrome incluida en la carpeta extension/ para sincronizar tus notas en un clic.';
+        'Instala la extensión de Chrome descargando el archivo Aulink-Extension.zip para sincronizar tus notas en un clic.';
     }
     onboardingInstallGuide?.classList.remove('hidden');
     if (onboardingBtn) onboardingBtn.dataset.defaultLabel = 'Comprobar extensión';
@@ -158,7 +158,7 @@ function triggerOneClickSync() {
   if (!state.extensionState.available) {
     window.dispatchEvent(new CustomEvent('gestor-notas:ping'));
     showSyncBanner(
-      'No se detecta la extensión de Chrome en esta pestaña. Carga la carpeta extension/ en chrome://extensions (Modo desarrollador) y recarga esta página.',
+      'No se detecta la extensión de Chrome en esta pestaña. Descarga y descomprime Aulink-Extension.zip, carga la carpeta que contiene manifest.json en chrome://extensions (Modo desarrollador) y recarga esta página.',
       'warn'
     );
     return;
