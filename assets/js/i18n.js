@@ -49,7 +49,16 @@ const translations = {
     noChanges: 'No se han detectado cambios en las {count} entregas revisadas.',
     syncCompleted: 'Sincronización completada: {count} entregas revisadas. {message}',
     syncError: 'No se pudo completar la sincronización.',
-    syncErrorTitle: 'Error de sincronización'
+    syncErrorTitle: 'Error de sincronización',
+    syncNotificationTitle: 'Sincronización completada',
+    eventDeletedTitle: 'Evento eliminado',
+    eventDeletedMessage: 'Se ha eliminado "{title}".',
+    eventUpdatedTitle: 'Evento actualizado',
+    eventUpdatedMessage: 'Se ha actualizado "{title}".',
+    eventCreatedTitle: 'Nuevo evento',
+    eventCreatedMessage: 'Se ha creado "{title}" para el {date}{time}.',
+    eventTitleDateRequired: 'Debes introducir un título y una fecha de inicio.',
+    eventStartTimeRequired: 'Debes indicar una hora de inicio o marcar "Todo el día".',
   },
 
   en: {
@@ -99,7 +108,16 @@ const translations = {
     noChanges: 'No changes detected in the {count} assignments reviewed.',
     syncCompleted: 'Sync completed: {count} assignments reviewed. {message}',
     syncError: 'The synchronization could not be completed.',
-    syncErrorTitle: 'Synchronization error'
+    syncErrorTitle: 'Synchronization error',
+    syncNotificationTitle: 'Synchronization completed',
+    eventDeletedTitle: 'Event deleted',
+    eventDeletedMessage: '"{title}" has been deleted.',
+    eventUpdatedTitle: 'Event updated',
+    eventUpdatedMessage: '"{title}" has been updated.',
+    eventCreatedTitle: 'New event',
+    eventCreatedMessage: '"{title}" has been created for {date}{time}.',
+    eventTitleDateRequired: 'You must enter a title and a start date.',
+    eventStartTimeRequired: 'You must specify a start time or select "All day".'
   }
 };
 

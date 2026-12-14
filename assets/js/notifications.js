@@ -3,7 +3,7 @@ import { t, getLanguage } from './i18n.js';
 
 const MAX_NOTIFICATIONS = 100;
 
-export function addNotification(title, message, type = 'info') {
+export function addNotification(title, message, type = 'info', translationParams = null) {
   const notifications = loadNotifications();
 
   const notification = {
@@ -13,6 +13,7 @@ export function addNotification(title, message, type = 'info') {
     title,
     message,
     type,
+    translationParams,
     date: new Date().toISOString(),
     read: false
   };
@@ -113,10 +114,30 @@ function renderNotifications() {
     content.className = 'notification-content';
 
     const title = document.createElement('h4');
-    title.textContent = notification.title || t('notification');
-
     const message = document.createElement('p');
-    message.textContent = notification.message || '';
+
+    if (notification.translationParams) {
+      const params = notification.translationParams;
+
+      title.textContent = params.titleKey
+        ? t(params.titleKey)
+        : notification.title || t('notification');
+
+      let translatedMessage = t(params.key);
+
+      Object.entries(params.values || {}).forEach(([key, value]) => {
+        translatedMessage = translatedMessage.replaceAll(
+          `{${key}}`,
+          String(value)
+        );
+      });
+
+      message.textContent = translatedMessage;
+
+    } else {
+      title.textContent = notification.title || t('notification');
+      message.textContent = notification.message || '';
+    }
 
     const date = document.createElement('span');
     date.className = 'notification-date';

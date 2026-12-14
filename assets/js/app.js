@@ -141,8 +141,23 @@ function showSyncBanner(message, type = 'info', actionLink = null, translationPa
   if (translationParams) {
     message = t(translationParams.key);
 
-    Object.entries(translationParams.values || {}).forEach(([key, value]) => {
-      message = message.replaceAll(`{${key}}`, value);
+    const values = { ...(translationParams.values || {}) };
+
+    // Traducir primero el mensaje interior, si existe.
+    if (translationParams.nested) {
+      const nested = translationParams.nested;
+      let nestedMessage = t(nested.key);
+
+      Object.entries(nested.values || {}).forEach(([key, value]) => {
+        nestedMessage = nestedMessage.replaceAll(`{${key}}`, String(value));
+      });
+
+      values[nested.placeholder || 'message'] = nestedMessage;
+    }
+
+    // Sustituir los parámetros del mensaje principal.
+    Object.entries(values).forEach(([key, value]) => {
+      message = message.replaceAll(`{${key}}`, String(value));
     });
 
     if (actionLink?.translationKey) {
@@ -427,13 +442,33 @@ function registerExtensionBridgeEvents() {
     loadRecords(finalRecords, sourceName, { persist: true });
 
     addNotification(
-      'Sincronización completada',
+      t('syncNotificationTitle'),
       changeMessage,
-      added > 0 || updated > 0 ? 'success' : 'info'
+      added > 0 || updated > 0 ? 'success' : 'info',
+      {
+        titleKey: 'syncNotificationTitle',
+        key: changeTranslation.key,
+        values: changeTranslation.values
+      }
     );
 
     setSyncLoading(false);
-    showSyncBanner(summaryText, 'ok');
+    showSyncBanner(
+      summaryText,
+      'ok',
+      null,
+      {
+        key: 'syncCompleted',
+        values: {
+          count: normalized.length
+        },
+        nested: {
+          key: changeTranslation.key,
+          values: changeTranslation.values,
+          placeholder: 'message'
+        }
+      }
+    );
   });
 
 
@@ -460,7 +495,12 @@ function registerExtensionBridgeEvents() {
       addNotification(
         t('syncErrorTitle'),
         result.error || t('syncError'),
-        'error'
+        'error',
+        {
+          titleKey: 'syncErrorTitle',
+          key: 'syncError',
+          values: {}
+        }
       );
     }
   });
