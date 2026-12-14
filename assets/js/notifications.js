@@ -1,9 +1,9 @@
-
 import { loadNotifications, saveNotifications } from './storage.js';
+import { t, getLanguage } from './i18n.js';
 
 const MAX_NOTIFICATIONS = 100;
 
-export function addNotification(title, message, type = 'info') {
+export function addNotification(title, message, type = 'info', translationParams = null) {
   const notifications = loadNotifications();
 
   const notification = {
@@ -13,6 +13,7 @@ export function addNotification(title, message, type = 'info') {
     title,
     message,
     type,
+    translationParams,
     date: new Date().toISOString(),
     read: false
   };
@@ -46,7 +47,9 @@ function formatNotificationDate(date) {
     return '';
   }
 
-  return new Intl.DateTimeFormat('es-ES', {
+  const locale = getLanguage() === 'en' ? 'en-GB' : 'es-ES';
+
+  return new Intl.DateTimeFormat(locale, {
     dateStyle: 'short',
     timeStyle: 'short'
   }).format(parsedDate);
@@ -69,7 +72,7 @@ function renderNotifications() {
 
   // Actualizar resumen
   summary.textContent =
-    `${unreadCount} sin leer · ${notifications.length} en total`;
+    `${unreadCount} ${t('unread')} · ${notifications.length} ${t('total')}`;
 
   if (markAllButton) {
     markAllButton.disabled = unreadCount === 0;
@@ -87,7 +90,7 @@ function renderNotifications() {
     icon.textContent = '🔔';
 
     const message = document.createElement('p');
-    message.textContent = 'No tienes notificaciones.';
+    message.textContent = t('noNotifications');
 
     empty.append(icon, message);
     list.appendChild(empty);
@@ -111,10 +114,30 @@ function renderNotifications() {
     content.className = 'notification-content';
 
     const title = document.createElement('h4');
-    title.textContent = notification.title || 'Notificación';
-
     const message = document.createElement('p');
-    message.textContent = notification.message || '';
+
+    if (notification.translationParams) {
+      const params = notification.translationParams;
+
+      title.textContent = params.titleKey
+        ? t(params.titleKey)
+        : notification.title || t('notification');
+
+      let translatedMessage = t(params.key);
+
+      Object.entries(params.values || {}).forEach(([key, value]) => {
+        translatedMessage = translatedMessage.replaceAll(
+          `{${key}}`,
+          String(value)
+        );
+      });
+
+      message.textContent = translatedMessage;
+
+    } else {
+      title.textContent = notification.title || t('notification');
+      message.textContent = notification.message || '';
+    }
 
     const date = document.createElement('span');
     date.className = 'notification-date';
@@ -186,6 +209,7 @@ export function initNotifications() {
 
   // Actualizar cuando se genere una notificación
   window.addEventListener('aulink:notifications-updated', renderNotifications);
+  window.addEventListener('aulink:language-changed', renderNotifications);
 
   // Mostrar el contador al iniciar
   renderNotifications();

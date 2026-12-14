@@ -7,6 +7,7 @@ import { state, resetCalendarAcademicFiltersState } from '../state.js';
 import { formatDateTime } from '../parser.js';
 import { saveCalendarEvents, saveCalendarFilters } from '../storage.js';
 import { addNotification } from '../notifications.js';
+import { t } from '../i18n.js';
 import {
   EVENT_TYPE_LABELS,
   extractRecordDateKey,
@@ -430,7 +431,14 @@ export function confirmDeleteCalendarEvent() {
   addNotification(
     'Evento eliminado',
     `Se ha eliminado "${deletedEvent.title}".`,
-    'warning'
+    'warning',
+    {
+      titleKey: 'eventDeletedTitle',
+      key: 'eventDeletedMessage',
+      values: {
+        title: deletedEvent.title
+      }
+    }
   );
 
   closeDeleteEventModal();
@@ -453,16 +461,12 @@ export function handleEventSubmit(event) {
   const description = $('eventDescription').value.trim();
 
   if (!title || !date) {
-    showToast('Debes introducir un título y una fecha de inicio.', 'error');
-    return;
+    showToast(t('eventTitleDateRequired'), 'error'); return;
   }
 
   // Si no es un evento de todo el día, la hora de inicio es obligatoria.
   if (!allDay && !time) {
-    showToast(
-      'Debes indicar una hora de inicio o marcar "Todo el día".',
-      'error'
-    );
+    showToast(t('eventStartTimeRequired'), 'error');
     $('eventTime').focus();
     return;
   }
@@ -504,7 +508,14 @@ export function handleEventSubmit(event) {
     addNotification(
       'Evento actualizado',
       `Se ha actualizado "${title}".`,
-      'info'
+      'info',
+      {
+        titleKey: 'eventUpdatedTitle',
+        key: 'eventUpdatedMessage',
+        values: {
+          title
+        }
+      }
     );
   } else {
     state.calendarEvents.push({
@@ -522,7 +533,16 @@ export function handleEventSubmit(event) {
     addNotification(
       'Nuevo evento',
       `Se ha creado "${title}" para el ${date}${time ? ` a las ${time}` : ''}.`,
-      'success'
+      'success',
+      {
+        titleKey: 'eventCreatedTitle',
+        key: 'eventCreatedMessage',
+        values: {
+          title,
+          date,
+          time: time ? ` a las ${time}` : ''
+        }
+      }
     );
   }
 
