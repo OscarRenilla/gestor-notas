@@ -59,6 +59,19 @@ const translations = {
     eventCreatedMessage: 'Se ha creado "{title}" para el {date}{time}.',
     eventTitleDateRequired: 'Debes introducir un título y una fecha de inicio.',
     eventStartTimeRequired: 'Debes indicar una hora de inicio o marcar "Todo el día".',
+    eventEndDateInvalid: 'La fecha de finalización no puede ser anterior a la de inicio.',
+    eventEndTimeInvalid: 'La hora de finalización debe ser posterior a la de inicio.',
+    eventUpdatedSuccess: 'Evento actualizado correctamente.',
+    eventSavedSuccess: 'Evento guardado correctamente.',
+    allSubjects: 'Todas las asignaturas',
+    academicAssignment: 'Entrega académica',
+    noSubject: 'Sin asignatura',
+    noSearchResults: 'No se encontraron resultados.',
+    delivery: 'Entrega',
+    exam: 'Examen',
+    study: 'Estudio',
+    personal: 'Personal',
+    reminder: 'Recordatorio',
   },
 
   en: {
@@ -117,7 +130,20 @@ const translations = {
     eventCreatedTitle: 'New event',
     eventCreatedMessage: '"{title}" has been created for {date}{time}.',
     eventTitleDateRequired: 'You must enter a title and a start date.',
-    eventStartTimeRequired: 'You must specify a start time or select "All day".'
+    eventStartTimeRequired: 'You must specify a start time or select "All day".',
+    eventEndDateInvalid: 'The end date cannot be earlier than the start date.',
+    eventEndTimeInvalid: 'The end time must be later than the start time.',
+    eventUpdatedSuccess: 'Event updated successfully.',
+    eventSavedSuccess: 'Event saved successfully.',
+    allSubjects: 'All subjects',
+    academicAssignment: 'Academic assignment',
+    noSubject: 'No subject',
+    noSearchResults: 'No results found.',
+    delivery: 'Assignment',
+    exam: 'Exam',
+    study: 'Study',
+    personal: 'Personal',
+    reminder: 'Reminder',
   }
 };
 

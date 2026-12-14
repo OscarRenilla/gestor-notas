@@ -16,6 +16,7 @@ import {
   showEventDetails
 } from './calendar-events.js';
 import { formatDateTime } from '../parser.js';
+import { getLanguage } from '../i18n.js';
 
 const $ = id => document.getElementById(id);
 
@@ -647,8 +648,10 @@ export function renderWeekCalendar() {
     const header = document.createElement('div');
     header.className = 'week-day-header';
     header.innerHTML = `
-      <span>${WEEKDAYS_FULL[i]}</span>
-      <strong>${currentDate.getDate()}</strong>
+      <span>${getLanguage() === 'en'
+        ? ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][i]
+        : WEEKDAYS_FULL[i]}</span>
+        <strong>${currentDate.getDate()}</strong>
     `;
     column.appendChild(header);
 

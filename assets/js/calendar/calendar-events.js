@@ -7,7 +7,7 @@ import { state, resetCalendarAcademicFiltersState } from '../state.js';
 import { formatDateTime } from '../parser.js';
 import { saveCalendarEvents, saveCalendarFilters } from '../storage.js';
 import { addNotification } from '../notifications.js';
-import { t } from '../i18n.js';
+import { t, getLanguage } from '../i18n.js';
 import {
   EVENT_TYPE_LABELS,
   extractRecordDateKey,
@@ -100,7 +100,7 @@ export function populateCalendarSubjectFilter() {
       .filter(subject => subject && subject.trim())
   )].sort((a, b) => a.localeCompare(b, 'es'));
 
-  select.innerHTML = '<option value="">Todas las asignaturas</option>';
+  select.innerHTML = `<option value="">${t('allSubjects')}</option>`;
 
   subjects.forEach(subject => {
     const option = document.createElement('option');
@@ -137,8 +137,8 @@ export function searchCalendarEvents() {
       if (searchableText.includes(query) && dateKey && matchesCalendarAcademicFilters(record)) {
         results.push({
           kind: 'academic',
-          title: record.Tarea || 'Entrega académica',
-          subtitle: record.Asignatura || record.Modulo || 'Sin asignatura',
+          title: record.Tarea || t('academicAssignment'),
+          subtitle: record.Asignatura || record.Modulo || t('noSubject'),
           date: dateKey,
           record
         });
@@ -167,7 +167,7 @@ export function searchCalendarEvents() {
   if (results.length === 0) {
     const empty = document.createElement('div');
     empty.className = 'calendar-search-empty';
-    empty.textContent = 'No se encontraron resultados.';
+    empty.textContent = t('noSearchResults');
     resultsContainer.appendChild(empty);
     return;
   }
@@ -185,7 +185,7 @@ export function searchCalendarEvents() {
     const date = new Date(`${result.date}T12:00:00`);
     const formattedDate = Number.isNaN(date.getTime())
       ? result.date
-      : date.toLocaleDateString('es-ES', {
+      : date.toLocaleDateString(getLanguage() === 'en' ? 'en-GB' : 'es-ES', {
         day: 'numeric',
         month: 'long',
         year: 'numeric'
@@ -193,7 +193,16 @@ export function searchCalendarEvents() {
 
     const meta = document.createElement('span');
     meta.className = 'calendar-search-result-meta';
-    const category = result.kind === 'academic' ? '📚 Entrega' : `📌 ${result.event.type}`;
+    const eventTypeKey = {
+      examen: 'exam',
+      estudio: 'study',
+      personal: 'personal',
+      recordatorio: 'reminder'
+    };
+
+    const category = result.kind === 'academic'
+      ? `📚 ${t('delivery')}`
+      : `📌 ${t(eventTypeKey[result.event.type] || result.event.type)}`;
     const eventTime = result.kind === 'manual' && result.event.time
       ? ` · ${result.event.time}`
       : '';
@@ -477,7 +486,7 @@ export function handleEventSubmit(event) {
 
   // Validar que la fecha final no sea anterior a la inicial.
   if (endDate && endDate < date) {
-    showToast('La fecha de finalización no puede ser anterior a la de inicio.', 'error');
+    showToast(t('eventEndDateInvalid'), 'error');
     return;
   }
 
@@ -488,7 +497,7 @@ export function handleEventSubmit(event) {
     endTime &&
     endTime <= time
   ) {
-    showToast('La hora de finalización debe ser posterior a la de inicio.', 'error');
+    showToast(t('eventEndTimeInvalid'), 'error');
     return;
   }
 
@@ -551,7 +560,7 @@ export function handleEventSubmit(event) {
   eventHandlers.onCalendarChange?.();
 
   showToast(
-    id ? 'Evento actualizado correctamente.' : 'Evento guardado correctamente.',
+    id ? t('eventUpdatedSuccess') : t('eventSavedSuccess'),
     'success'
   );
 }
