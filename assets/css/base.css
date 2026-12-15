@@ -92,6 +92,20 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  cursor: default;
+  overflow-x: hidden;
+}
+
+@media (max-width: 768px) {
+  body {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 12px;
+  }
 }
 
 h1 {

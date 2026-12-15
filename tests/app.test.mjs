@@ -26,7 +26,9 @@ import {
   extractRecordDateKey,
   normalizeText
 } from '../assets/js/calendar/calendar-utils.js';
-import { matchesCalendarAcademicFilters, getCalendarEventsForDate } from '../assets/js/calendar/calendar-events.js';
+import { matchesCalendarAcademicFilters, getCalendarEventsForDate, formatEventScheduleText } from '../assets/js/calendar/calendar-events.js';
+import { setLanguage, getLanguage, t } from '../assets/js/i18n.js';
+import { addNotification, markNotificationAsRead, deleteNotification } from '../assets/js/notifications.js';
 import { renderCalendar } from '../assets/js/calendar/calendar-render.js';
 import {
   changeCalendarPeriod,
@@ -66,7 +68,8 @@ test('index.html references existing relative CSS and ES6 JS assets without lead
     'assets/css/layout.css',
     'assets/css/components.css',
     'assets/css/dashboard.css',
-    'assets/css/calendar.css'
+    'assets/css/calendar.css',
+    'assets/css/notifications.css'
   ]);
   assert.deepEqual(jsMatches, ['assets/js/app.js']);
 
@@ -269,6 +272,7 @@ function createMinimalDomEnvironment() {
       title: '',
       type: '',
       style: {},
+      dataset: {},
       className: '',
       classList: {
         add: (...names) => names.forEach(n => classes.add(n)),
@@ -291,6 +295,9 @@ function createMinimalDomEnvironment() {
       querySelector: selector => {
         if (selector === '.calendar-event-count') {
           return el._countEl || (el._countEl = makeElement('span'));
+        }
+        if (selector === '.calendar-event-indicator') {
+          return el._indicatorEl || (el._indicatorEl = makeElement('span'));
         }
         return null;
       },
@@ -378,4 +385,82 @@ test('calendar-render and calendar-navigation render all 5 views and navigate da
   } finally {
     globalThis.document = originalDocument;
   }
+});
+
+test('i18n translates between Spanish (default) and English and has no duplicate keys', () => {
+  const originalLS = globalThis.localStorage;
+  const originalDocument = globalThis.document;
+  const originalWindow = globalThis.window;
+  globalThis.localStorage = createMockLocalStorage();
+  globalThis.document = {
+    documentElement: { lang: 'es' },
+    querySelectorAll: () => []
+  };
+  globalThis.window = { dispatchEvent: () => {} };
+
+  try {
+    setLanguage('es');
+    assert.equal(getLanguage(), 'es');
+    assert.equal(t('calendar'), 'Calendario');
+
+    setLanguage('en');
+    assert.equal(getLanguage(), 'en');
+    assert.equal(t('calendar'), 'Calendar');
+    assert.equal(t('backToNotes'), 'Back to grades');
+
+    const i18nSrc = fs.readFileSync(path.join(rootDir, 'assets/js/i18n.js'), 'utf8');
+    const esBlock = i18nSrc.split('en: {')[0];
+    const keys = [...esBlock.matchAll(/^\s{4}([a-zA-Z0-9_]+):/gm)].map(m => m[1]);
+    assert.equal(keys.length, new Set(keys).size, 'No duplicate keys allowed in i18n.js es block');
+  } finally {
+    setLanguage('es');
+    globalThis.localStorage = originalLS;
+    globalThis.document = originalDocument;
+    globalThis.window = originalWindow;
+  }
+});
+
+test('notifications.js creates, deduplicates, marks as read, and deletes notifications', () => {
+  const originalLS = globalThis.localStorage;
+  const originalWindow = globalThis.window;
+  globalThis.localStorage = createMockLocalStorage();
+  globalThis.window = { dispatchEvent: () => {} };
+
+  try {
+    const n1 = addNotification('Sync', 'Done', 'success');
+    const n2 = addNotification('Sync', 'Done', 'success');
+    assert.equal(n1.id, n2.id, 'Rapid identical notifications should be deduplicated');
+
+    markNotificationAsRead(n1.id);
+    const savedAfterRead = JSON.parse(globalThis.localStorage.getItem('aulink_notifications_v1'));
+    assert.equal(savedAfterRead[0].read, true);
+
+    deleteNotification(n1.id);
+    const savedAfterDelete = JSON.parse(globalThis.localStorage.getItem('aulink_notifications_v1'));
+    assert.equal(savedAfterDelete.length, 0);
+  } finally {
+    globalThis.localStorage = originalLS;
+    globalThis.window = originalWindow;
+  }
+});
+
+test('formatEventScheduleText formats single-day, multi-day, cross-month, and cross-year events without repeating dates', () => {
+  const single = formatEventScheduleText({
+    date: '2026-12-15',
+    endDate: '2026-12-15',
+    time: '10:00',
+    endTime: '12:00',
+    allDay: false
+  });
+  assert.match(single, /10:00/);
+  assert.match(single, /12:00/);
+  assert.equal((single.match(/2026/g) || []).length, 1);
+
+  const crossYear = formatEventScheduleText({
+    date: '2026-12-30',
+    endDate: '2027-01-02',
+    allDay: true
+  });
+  assert.match(crossYear, /2026/);
+  assert.match(crossYear, /2027/);
 });

@@ -2,7 +2,7 @@
 
 ## 1. Principios de Diseño
 
-- **JavaScript Vanilla (ES6 Modules):** Sin *frameworks* ni *bundlers*; compatible de forma nativa con navegadores modernos y alojamiento estático (GitHub Pages, Vercel).
+- **JavaScript Vanilla (ES6 Modules):** Sin *frameworks*; compatible de forma nativa con navegadores modernos y con *build* de producción mediante Vite (`npm run build` → `dist/`).
 - **Grafo de dependencias acíclico (DAG):** Ningún módulo importa de un nivel superior ni crea dependencias circulares.
 - **Única fuente de verdad (`state.js`):** Todo el estado compartido en memoria reside en `state.js`.
 - **Persistencia compatible (`storage.js`):** Centraliza `localStorage` respetando exactamente las claves y estructuras existentes.
@@ -18,7 +18,8 @@
 2. `layout.css`: Contenedor principal (`.container`), cabecera (`header`), menú desplegable de opciones (`.header-options-menu`), botón de ayuda y pie de página (`.app-footer`).
 3. `components.css`: Botones, campos de formulario, *badges*, barras de progreso, *banner* de sincronización, modales generales y notificaciones *toast* (`.aulink-toast`).
 4. `dashboard.css`: Barra de trimestres, panel editable de fechas, *dropzone*, guía de instalación, tarjetas KPI, tarjetas de asignaturas, barra de filtros y tabla de entregas.
-5. `calendar.css`: Layout lateral + principal del calendario, mini calendario, *chips* de categoría, cabecera unificada, filtros avanzados, buscador desplegable, las 5 vistas (`month`, `year`, `week`, `day`, `agenda`), modales de creación/detalle/borrado y sus reglas *responsive*.
+5. `calendar.css`: Layout lateral + principal del calendario, mini calendario, *chips* de categoría, cabecera unificada, filtros avanzados colapsables, buscador desplegable, las 5 vistas (`month`, `year`, `week`, `day`, `agenda`), modales de creación/detalle/borrado y sus reglas *responsive*.
+6. `notifications.css`: Botón, contador y panel desplegable de notificaciones con adaptación móvil/tablet.
 
 ---
 
@@ -51,6 +52,8 @@ Para evitar ciclos entre `calendar-events.js` y `calendar-render.js`, `calendar.
   - Coordina la comunicación con la extensión (`gestor-notas:ping`, `gestor-notas:request-sync`, `gestor-notas:extension-ready`, `gestor-notas:import`, `gestor-notas:sync-result`), el *banner* de estado y el modal de ayuda de instalación.
   - Gestiona atajos globales (`Escape`), cierre del menú de opciones y copia al portapapeles.
 
+- **`assets/js/i18n.js`**: Sistema de internacionalización Español (`es`, predeterminado) / Inglés (`en`) con persistencia en `aulink_language`.
+- **`assets/js/notifications.js`**: Centro de notificaciones persistente (`aulink_notifications_v1`), marcado como leído, borrado individual y deduplicación.
 - **`assets/js/state.js`**
   - Define `DEFAULT_TERM_CUTOFFS`, `createDefaultCalendarFilters()`, `createDefaultCalendarAcademicFilters()`, `resetCalendarAcademicFiltersState()` y el objeto reactivo compartido `state`.
 

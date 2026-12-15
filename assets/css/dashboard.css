@@ -323,6 +323,39 @@
   }
 }
 
+@media (max-width: 600px) {
+  .filters {
+    grid-template-columns: 1fr;
+  }
+
+  .dates-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .subjects-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .kpi-card {
+    padding: 14px;
+  }
+
+  .kpi-value {
+    font-size: 1.45rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .kpis {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Tabla de entregas */
 .table-wrap {
   background: var(--surface);

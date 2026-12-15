@@ -14,6 +14,8 @@ import {
   loadRecords,
   getTermCutoffs,
   applyTermCutoffsToInputs,
+  applyFilters,
+  populateSubjectSelect,
   closeModal
 } from './dashboard.js';
 import {
@@ -40,14 +42,14 @@ function applyTheme(theme) {
 
   if (theme === 'dark') {
     icon.textContent = '☀️';
-    text.textContent = 'Modo claro';
-    button.setAttribute('aria-label', 'Cambiar a modo claro');
-    button.title = 'Cambiar a modo claro';
+    text.textContent = t('lightMode');
+    button.setAttribute('aria-label', t('switchToLight'));
+    button.title = t('switchToLight');
   } else {
     icon.textContent = '🌙';
-    text.textContent = 'Modo oscuro';
-    button.setAttribute('aria-label', 'Cambiar a modo oscuro');
-    button.title = 'Cambiar a modo oscuro';
+    text.textContent = t('darkMode');
+    button.setAttribute('aria-label', t('switchToDark'));
+    button.title = t('switchToDark');
   }
 }
 
@@ -94,7 +96,7 @@ function showCalendarView() {
   $('calendarView').classList.remove('hidden');
 
   // Cambiar el botón de cabecera
-  $('btnCalendarIcon').textContent = '←';
+  $('btnCalendarIcon').textContent = '📊';
   $('btnCalendarText').textContent = t('backToNotes');
   $('btnCalendar').setAttribute('aria-label', t('backToNotes'));
   $('btnCalendar').title = t('backToNotes');
@@ -210,6 +212,8 @@ function setSyncLoading(loading) {
     if (!btn) return;
 
     btn.disabled = loading;
+    btn.classList.toggle('is-loading', loading);
+    btn.setAttribute('aria-busy', String(loading));
 
     const labelEl = btn.querySelector('.sync-btn-label');
 
@@ -496,11 +500,13 @@ function registerExtensionBridgeEvents() {
         t('syncErrorTitle'),
         result.error || t('syncError'),
         'error',
-        {
-          titleKey: 'syncErrorTitle',
-          key: 'syncError',
-          values: {}
-        }
+        result.error
+          ? null
+          : {
+              titleKey: 'syncErrorTitle',
+              key: 'syncError',
+              values: {}
+            }
       );
     }
   });
@@ -508,8 +514,17 @@ function registerExtensionBridgeEvents() {
 
 function registerGlobalEvents() {
   window.addEventListener('aulink:language-changed', () => {
+    applyTheme(document.documentElement.dataset.theme || 'dark');
     updateCalendarButtonLanguage();
     updateExtensionUI();
+    populateSubjectSelect();
+    populateCalendarSubjectFilter();
+    if (state.allRecords.length > 0) {
+      applyFilters();
+    }
+    if (!$('calendarView')?.classList.contains('hidden')) {
+      renderCalendar();
+    }
 
     if (currentSyncBanner) {
       const {
@@ -568,12 +583,12 @@ function registerGlobalEvents() {
     if (!copyBtn) return;
     try {
       await navigator.clipboard.writeText('chrome://extensions');
-      copyBtn.textContent = '¡Copiado!';
+      copyBtn.textContent = t('copied');
       setTimeout(() => {
-        copyBtn.textContent = 'Copiar chrome://extensions';
+        copyBtn.textContent = t('copyChromeUrl');
       }, 2000);
     } catch {
-      alert('Copia manualmente: chrome://extensions');
+      alert(t('copyManualChromeUrl'));
     }
   });
 
@@ -582,12 +597,12 @@ function registerGlobalEvents() {
     const btn = $('btnCopyScript');
     try {
       await navigator.clipboard.writeText(code);
-      btn.textContent = '¡Script copiado!';
+      btn.textContent = t('scriptCopied');
       setTimeout(() => {
-        btn.textContent = 'Copiar script';
+        btn.textContent = t('copyScript');
       }, 2200);
     } catch {
-      alert('No se pudo copiar automáticamente. Despliega el código y cópialo manualmente.');
+      alert(t('copyScriptError'));
     }
   });
 }

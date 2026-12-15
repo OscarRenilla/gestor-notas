@@ -6,6 +6,18 @@ const MAX_NOTIFICATIONS = 100;
 export function addNotification(title, message, type = 'info', translationParams = null) {
   const notifications = loadNotifications();
 
+  // Evitar duplicados consecutivos recientes (dentro de 5 segundos con mismo título y mensaje)
+  const latest = notifications[0];
+  if (
+    latest &&
+    latest.title === title &&
+    latest.message === message &&
+    latest.type === type &&
+    Date.now() - new Date(latest.date).getTime() < 5000
+  ) {
+    return latest;
+  }
+
   const notification = {
     id: typeof crypto !== 'undefined' && crypto.randomUUID
       ? crypto.randomUUID()
@@ -27,6 +39,21 @@ export function addNotification(title, message, type = 'info', translationParams
   );
 
   return notification;
+}
+
+export function deleteNotification(id) {
+  const notifications = loadNotifications().filter(n => n.id !== id);
+  saveNotifications(notifications);
+  window.dispatchEvent(new CustomEvent('aulink:notifications-updated'));
+}
+
+export function markNotificationAsRead(id) {
+  const notifications = loadNotifications();
+  const target = notifications.find(n => n.id === id);
+  if (!target || target.read) return;
+  target.read = true;
+  saveNotifications(notifications);
+  window.dispatchEvent(new CustomEvent('aulink:notifications-updated'));
 }
 
 function getNotificationIcon(type) {
@@ -144,7 +171,23 @@ function renderNotifications() {
     date.textContent = formatNotificationDate(notification.date);
 
     content.append(title, message, date);
-    item.append(icon, content);
+
+    const deleteBtn = document.createElement('button');
+    deleteBtn.type = 'button';
+    deleteBtn.className = 'notification-delete-btn';
+    deleteBtn.textContent = '✕';
+    deleteBtn.setAttribute('aria-label', t('deleteNotification'));
+    deleteBtn.title = t('deleteNotification');
+    deleteBtn.addEventListener('click', ev => {
+      ev.stopPropagation();
+      deleteNotification(notification.id);
+    });
+
+    item.addEventListener('click', () => {
+      markNotificationAsRead(notification.id);
+    });
+
+    item.append(icon, content, deleteBtn);
     list.appendChild(item);
   });
 }

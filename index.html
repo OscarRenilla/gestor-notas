@@ -43,7 +43,7 @@
           </span>
         </div>
 
-        <p class="subtitle header-origin" id="lastUpdate">
+        <p class="subtitle header-origin" id="lastUpdate" data-i18n="subtitleDefault">
           Sincroniza automáticamente con la extensión o carga un archivo .json / .csv
         </p>
 
@@ -135,7 +135,7 @@
           title="Cambiar tema">
 
           <span id="themeToggleIcon" aria-hidden="true">☀️</span>
-          <span id="themeToggleText" class="visually-hidden">Modo claro</span>
+          <span id="themeToggleText" class="visually-hidden" data-i18n="lightMode">Modo claro</span>
 
         </button>
 
@@ -143,7 +143,8 @@
         <!-- DATOS Y OPCIONES -->
         <details class="header-options-menu">
 
-          <summary class="header-icon-button" title="Datos y opciones" aria-label="Datos y opciones">
+          <summary class="header-icon-button" title="Datos y opciones" aria-label="Datos y opciones"
+            data-i18n-title="settings" data-i18n-aria-label="settings">
 
             <span aria-hidden="true">⚙️</span>
 
@@ -163,19 +164,19 @@
             </div>
 
             <label class="btn-upload">
-              <span>📂 Cargar JSON / CSV</span>
+              <span data-i18n="loadFile">📂 Cargar JSON / CSV</span>
               <input type="file" id="fileInput" accept=".json,.csv" hidden />
             </label>
 
-            <button id="btnToggleDates" class="hidden">
+            <button id="btnToggleDates" class="hidden" data-i18n="termDates">
               📅 Fechas trimestres
             </button>
 
-            <button id="btnExport" class="hidden">
+            <button id="btnExport" class="hidden" data-i18n="exportCSV">
               📥 Exportar CSV
             </button>
 
-            <button id="btnClear" class="hidden">
+            <button id="btnClear" class="hidden" data-i18n="clear">
               🗑️ Limpiar
             </button>
 
@@ -186,7 +187,7 @@
 
         <!-- AYUDA -->
         <button type="button" id="btnInstallHelp" class="header-icon-button header-help-button"
-          aria-label="Cómo añadir la extensión" title="Ayuda">
+          aria-label="Cómo añadir la extensión" title="Ayuda" data-i18n-aria-label="howToAddExtension" data-i18n-title="help">
 
           ?
 
@@ -210,18 +211,18 @@
     <!-- Configuración editable de fechas de corte -->
     <section id="datesPanel" class="dates-panel hidden">
       <div class="field">
-        <label for="dateT1">Fin 1.er Trimestre</label>
+        <label for="dateT1" data-i18n="endT1">Fin 1.er Trimestre</label>
         <input type="date" id="dateT1" value="2026-11-23" />
       </div>
       <div class="field">
-        <label for="dateT2">Fin 2.º Trimestre</label>
+        <label for="dateT2" data-i18n="endT2">Fin 2.º Trimestre</label>
         <input type="date" id="dateT2" value="2027-02-19" />
       </div>
       <div class="field">
-        <label for="dateT3">Fin 3.er Trimestre</label>
+        <label for="dateT3" data-i18n="endT3">Fin 3.er Trimestre</label>
         <input type="date" id="dateT3" value="2027-06-18" />
       </div>
-      <button id="btnApplyDates" class="btn-primary">Recalcular trimestres</button>
+      <button id="btnApplyDates" class="btn-primary" data-i18n="recalculateTerms">Recalcular trimestres</button>
     </section>
 
     <!-- Pantalla inicial: Sincronización automática + Dropzone -->
@@ -229,13 +230,13 @@
       <div class="guide-card sync-hero">
         <div class="guide-header">
           <div>
-            <h2>Sincronización automática en un clic</h2>
+            <h2 data-i18n="onboardingTitle">Sincronización automática en un clic</h2>
             <p class="subtitle" id="onboardingExtHint">Instala la extensión de Chrome incluida en la carpeta
               <code>extension/</code> para sincronizar tus notas en un clic.
             </p>
           </div>
           <div class="sync-hero-actions">
-            <a href="https://app.thepowermba.com/" target="_blank" rel="noopener" class="btn-link-secondary">Abrir
+            <a href="https://app.thepowermba.com/" target="_blank" rel="noopener" class="btn-link-secondary" data-i18n="openThePowerShort">Abrir
               ThePower</a>
             <button type="button" id="btnOnboardingSync" class="btn-primary"
               data-default-label="Sincronizar notas ahora">
@@ -289,19 +290,19 @@
       </div>
 
       <div id="dropzone" class="dropzone">
-        <strong>O arrastra aquí un archivo <code>notas_thepower_YYYY-MM-DD.json</code> o <code>.csv</code></strong>
-        <p>Clasifica automáticamente las tareas por trimestre según su fecha de entrega.</p>
+        <strong data-i18n="dropzoneTitle">O arrastra aquí un archivo notas_thepower_YYYY-MM-DD.json o .csv</strong>
+        <p data-i18n="dropzoneSub">Clasifica automáticamente las tareas por trimestre según su fecha de entrega.</p>
       </div>
 
       <div class="guide-card">
         <details class="code-details">
-          <summary>Alternativa manual sin extensión (script en consola F12)</summary>
+          <summary data-i18n="manualBackupSummary">Alternativa manual sin extensión (script en consola F12)</summary>
           <div class="guide-header" style="margin-top: 14px;">
             <div>
-              <h2>Extractor manual de respaldo</h2>
-              <p class="subtitle">Solo necesario si prefieres no instalar la extensión de Chrome.</p>
+              <h2 data-i18n="manualBackupTitle">Extractor manual de respaldo</h2>
+              <p class="subtitle" data-i18n="manualBackupSub">Solo necesario si prefieres no instalar la extensión de Chrome.</p>
             </div>
-            <button type="button" id="btnCopyScript">Copiar script</button>
+            <button type="button" id="btnCopyScript" data-i18n="copyScript">Copiar script</button>
           </div>
 
           <ol class="guide-steps">
@@ -420,7 +421,7 @@
         <!-- PANEL LATERAL -->
         <aside class="calendar-sidebar">
 
-          <button type="button" id="btnAddEvent" class="btn-primary calendar-create-button">
+          <button type="button" id="btnAddEvent" class="btn-primary calendar-create-button" data-i18n="createBtn">
             + Crear
           </button>
 
@@ -429,13 +430,13 @@
           <div class="mini-calendar">
 
             <div class="mini-calendar-header">
-              <button type="button" id="miniCalendarPrev" aria-label="Mes anterior">
+              <button type="button" id="miniCalendarPrev" aria-label="Mes anterior" data-i18n-aria-label="prevMonth">
                 ‹
               </button>
 
               <h3 id="miniCalendarMonth"></h3>
 
-              <button type="button" id="miniCalendarNext" aria-label="Mes siguiente">
+              <button type="button" id="miniCalendarNext" aria-label="Mes siguiente" data-i18n-aria-label="nextMonth">
                 ›
               </button>
             </div>
@@ -448,36 +449,36 @@
           <!-- Categorías y filtros -->
           <div class="calendar-sidebar-filters">
 
-            <h3>Mis calendarios</h3>
+            <h3 data-i18n="myCalendars">Mis calendarios</h3>
 
             <label class="filter-chip academic-chip">
               <input type="checkbox" class="calendar-filter" value="academico" checked>
               <span class="chip-dot"></span>
-              <span>Entregas</span>
+              <span data-i18n="deliveries">Entregas</span>
             </label>
 
             <label class="filter-chip exam-chip">
               <input type="checkbox" class="calendar-filter" value="examen" checked>
               <span class="chip-dot"></span>
-              <span>Exámenes</span>
+              <span data-i18n="exams">Exámenes</span>
             </label>
 
             <label class="filter-chip study-chip">
               <input type="checkbox" class="calendar-filter" value="estudio" checked>
               <span class="chip-dot"></span>
-              <span>Estudio</span>
+              <span data-i18n="study">Estudio</span>
             </label>
 
             <label class="filter-chip personal-chip">
               <input type="checkbox" class="calendar-filter" value="personal" checked>
               <span class="chip-dot"></span>
-              <span>Personal</span>
+              <span data-i18n="personal">Personal</span>
             </label>
 
             <label class="filter-chip reminder-chip">
               <input type="checkbox" class="calendar-filter" value="recordatorio" checked>
               <span class="chip-dot"></span>
-              <span>Recordatorios</span>
+              <span data-i18n="reminders">Recordatorios</span>
             </label>
 
           </div>
@@ -492,80 +493,86 @@
 
             <div class="calendar-title-group">
 
-              <h2>📅 Calendario académico</h2>
+              <h2 data-i18n="calendarTitle">📅 Calendario académico</h2>
 
             </div>
 
             <div class="calendar-month-controls">
 
               <div class="calendar-date-switcher">
-                <button type="button" id="btnPrevMonth" aria-label="Mes anterior">
+                <button type="button" id="btnPrevMonth" aria-label="Mes anterior" data-i18n-aria-label="prevMonth">
                   ←
                 </button>
 
                 <h3 id="calendarMonth"></h3>
 
-                <button type="button" id="btnNextMonth" aria-label="Mes siguiente">
+                <button type="button" id="btnNextMonth" aria-label="Mes siguiente" data-i18n-aria-label="nextMonth">
                   →
                 </button>
               </div>
 
-              <button type="button" id="btnToday">
+              <button type="button" id="btnToday" data-i18n="today">
                 Hoy
               </button>
 
               <select id="calendarViewMode" class="calendar-view-selector"
                 aria-label="Seleccionar vista del calendario">
 
-                <option value="year">Año</option>
-                <option value="month" selected>Mes</option>
-                <option value="week">Semana</option>
-                <option value="day">Día</option>
-                <option value="agenda">Agenda</option>
+                <option value="year" data-i18n="viewYear">Año</option>
+                <option value="month" selected data-i18n="viewMonth">Mes</option>
+                <option value="week" data-i18n="viewWeek">Semana</option>
+                <option value="day" data-i18n="viewDay">Día</option>
+                <option value="agenda" data-i18n="viewAgenda">Agenda</option>
 
               </select>
+
+              <button type="button" id="btnToggleCalendarFilters" class="calendar-filter-toggle"
+                aria-expanded="false" aria-controls="calendarAdvancedFilters"
+                aria-label="Mostrar filtros avanzados" title="Mostrar filtros avanzados">
+                <span aria-hidden="true">🔍</span>
+              </button>
 
             </div>
 
           </div>
 
           <!-- Filtros de búsqueda -->
-          <div class="calendar-advanced-filters">
+          <div id="calendarAdvancedFilters" class="calendar-advanced-filters collapsed" aria-hidden="true">
 
             <div class="calendar-search calendar-filter-field">
-              <label for="calendarSearchInput">Buscar tarea o módulo</label>
+              <label for="calendarSearchInput" data-i18n="searchTaskOrModule">Buscar tarea o módulo</label>
               <input type="search" id="calendarSearchInput" placeholder="Ej. Spring Boot, examen, actividad..."
-                autocomplete="off" />
+                data-i18n-placeholder="calendarSearchPlaceholder" autocomplete="off" />
               <div id="calendarSearchResults" class="calendar-search-results hidden"></div>
             </div>
 
             <div class="calendar-filter-field">
-              <label for="calendarSubjectFilter">Asignatura</label>
+              <label for="calendarSubjectFilter" data-i18n="subject">Asignatura</label>
               <select id="calendarSubjectFilter">
-                <option value="">Todas las asignaturas</option>
+                <option value="" data-i18n="allSubjects">Todas las asignaturas</option>
               </select>
             </div>
 
             <div class="calendar-filter-field">
-              <label for="calendarStatusFilter">Estado</label>
+              <label for="calendarStatusFilter" data-i18n="status">Estado</label>
               <select id="calendarStatusFilter">
-                <option value="">Todos los estados</option>
-                <option value="CALIFICADA">Calificadas</option>
-                <option value="SIN_CALIFICAR">Sin calificar</option>
+                <option value="" data-i18n="allStatusesCal">Todos los estados</option>
+                <option value="CALIFICADA" data-i18n="gradedPlural">Calificadas</option>
+                <option value="SIN_CALIFICAR" data-i18n="ungraded">Sin calificar</option>
               </select>
             </div>
 
             <div class="calendar-filter-field">
-              <label for="calendarMinGrade">Nota mín.</label>
+              <label for="calendarMinGrade" data-i18n="minGrade">Nota mín.</label>
               <input type="number" id="calendarMinGrade" min="0" max="10" step="0.1" placeholder="Ej. 5" />
             </div>
 
             <div class="calendar-filter-field">
-              <label for="calendarMaxGrade">Nota máx.</label>
+              <label for="calendarMaxGrade" data-i18n="maxGrade">Nota máx.</label>
               <input type="number" id="calendarMaxGrade" min="0" max="10" step="0.1" placeholder="Ej. 10" />
             </div>
 
-            <button type="button" id="btnResetCalendarFilters">
+            <button type="button" id="btnResetCalendarFilters" data-i18n="reset">
               Resetear
             </button>
 
@@ -600,34 +607,34 @@
           <form id="eventForm" novalidate>
             <input type="hidden" id="eventId">
 
-            <label for="eventTitle">Título</label>
-            <input type="text" id="eventTitle" placeholder="Ej. Examen de programación" maxlength="100" required>
+            <label for="eventTitle" data-i18n="eventTitleLabel">Título</label>
+            <input type="text" id="eventTitle" placeholder="Ej. Examen de programación" data-i18n-placeholder="eventTitlePlaceholder" maxlength="100" required>
 
             <div class="event-schedule-row">
 
               <div class="event-schedule-field">
-                <label for="eventDate">Fecha de inicio</label>
+                <label for="eventDate" data-i18n="startDate">Fecha de inicio</label>
                 <input type="date" id="eventDate" required>
               </div>
 
               <div id="eventTimeFields" class="event-time-fields">
 
                 <div class="event-schedule-field">
-                  <label for="eventTime">Hora de inicio</label>
+                  <label for="eventTime" data-i18n="startTime">Hora de inicio</label>
                   <input type="time" id="eventTime">
                 </div>
 
-                <span class="event-schedule-separator">hasta</span>
+                <span class="event-schedule-separator" data-i18n="untilWord">hasta</span>
 
                 <div class="event-schedule-field">
-                  <label for="eventEndTime">Hora de finalización</label>
+                  <label for="eventEndTime" data-i18n="endTime">Hora de finalización</label>
                   <input type="time" id="eventEndTime">
                 </div>
 
               </div>
 
               <div class="event-schedule-field">
-                <label for="eventEndDate">Fecha de finalización</label>
+                <label for="eventEndDate" data-i18n="endDate">Fecha de finalización</label>
                 <input type="date" id="eventEndDate">
               </div>
 
@@ -635,23 +642,23 @@
 
             <div class="event-all-day-option">
               <input type="checkbox" id="eventAllDay">
-              <label for="eventAllDay">Todo el día</label>
+              <label for="eventAllDay" data-i18n="allDay">Todo el día</label>
             </div>
 
-            <label for="eventType">Tipo de evento</label>
+            <label for="eventType" data-i18n="eventTypeLabel">Tipo de evento</label>
             <select id="eventType" required>
-              <option value="examen">Examen</option>
-              <option value="estudio">Estudio</option>
-              <option value="personal">Personal</option>
-              <option value="recordatorio">Recordatorio</option>
+              <option value="examen" data-i18n="exam">Examen</option>
+              <option value="estudio" data-i18n="study">Estudio</option>
+              <option value="personal" data-i18n="personal">Personal</option>
+              <option value="recordatorio" data-i18n="reminder">Recordatorio</option>
             </select>
 
-            <label for="eventDescription">Descripción (opcional)</label>
-            <textarea id="eventDescription" rows="3" maxlength="500" placeholder="Detalles del evento..."></textarea>
+            <label for="eventDescription" data-i18n="descriptionOptional">Descripción (opcional)</label>
+            <textarea id="eventDescription" rows="3" maxlength="500" placeholder="Detalles del evento..." data-i18n-placeholder="descriptionPlaceholder"></textarea>
 
             <div class="event-form-actions">
-              <button type="button" id="btnCancelEvent">Cancelar</button>
-              <button type="submit" class="btn-primary">Guardar evento</button>
+              <button type="button" id="btnCancelEvent" data-i18n="cancel">Cancelar</button>
+              <button type="submit" class="btn-primary" data-i18n="saveEvent">Guardar evento</button>
             </div>
           </form>
         </div>
@@ -666,8 +673,8 @@
             <div class="event-detail-heading">
               <span class="event-detail-icon">📅</span>
               <div>
-                <span class="event-detail-eyebrow">CALENDARIO</span>
-                <h2>Detalles del evento</h2>
+                <span class="event-detail-eyebrow" data-i18n="calendarEyebrow">CALENDARIO</span>
+                <h2 data-i18n="eventDetailsTitle">Detalles del evento</h2>
               </div>
             </div>
 
@@ -687,25 +694,25 @@
             <div class="event-detail-overview">
 
               <div class="event-detail-date-card">
-                <span class="event-detail-label">FECHA Y HORARIO</span>
+                <span class="event-detail-label" data-i18n="dateAndTimeLabel">FECHA Y HORARIO</span>
 
                 <p id="detailEventDate" class="event-detail-schedule"></p>
 
                 <p id="detailEventAllDay" class="event-detail-all-day hidden">
-                  📅 Todo el día
+                  📅 <span data-i18n="allDay">Todo el día</span>
                 </p>
               </div>
 
               <div class="event-detail-type-card">
-                <span class="event-detail-label">TIPO DE EVENTO</span>
+                <span class="event-detail-label" data-i18n="eventTypeCardLabel">TIPO DE EVENTO</span>
                 <p id="detailEventType"></p>
               </div>
 
             </div>
 
             <!-- Descripción -->
-            <div class="event-detail-section">
-              <h4>Descripción</h4>
+            <div id="detailEventDescriptionSection" class="event-detail-section">
+              <h4 data-i18n="description">Descripción</h4>
               <p id="detailEventDescription"></p>
             </div>
 
@@ -714,33 +721,43 @@
 
               <div class="event-detail-section-title">
                 <span>🎓</span>
-                <h4>Información académica</h4>
+                <h4 data-i18n="academicInfo">Información académica</h4>
               </div>
 
               <div class="event-detail-academic-grid">
 
                 <div class="event-detail-field">
-                  <span>Módulo</span>
-                  <p id="detailEventModule"></p>
+                  <span data-i18n="subject">Asignatura</span>
+                  <p id="detailEventSubject"></p>
                 </div>
 
                 <div class="event-detail-field">
-                  <span>Estado de la entrega</span>
+                  <span data-i18n="module">Módulo</span>
+                  <p id="detailEventModule"></p>
+                </div>
+
+                <div class="event-detail-field event-detail-field-full">
+                  <span data-i18n="task">Tarea</span>
+                  <p id="detailEventTask"></p>
+                </div>
+
+                <div class="event-detail-field">
+                  <span data-i18n="deliveryStatus">Estado de la entrega</span>
                   <p id="detailEventStatus"></p>
                 </div>
 
                 <div class="event-detail-field">
-                  <span>Calificación</span>
+                  <span data-i18n="grade">Calificación</span>
                   <p id="detailEventGrade"></p>
                 </div>
 
-                <div class="event-detail-field">
-                  <span>Feedback del profesor</span>
+                <div class="event-detail-field event-detail-field-full">
+                  <span data-i18n="teacherFeedback">Feedback del profesor</span>
                   <p id="detailEventFeedback"></p>
                 </div>
 
                 <div class="event-detail-field event-detail-field-full">
-                  <span>Criterios de evaluación</span>
+                  <span data-i18n="evaluationCriteria">Criterios de evaluación</span>
                   <p id="detailEventCriteria"></p>
                 </div>
 
@@ -751,11 +768,11 @@
 
           <!-- Acciones -->
           <div class="event-form-actions event-detail-actions">
-            <button type="button" id="btnDeleteEvent" class="btn-danger">
+            <button type="button" id="btnDeleteEvent" class="btn-danger" data-i18n="deleteBtn">
               🗑️ Eliminar
             </button>
 
-            <button type="button" id="btnEditEvent" class="btn-primary">
+            <button type="button" id="btnEditEvent" class="btn-primary" data-i18n="editEventBtn">
               ✏️ Editar evento
             </button>
           </div>
@@ -769,9 +786,9 @@
         <div class="modal-content delete-confirm-content">
 
           <div class="modal-header">
-            <h2>Eliminar evento</h2>
+            <h2 data-i18n="deleteEventTitle">Eliminar evento</h2>
 
-            <button type="button" id="btnCloseDeleteModal">
+            <button type="button" id="btnCloseDeleteModal" data-i18n-aria-label="close">
               ✕
             </button>
           </div>
@@ -779,25 +796,25 @@
           <div class="delete-confirm-body">
             <div class="delete-confirm-icon">⚠️</div>
 
-            <h3>¿Estás seguro?</h3>
+            <h3 data-i18n="areYouSure">¿Estás seguro?</h3>
 
-            <p>
+            <p data-i18n="aboutToDeleteEvent">
               Vas a eliminar el evento:
             </p>
 
             <strong id="deleteEventTitle"></strong>
 
-            <p class="delete-warning">
+            <p class="delete-warning" data-i18n="actionCannotBeUndone">
               Esta acción no se puede deshacer.
             </p>
           </div>
 
           <div class="event-form-actions">
-            <button type="button" id="btnCancelDelete">
+            <button type="button" id="btnCancelDelete" data-i18n="cancel">
               Cancelar
             </button>
 
-            <button type="button" id="btnConfirmDelete" class="btn-danger">
+            <button type="button" id="btnConfirmDelete" class="btn-danger" data-i18n="confirmDeleteBtn">
               Eliminar evento
             </button>
           </div>
@@ -813,75 +830,75 @@
       <!-- Barra de Trimestres -->
       <div class="term-bar">
         <div class="term-tabs" id="termTabs">
-          <button class="term-tab active" data-term="">Todos <span class="term-count" id="countAll">(0)</span></button>
-          <button class="term-tab" data-term="1º Trimestre">1.er Trimestre <span class="term-count"
+          <button class="term-tab active" data-term=""><span data-i18n="allTerms">Todos</span> <span class="term-count" id="countAll">(0)</span></button>
+          <button class="term-tab" data-term="1º Trimestre"><span data-i18n="term1">1.er Trimestre</span> <span class="term-count"
               id="countT1">(0)</span></button>
-          <button class="term-tab" data-term="2º Trimestre">2.º Trimestre <span class="term-count"
+          <button class="term-tab" data-term="2º Trimestre"><span data-i18n="term2">2.º Trimestre</span> <span class="term-count"
               id="countT2">(0)</span></button>
-          <button class="term-tab" data-term="3º Trimestre">3.er Trimestre <span class="term-count"
+          <button class="term-tab" data-term="3º Trimestre"><span data-i18n="term3">3.er Trimestre</span> <span class="term-count"
               id="countT3">(0)</span></button>
         </div>
-        <span class="subtitle" id="termRangeLabel">Curso completo</span>
+        <span class="subtitle" id="termRangeLabel" data-i18n="fullCourse">Curso completo</span>
       </div>
 
       <!-- KPIs -->
       <section class="kpis">
         <div class="kpi-card">
-          <div class="kpi-label">Media (Selección)</div>
+          <div class="kpi-label" data-i18n="kpiAvgLabel">Media (Selección)</div>
           <div class="kpi-value" id="kpiAvg">-</div>
-          <div class="kpi-sub" id="kpiAvgSub">0 entregas calificadas</div>
+          <div class="kpi-sub" id="kpiAvgSub" data-i18n="kpiAvgSubEmpty">0 entregas calificadas</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Entregas Totales</div>
+          <div class="kpi-label" data-i18n="kpiTotalLabel">Entregas Totales</div>
           <div class="kpi-value" id="kpiTotal">0</div>
           <div class="kpi-sub" id="kpiApproved">0 aprobadas</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Pendientes de Nota</div>
+          <div class="kpi-label" data-i18n="kpiPendingLabel">Pendientes de Nota</div>
           <div class="kpi-value" id="kpiPending">0</div>
-          <div class="kpi-sub">Sin calificar aún</div>
+          <div class="kpi-sub" data-i18n="kpiPendingSub">Sin calificar aún</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Nota Más Alta</div>
+          <div class="kpi-label" data-i18n="kpiMaxLabel">Nota Más Alta</div>
           <div class="kpi-value" id="kpiMax">-</div>
-          <div class="kpi-sub" id="kpiMin">Mínima: -</div>
+          <div class="kpi-sub" id="kpiMin" data-i18n="kpiMinEmpty">Mínima: -</div>
         </div>
       </section>
 
       <!-- Tarjetas por asignatura -->
-      <h2 class="section-title">Resumen por Asignatura en este periodo (haz clic para filtrar)</h2>
+      <h2 class="section-title" data-i18n="subjectsSectionTitle">Resumen por Asignatura en este periodo (haz clic para filtrar)</h2>
       <section class="subjects-grid" id="subjectsGrid"></section>
 
       <!-- Barra de filtros -->
       <section class="filters">
         <div class="field">
-          <label for="searchInput">Buscar tarea o módulo</label>
-          <input type="text" id="searchInput" placeholder="Ej. Actividad 1, Spring Boot, UD2..." />
+          <label for="searchInput" data-i18n="searchTaskOrModule">Buscar tarea o módulo</label>
+          <input type="text" id="searchInput" placeholder="Ej. Actividad 1, Spring Boot, UD2..." data-i18n-placeholder="searchPlaceholderDash" />
         </div>
         <div class="field">
-          <label for="subjectSelect">Asignatura</label>
+          <label for="subjectSelect" data-i18n="subject">Asignatura</label>
           <select id="subjectSelect">
-            <option value="">Todas las asignaturas</option>
+            <option value="" data-i18n="allSubjects">Todas las asignaturas</option>
           </select>
         </div>
         <div class="field">
-          <label for="statusSelect">Estado</label>
+          <label for="statusSelect" data-i18n="status">Estado</label>
           <select id="statusSelect">
-            <option value="">Todos</option>
-            <option value="CALIFICADA">Solo calificadas</option>
-            <option value="SIN_CALIFICAR">Sin calificar</option>
+            <option value="" data-i18n="allStatuses">Todos</option>
+            <option value="CALIFICADA" data-i18n="onlyGraded">Solo calificadas</option>
+            <option value="SIN_CALIFICAR" data-i18n="ungraded">Sin calificar</option>
             <option value="APPROVED">APPROVED</option>
           </select>
         </div>
         <div class="field">
-          <label for="minGrade">Nota mín.</label>
+          <label for="minGrade" data-i18n="minGrade">Nota mín.</label>
           <input type="number" id="minGrade" min="0" max="10" step="0.1" placeholder="0" />
         </div>
         <div class="field">
-          <label for="maxGrade">Nota máx.</label>
+          <label for="maxGrade" data-i18n="maxGrade">Nota máx.</label>
           <input type="number" id="maxGrade" min="0" max="10" step="0.1" placeholder="10" />
         </div>
-        <button id="btnResetFilters">Resetear</button>
+        <button id="btnResetFilters" data-i18n="reset">Resetear</button>
       </section>
 
       <!-- Tabla -->
@@ -889,13 +906,13 @@
         <table>
           <thead>
             <tr>
-              <th data-sort="Trimestre">Trimestre ↕</th>
-              <th data-sort="FechaTimestamp">Fecha ↕</th>
-              <th data-sort="Asignatura">Asignatura ↕</th>
-              <th data-sort="Modulo">Módulo ↕</th>
-              <th data-sort="Tarea">Tarea ↕</th>
-              <th data-sort="Estado">Estado ↕</th>
-              <th data-sort="NotaNum">Nota ↕</th>
+              <th data-sort="Trimestre" data-i18n="colTerm">Trimestre ↕</th>
+              <th data-sort="FechaTimestamp" data-i18n="colDate">Fecha ↕</th>
+              <th data-sort="Asignatura" data-i18n="colSubject">Asignatura ↕</th>
+              <th data-sort="Modulo" data-i18n="colModule">Módulo ↕</th>
+              <th data-sort="Tarea" data-i18n="colTask">Tarea ↕</th>
+              <th data-sort="Estado" data-i18n="colStatus">Estado ↕</th>
+              <th data-sort="NotaNum" data-i18n="colGrade">Nota ↕</th>
             </tr>
           </thead>
           <tbody id="tableBody"></tbody>
@@ -912,7 +929,7 @@
           <div class="modal-subject" id="modalSubject">Asignatura</div>
           <h3 class="modal-title" id="modalTitle">Título de la tarea</h3>
         </div>
-        <button class="modal-close" id="btnCloseModal" aria-label="Cerrar">&times;</button>
+        <button class="modal-close" id="btnCloseModal" aria-label="Cerrar" data-i18n-aria-label="close">&times;</button>
       </div>
 
       <div class="modal-summary">
@@ -923,10 +940,10 @@
         </div>
       </div>
 
-      <h4 class="section-title">Desglose por Criterios de Evaluación</h4>
+      <h4 class="section-title" data-i18n="criteriaBreakdownTitle">Desglose por Criterios de Evaluación</h4>
       <div id="modalCriteria" class="criteria-list"></div>
 
-      <h4 class="section-title">Comentarios del Profesor (Feedback)</h4>
+      <h4 class="section-title" data-i18n="teacherFeedbackTitle">Comentarios del Profesor (Feedback)</h4>
       <div id="modalFeedback"></div>
     </div>
   </div>
@@ -936,10 +953,10 @@
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
       <div class="modal-header">
         <div>
-          <div class="modal-subject">Extensión Chrome (Modo desarrollador)</div>
-          <h3 class="modal-title" id="installModalTitle">Cómo añadir la extensión</h3>
+          <div class="modal-subject" data-i18n="installModalEyebrow">Extensión Chrome (Modo desarrollador)</div>
+          <h3 class="modal-title" id="installModalTitle" data-i18n="howToAddExtension">Cómo añadir la extensión</h3>
         </div>
-        <button class="modal-close" id="btnCloseInstallModal" aria-label="Cerrar">&times;</button>
+        <button class="modal-close" id="btnCloseInstallModal" aria-label="Cerrar" data-i18n-aria-label="close">&times;</button>
       </div>
       <div id="installModalBody"></div>
     </div>
@@ -947,7 +964,7 @@
 
   <footer class="app-footer">
     <div class="footer-content">
-      <span>Desarrollado por <strong>Óscar Renilla Rodríguez</strong></span>
+      <span><span data-i18n="developedBy">Desarrollado por</span> <strong>Óscar Renilla Rodríguez</strong></span>
       <span class="footer-separator">•</span>
       <a href="https://github.com/OscarRenilla/gestor-notas" target="_blank" rel="noopener noreferrer"
         aria-label="Repositorio en GitHub">

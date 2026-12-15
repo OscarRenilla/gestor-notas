@@ -431,6 +431,18 @@
   border-color: var(--accent);
 }
 
+.calendar-month-controls .calendar-filter-toggle {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+}
+
+.calendar-month-controls .calendar-filter-toggle.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 /* =========================================
    FILTROS AVANZADOS Y BÚSQUEDA
    ========================================= */
@@ -539,6 +551,20 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  max-height: 420px;
+  opacity: 1;
+  transition: max-height 0.25s ease, opacity 0.2s ease, padding 0.2s ease, margin-bottom 0.2s ease;
+}
+
+.calendar-main .calendar-advanced-filters.collapsed {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  padding-top: 0;
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-color: transparent;
+  pointer-events: none;
 }
 
 .calendar-main .calendar-filter-field {
@@ -1785,7 +1811,7 @@
 
 @media (max-width: 700px) {
   #calendarView {
-    padding: 12px;
+    padding: 8px 0;
   }
 
   .calendar-day {
@@ -1824,7 +1850,7 @@
 
   .mini-calendar {
     grid-column: 1 / -1;
-    max-width: 320px;
+    max-width: 100%;
   }
 
   .calendar-sidebar-filters {
@@ -1988,6 +2014,15 @@
     min-width: 0;
     font-size: 0.92rem;
   }
+
+  .calendar-main .calendar-advanced-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .calendar-main .calendar-advanced-filters.collapsed {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
 }
 
 
@@ -2121,10 +2156,9 @@
   margin: 10px 0 0;
   font-size: 0.95rem;
   font-weight: 600;
-  line-height: 1.6;
-  white-space: nowrap;
-  overflow-x: auto;
-  scrollbar-width: thin;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .event-detail-all-day {

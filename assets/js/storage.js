@@ -21,17 +21,30 @@ function generateFallbackId() {
   return `evt_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
 }
 
+function safeSetItem(key, value) {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch (error) {
+    console.error(`Error al guardar en localStorage (${key}):`, error);
+    return false;
+  }
+}
+
 export function normalizeCalendarEvent(raw) {
   if (!raw || typeof raw !== 'object') return null;
 
   const title = String(raw.title || '').trim();
   const date = String(raw.date || '').slice(0, 10);
 
-  if (!title || !date) return null;
+  if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
 
   const time = typeof raw.time === 'string' ? raw.time : '';
-  const endDate = typeof raw.endDate === 'string'
+  const rawEndDate = typeof raw.endDate === 'string'
     ? raw.endDate.slice(0, 10)
+    : '';
+  const endDate = /^\d{4}-\d{2}-\d{2}$/.test(rawEndDate) && rawEndDate >= date
+    ? rawEndDate
     : '';
   const endTime = typeof raw.endTime === 'string'
     ? raw.endTime
@@ -72,7 +85,7 @@ export function loadSavedRecords(cutoffs = DEFAULT_TERM_CUTOFFS) {
 }
 
 export function saveRecords(records, sourceName, date) {
-  localStorage.setItem(
+  return safeSetItem(
     STORAGE_KEY,
     JSON.stringify({ records, sourceName, date })
   );
@@ -99,7 +112,7 @@ export function loadTermCutoffs() {
 }
 
 export function saveTermCutoffs(cutoffs) {
-  localStorage.setItem(DATES_KEY, JSON.stringify(cutoffs));
+  return safeSetItem(DATES_KEY, JSON.stringify(cutoffs));
 }
 
 export function loadCalendarEvents() {
@@ -118,7 +131,7 @@ export function loadCalendarEvents() {
 }
 
 export function saveCalendarEvents(events) {
-  localStorage.setItem(CALENDAR_EVENTS_KEY, JSON.stringify(events));
+  return safeSetItem(CALENDAR_EVENTS_KEY, JSON.stringify(events));
 }
 
 export function loadCalendarFilters() {
@@ -142,7 +155,7 @@ export function loadCalendarFilters() {
 }
 
 export function saveCalendarFilters(filters) {
-  localStorage.setItem(CALENDAR_FILTERS_KEY, JSON.stringify(filters));
+  return safeSetItem(CALENDAR_FILTERS_KEY, JSON.stringify(filters));
 }
 
 export function loadNotifications() {
@@ -150,7 +163,9 @@ export function loadNotifications() {
     const saved = localStorage.getItem(NOTIFICATIONS_KEY);
     const parsed = saved ? JSON.parse(saved) : [];
 
-    return Array.isArray(parsed) ? parsed : [];
+    return Array.isArray(parsed)
+      ? parsed.filter(n => n && typeof n === 'object')
+      : [];
   } catch (error) {
     console.error('Error al cargar las notificaciones:', error);
     return [];
@@ -158,7 +173,7 @@ export function loadNotifications() {
 }
 
 export function saveNotifications(notifications) {
-  localStorage.setItem(
+  return safeSetItem(
     NOTIFICATIONS_KEY,
     JSON.stringify(notifications)
   );

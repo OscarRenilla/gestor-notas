@@ -208,7 +208,26 @@ async function extractFromTab(tabInfo) {
   }
 }
 
-async function runSync({ targetTabId = null, preferredPlatformTabId = null, preferredPlatformId = null, preferredPlatformName = null, syncAll = false, focusApp = false } = {}) {
+let isSyncInProgress = false;
+
+async function runSync(options = {}) {
+  if (isSyncInProgress) {
+    return {
+      ok: false,
+      code: 'SYNC_IN_PROGRESS',
+      error: 'Ya hay una sincronización en curso. Espera unos segundos.'
+    };
+  }
+
+  isSyncInProgress = true;
+  try {
+    return await executeSync(options);
+  } finally {
+    isSyncInProgress = false;
+  }
+}
+
+async function executeSync({ targetTabId = null, preferredPlatformTabId = null, preferredPlatformId = null, preferredPlatformName = null, syncAll = false, focusApp = false } = {}) {
   const detectedTabs = await getDetectedPlatformTabs();
 
   let targets = [];

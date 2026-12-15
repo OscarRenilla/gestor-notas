@@ -2,11 +2,20 @@
  * Utilidades compartidas del calendario: constantes visuales, fechas, normalización y toasts.
  */
 
+import { parseAcademicDate, toSafeDate } from '../parser.js';
+import { getLanguage } from '../i18n.js';
+
 export const WEEKDAYS_SHORT = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+export const WEEKDAYS_SHORT_EN = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 export const WEEKDAYS_FULL = [
   'Lunes', 'Martes', 'Miércoles', 'Jueves',
   'Viernes', 'Sábado', 'Domingo'
+];
+
+export const WEEKDAYS_FULL_EN = [
+  'Monday', 'Tuesday', 'Wednesday', 'Thursday',
+  'Friday', 'Saturday', 'Sunday'
 ];
 
 export const EVENT_TYPE_ICONS = {
@@ -32,15 +41,16 @@ export function getLocalDateKey(date) {
 
 export function extractRecordDateKey(dateValue) {
   if (!dateValue) return '';
-  const raw = String(dateValue).trim();
-  if (/^\d{4}-\d{2}-\d{2}/.test(raw)) {
-    return raw.slice(0, 10);
+  const normalized = parseAcademicDate(dateValue);
+  if (!normalized) return '';
+  if (/^\d{4}-\d{2}-\d{2}/.test(normalized)) {
+    return normalized.slice(0, 10);
   }
-  const parsed = new Date(raw);
-  return Number.isNaN(parsed.getTime()) ? '' : getLocalDateKey(parsed);
+  const parsed = toSafeDate(normalized);
+  return parsed ? getLocalDateKey(parsed) : '';
 }
 
-export function formatLongDateFromKey(dateKey) {
+export function formatLongDateFromKey(dateKey, locale) {
   if (!dateKey) return '-';
   const parts = String(dateKey).split('-');
   if (parts.length !== 3) return dateKey;
@@ -49,7 +59,8 @@ export function formatLongDateFromKey(dateKey) {
   const date = new Date(Number(year), Number(month) - 1, Number(day));
   if (Number.isNaN(date.getTime())) return dateKey;
 
-  return date.toLocaleDateString('es-ES', {
+  const activeLocale = locale || (getLanguage() === 'en' ? 'en-GB' : 'es-ES');
+  return date.toLocaleDateString(activeLocale, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',

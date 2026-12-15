@@ -18,6 +18,21 @@ import {
   clearSavedRecords,
   saveTermCutoffs
 } from './storage.js';
+import { t, getLanguage } from './i18n.js';
+
+function getActiveLocale() {
+  return getLanguage() === 'en' ? 'en-GB' : 'es-ES';
+}
+
+function extractPlainText(html) {
+  if (!html) return '';
+  const raw = String(html);
+  if (typeof DOMParser !== 'undefined') {
+    const doc = new DOMParser().parseFromString(raw, 'text/html');
+    return (doc.body?.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+  return raw.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+}
 
 const $ = id => document.getElementById(id);
 
@@ -52,7 +67,7 @@ export function populateSubjectSelect() {
   const select = $('subjectSelect');
   if (!select) return;
 
-  select.innerHTML = '<option value="">Todas las asignaturas</option>';
+  select.innerHTML = `<option value="">${escapeHtml(t('allSubjects'))}</option>`;
   subjects.forEach(s => {
     const opt = document.createElement('option');
     opt.value = s;
@@ -93,8 +108,8 @@ export function renderSubjectCards(baseRecords) {
         </div>
         <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
         <div class="subject-meta">
-          <span>${graded.length}/${items.length} calificadas</span>
-          <span>${items.filter(i => i.Estado === 'APPROVED').length} aprobadas</span>
+          <span>${escapeHtml(t('gradedCountOfTotal').replace('{graded}', graded.length).replace('{total}', items.length))}</span>
+          <span>${escapeHtml(t('approvedCountShort').replace('{count}', items.filter(i => i.Estado === 'APPROVED').length))}</span>
         </div>
       `;
 
@@ -127,20 +142,20 @@ function updateKPIs() {
   const pending = state.filteredRecords.filter(r => r.NotaNum === null).length;
 
   $('kpiTotal').textContent = state.filteredRecords.length;
-  $('kpiApproved').textContent = `${approved} aprobadas`;
+  $('kpiApproved').textContent = t('kpiApprovedCount').replace('{count}', approved);
   $('kpiPending').textContent = pending;
 
   if (graded.length > 0) {
     const sum = graded.reduce((acc, r) => acc + r.NotaNum, 0);
     $('kpiAvg').textContent = (sum / graded.length).toFixed(2);
-    $('kpiAvgSub').textContent = `Sobre ${graded.length} calificadas`;
+    $('kpiAvgSub').textContent = t('kpiAvgSubCount').replace('{count}', graded.length);
     $('kpiMax').textContent = Math.max(...graded.map(r => r.NotaNum)).toFixed(2);
-    $('kpiMin').textContent = `Mínima: ${Math.min(...graded.map(r => r.NotaNum)).toFixed(2)}`;
+    $('kpiMin').textContent = t('kpiMinValue').replace('{value}', Math.min(...graded.map(r => r.NotaNum)).toFixed(2));
   } else {
     $('kpiAvg').textContent = '-';
-    $('kpiAvgSub').textContent = '0 entregas calificadas';
+    $('kpiAvgSub').textContent = t('kpiAvgSubEmpty');
     $('kpiMax').textContent = '-';
-    $('kpiMin').textContent = 'Mínima: -';
+    $('kpiMin').textContent = t('kpiMinEmpty');
   }
 }
 
@@ -150,10 +165,11 @@ function renderTable() {
   tbody.innerHTML = '';
 
   if (state.filteredRecords.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No hay entregas que coincidan con los filtros actuales.</td></tr>';
+    tbody.innerHTML = `<tr><td colspan="7" class="empty-state">${escapeHtml(t('emptyTableMessage'))}</td></tr>`;
     return;
   }
 
+  const locale = getActiveLocale();
   state.filteredRecords.forEach(r => {
     const tr = document.createElement('tr');
 
@@ -161,7 +177,7 @@ function renderTable() {
     if (r.Estado === 'APPROVED') badgeClass = 'badge-approved';
     else if (r.NotaNum === null) badgeClass = 'badge-pending';
 
-    let gradeHtml = '<span class="grade-none">Sin calificar</span>';
+    let gradeHtml = `<span class="grade-none">${escapeHtml(t('ungraded'))}</span>`;
     if (r.NotaNum !== null) {
       let cls = 'grade-mid';
       if (r.NotaNum >= 8.5) cls = 'grade-high';
@@ -170,11 +186,11 @@ function renderTable() {
     }
 
     const hasDetails = r.Criterios.length > 0 || r.Feedback;
-    const rubricTag = hasDetails ? '<span class="tag-rubric">Ver rúbrica</span>' : '';
+    const rubricTag = hasDetails ? `<span class="tag-rubric">${escapeHtml(t('viewRubric'))}</span>` : '';
 
     tr.innerHTML = `
       <td><span class="badge badge-term">${escapeHtml(r.Trimestre)}</span></td>
-      <td class="date-cell">${formatDateTime(r.FechaEntrega)}</td>
+      <td class="date-cell">${formatDateTime(r.FechaEntrega, locale)}</td>
       <td><strong>${escapeHtml(r.Asignatura)}</strong></td>
       <td>${escapeHtml(r.Modulo)}</td>
       <td>${escapeHtml(r.Tarea)}${rubricTag}</td>
@@ -225,9 +241,9 @@ export function recalculateAllTerms() {
   applyFilters();
 }
 
-export function loadRecords(records, sourceName = 'Sesión guardada', { persist = true, savedDate = null } = {}) {
+export function loadRecords(records, sourceName = t('savedSession'), { persist = true, savedDate = null } = {}) {
   state.allRecords = records;
-  const displayDate = savedDate || new Date().toLocaleString('es-ES');
+  const displayDate = savedDate || new Date().toLocaleString(getActiveLocale());
 
   if (persist) {
     saveRecords(records, sourceName, displayDate);
@@ -238,7 +254,10 @@ export function loadRecords(records, sourceName = 'Sesión guardada', { persist 
   $('btnToggleDates').classList.remove('hidden');
   $('btnExport').classList.remove('hidden');
   $('btnClear').classList.remove('hidden');
-  $('lastUpdate').textContent = `Origen activo: ${sourceName} · ${records.length} registros (${displayDate})`;
+  $('lastUpdate').textContent = t('activeSourceLabel')
+    .replace('{source}', sourceName)
+    .replace('{count}', records.length)
+    .replace('{date}', displayDate);
 
   populateSubjectSelect();
   dashboardHandlers.onRecordsLoaded?.();
@@ -247,9 +266,10 @@ export function loadRecords(records, sourceName = 'Sesión guardada', { persist 
 }
 
 export function openModal(record) {
+  const locale = getActiveLocale();
   $('modalSubject').textContent = `${record.Asignatura} • ${record.Trimestre}`;
   $('modalTitle').textContent = record.Tarea;
-  $('modalModule').textContent = `Módulo: ${record.Modulo} | Fecha: ${formatDateTime(record.FechaEntrega)}`;
+  $('modalModule').textContent = `${t('module')}: ${record.Modulo} | ${t('colDate').replace(' ↕', '')}: ${formatDateTime(record.FechaEntrega, locale)}`;
   $('modalScore').textContent = record.NotaNum !== null ? record.NotaNum.toFixed(2) : 'S/C';
 
   const badgeClass = record.Estado === 'APPROVED' ? 'badge-approved' : 'badge-pending';
@@ -257,19 +277,19 @@ export function openModal(record) {
 
   const criteriaContainer = $('modalCriteria');
   if (record.Criterios.length === 0) {
-    criteriaContainer.innerHTML = '<p class="feedback-empty">Esta entrega no tiene criterios de evaluación registrados.</p>';
+    criteriaContainer.innerHTML = `<p class="feedback-empty">${escapeHtml(t('noCriteriaRecorded'))}</p>`;
   } else {
     criteriaContainer.innerHTML = record.Criterios.map(c => {
       const obt = c.obtenido !== null && c.obtenido !== undefined ? Number(c.obtenido) : null;
       const max = Number(c.maximo) || 0;
       const pct = obt !== null && max > 0 ? Math.min(100, Math.max(0, (obt / max) * 100)) : 0;
-      const scoreLabel = obt !== null ? `${obt} / ${max}` : `Pendiente (máx. ${max})`;
+      const scoreLabel = obt !== null ? `${obt} / ${max}` : t('pendingMaxLabel').replace('{max}', max);
 
       return `
         <div class="criterion-item">
           <div class="criterion-top">
             <span class="criterion-name">${escapeHtml(c.criterio)}</span>
-            <span class="criterion-score">${scoreLabel}</span>
+            <span class="criterion-score">${escapeHtml(scoreLabel)}</span>
           </div>
           <div class="progress-bar progress-bar-compact">
             <div class="progress-fill" style="width:${pct}%"></div>
@@ -280,12 +300,11 @@ export function openModal(record) {
   }
 
   const feedbackContainer = $('modalFeedback');
-  if (record.Feedback && String(record.Feedback).trim() !== '') {
-    const temp = document.createElement('div');
-    temp.innerHTML = record.Feedback;
-    feedbackContainer.innerHTML = `<div class="feedback-box">${escapeHtml(temp.textContent || record.Feedback)}</div>`;
+  const feedbackText = extractPlainText(record.Feedback);
+  if (feedbackText) {
+    feedbackContainer.innerHTML = `<div class="feedback-box">${escapeHtml(feedbackText)}</div>`;
   } else {
-    feedbackContainer.innerHTML = '<p class="feedback-empty">El profesor no dejó comentarios escritos en esta entrega.</p>';
+    feedbackContainer.innerHTML = `<p class="feedback-empty">${escapeHtml(t('noFeedbackRecorded'))}</p>`;
   }
 
   $('detailModal').classList.remove('hidden');
@@ -308,7 +327,7 @@ export function handleFile(file) {
         const parsed = JSON.parse(content);
         if (Array.isArray(parsed)) records = parsed.map(r => normalizeRecord(r, cutoffs));
       } catch {
-        alert('El archivo JSON no tiene un formato válido.');
+        alert(t('invalidJsonFile'));
         return;
       }
     } else {
@@ -316,7 +335,7 @@ export function handleFile(file) {
     }
 
     if (records.length === 0) {
-      alert('No se encontraron registros válidos en el archivo.');
+      alert(t('noValidRecordsInFile'));
       return;
     }
     loadRecords(records, file.name);
@@ -335,11 +354,12 @@ export function initDashboard({ onRecordsLoaded } = {}) {
       state.activeTerm = btn.dataset.term;
 
       const { t1, t2, t3 } = getTermCutoffs();
+      const locale = getActiveLocale();
       const labels = {
-        '': 'Curso completo',
-        '1º Trimestre': `Hasta el ${formatShortDate(t1)}`,
-        '2º Trimestre': `Del ${formatShortDate(t1)} al ${formatShortDate(t2)}`,
-        '3º Trimestre': `Del ${formatShortDate(t2)} al ${formatShortDate(t3)}`
+        '': t('fullCourse'),
+        '1º Trimestre': t('untilDateLabel').replace('{date}', formatShortDate(t1, locale)),
+        '2º Trimestre': t('rangeDateLabel').replace('{from}', formatShortDate(t1, locale)).replace('{to}', formatShortDate(t2, locale)),
+        '3º Trimestre': t('rangeDateLabel').replace('{from}', formatShortDate(t2, locale)).replace('{to}', formatShortDate(t3, locale))
       };
       $('termRangeLabel').textContent = labels[state.activeTerm] || '';
       applyFilters();
