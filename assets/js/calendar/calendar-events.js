@@ -7,9 +7,8 @@ import { state, resetCalendarAcademicFiltersState } from '../state.js';
 import { formatDateTime } from '../parser.js';
 import { saveCalendarEvents, saveCalendarFilters } from '../storage.js';
 import { addNotification } from '../notifications.js';
-import { t } from '../i18n.js';
+import { t, getLanguage } from '../i18n.js';
 import {
-  EVENT_TYPE_LABELS,
   extractRecordDateKey,
   formatLongDateFromKey,
   generateEventId,
@@ -23,6 +22,95 @@ const $ = id => document.getElementById(id);
 let eventHandlers = {
   onCalendarChange: null
 };
+
+let eventDurationDays = 0;
+let isUpdatingEndDate = false;
+
+function parseDateKeyToUtcMs(dateKey) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateKey || ''))) return null;
+  const [y, m, d] = dateKey.split('-').map(Number);
+  return Date.UTC(y, m - 1, d);
+}
+
+function addDaysToDateKey(dateKey, days) {
+  const utcMs = parseDateKeyToUtcMs(dateKey);
+  if (utcMs === null) return '';
+  const dt = new Date(utcMs + days * 86400000);
+  const y = dt.getUTCFullYear();
+  const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(dt.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function diffDateKeysInDays(startKey, endKey) {
+  const startMs = parseDateKeyToUtcMs(startKey);
+  const endMs = parseDateKeyToUtcMs(endKey);
+  if (startMs === null || endMs === null) return 0;
+  return Math.max(0, Math.round((endMs - startMs) / 86400000));
+}
+
+function extractPlainText(html) {
+  if (!html) return '';
+  const raw = String(html);
+  if (typeof DOMParser !== 'undefined') {
+    const doc = new DOMParser().parseFromString(raw, 'text/html');
+    return (doc.body?.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+  return raw.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function getEventTypeLabel(type) {
+  const map = {
+    examen: 'exam',
+    estudio: 'study',
+    personal: 'personal',
+    recordatorio: 'reminder'
+  };
+  return t(map[type] || type || 'eventLabel');
+}
+
+export function formatEventScheduleText(event) {
+  const locale = getLanguage() === 'en' ? 'en-GB' : 'es-ES';
+  const startKey = event.date;
+  const endKey = event.endDate || event.date;
+  const isAllDay = event.allDay === true;
+
+  const startMs = parseDateKeyToUtcMs(startKey);
+  const endMs = parseDateKeyToUtcMs(endKey);
+  if (startMs === null) return startKey || '-';
+
+  const startDate = new Date(startMs);
+  const endDate = endMs !== null ? new Date(endMs) : startDate;
+
+  const timeRange = !isAllDay && event.time
+    ? `${formatEventTime(event.time)}${event.endTime ? ` – ${formatEventTime(event.endTime)}` : ''}`
+    : '';
+
+  if (endKey <= startKey) {
+    const longStart = formatLongDateFromKey(startKey, locale);
+    return timeRange ? `${longStart} · ${timeRange}` : longStart;
+  }
+
+  const sameYear = startDate.getUTCFullYear() === endDate.getUTCFullYear();
+  const sameMonth = sameYear && startDate.getUTCMonth() === endDate.getUTCMonth();
+
+  const fmtStart = sameYear
+    ? (sameMonth
+      ? startDate.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', timeZone: 'UTC' })
+      : startDate.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }))
+    : startDate.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+  const fmtEnd = endDate.toLocaleDateString(locale, {
+    weekday: sameYear ? 'short' : undefined,
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC'
+  });
+
+  const dateRangeText = `${fmtStart} – ${fmtEnd}`;
+  return timeRange ? `${dateRangeText} · ${timeRange}` : dateRangeText;
+}
 
 export function matchesCalendarAcademicFilters(record) {
   const filters = state.calendarAcademicFilters;
@@ -100,7 +188,7 @@ export function populateCalendarSubjectFilter() {
       .filter(subject => subject && subject.trim())
   )].sort((a, b) => a.localeCompare(b, 'es'));
 
-  select.innerHTML = '<option value="">Todas las asignaturas</option>';
+  select.innerHTML = `<option value="">${t('allSubjects')}</option>`;
 
   subjects.forEach(subject => {
     const option = document.createElement('option');
@@ -137,8 +225,8 @@ export function searchCalendarEvents() {
       if (searchableText.includes(query) && dateKey && matchesCalendarAcademicFilters(record)) {
         results.push({
           kind: 'academic',
-          title: record.Tarea || 'Entrega académica',
-          subtitle: record.Asignatura || record.Modulo || 'Sin asignatura',
+          title: record.Tarea || t('academicAssignment'),
+          subtitle: record.Asignatura || record.Modulo || t('noSubject'),
           date: dateKey,
           record
         });
@@ -167,7 +255,7 @@ export function searchCalendarEvents() {
   if (results.length === 0) {
     const empty = document.createElement('div');
     empty.className = 'calendar-search-empty';
-    empty.textContent = 'No se encontraron resultados.';
+    empty.textContent = t('noSearchResults');
     resultsContainer.appendChild(empty);
     return;
   }
@@ -185,7 +273,7 @@ export function searchCalendarEvents() {
     const date = new Date(`${result.date}T12:00:00`);
     const formattedDate = Number.isNaN(date.getTime())
       ? result.date
-      : date.toLocaleDateString('es-ES', {
+      : date.toLocaleDateString(getLanguage() === 'en' ? 'en-GB' : 'es-ES', {
         day: 'numeric',
         month: 'long',
         year: 'numeric'
@@ -193,7 +281,16 @@ export function searchCalendarEvents() {
 
     const meta = document.createElement('span');
     meta.className = 'calendar-search-result-meta';
-    const category = result.kind === 'academic' ? '📚 Entrega' : `📌 ${result.event.type}`;
+    const eventTypeKey = {
+      examen: 'exam',
+      estudio: 'study',
+      personal: 'personal',
+      recordatorio: 'reminder'
+    };
+
+    const category = result.kind === 'academic'
+      ? `📚 ${t('delivery')}`
+      : `📌 ${t(eventTypeKey[result.event.type] || result.event.type)}`;
     const eventTime = result.kind === 'manual' && result.event.time
       ? ` · ${result.event.time}`
       : '';
@@ -230,12 +327,13 @@ export function searchCalendarEvents() {
 export function openEventModal() {
   $('eventForm').reset();
   $('eventId').value = '';
-  $('eventModalTitle').textContent = 'Nuevo evento';
+  $('eventModalTitle').textContent = t('newEvent');
 
   const today = getLocalDateKey(new Date());
 
   $('eventDate').value = today;
   $('eventEndDate').value = today;
+  eventDurationDays = 0;
 
   // Todo el día activado por defecto
   $('eventAllDay').checked = true;
@@ -254,46 +352,53 @@ export function showDeliveryDetails(record) {
 
   $('btnEditEvent').classList.add('hidden');
   $('btnDeleteEvent').classList.add('hidden');
+  $('detailEventDescriptionSection')?.classList.add('hidden');
   $('academicDetailInfo').classList.remove('hidden');
+  $('detailEventAllDay')?.classList.add('hidden');
 
-  const formattedDate = record.FechaEntrega ? formatDateTime(record.FechaEntrega) : 'Sin fecha';
+  const locale = getLanguage() === 'en' ? 'en-GB' : 'es-ES';
+  const formattedDate = record.FechaEntrega ? formatDateTime(record.FechaEntrega, locale) : t('noDate');
 
-  $('detailEventTitle').textContent = record.Tarea || 'Sin título';
+  $('detailEventTitle').textContent = record.Tarea || t('noTitle');
   $('detailEventDate').textContent = formattedDate;
-  $('detailEventType').textContent = 'Entrega académica';
+  $('detailEventType').textContent = t('academicAssignment');
   const eventTypeCard = $('detailEventType').closest('.event-detail-type-card');
 
   if (eventTypeCard) {
     eventTypeCard.style.setProperty('--event-color', '#3b82f6');
   }
-  $('detailEventDescription').textContent = record.Asignatura || 'Sin asignatura';
-  $('detailEventModule').textContent = record.Modulo || 'Sin módulo';
-  $('detailEventStatus').textContent = record.Estado || 'Sin estado';
+
+  if ($('detailEventSubject')) {
+    $('detailEventSubject').textContent = record.Asignatura || t('noSubject');
+  }
+  $('detailEventModule').textContent = record.Modulo || t('noModule');
+  if ($('detailEventTask')) {
+    $('detailEventTask').textContent = record.Tarea || t('noTitle');
+  }
+  $('detailEventStatus').textContent = record.Estado || t('noStatus');
   $('detailEventGrade').textContent =
     record.NotaNum !== null && record.NotaNum !== undefined
-      ? record.NotaNum
-      : 'Sin calificación';
+      ? Number(record.NotaNum).toFixed(2)
+      : t('ungraded');
 
-  const feedbackContainer = document.createElement('div');
-  feedbackContainer.innerHTML = record.Feedback || '';
-  $('detailEventFeedback').textContent =
-    feedbackContainer.textContent.replace(/\s+/g, ' ').trim() || 'Sin feedback';
+  const feedbackText = extractPlainText(record.Feedback);
+  $('detailEventFeedback').textContent = feedbackText || t('noFeedback');
 
   const criteria = Array.isArray(record.Criterios) ? record.Criterios : [];
   const formattedCriteria = criteria.map(item => {
     if (item && typeof item === 'object') {
       const description = item.criterio || item.descripcion || item.nombre;
       const details = [];
-      if (item.maximo != null && Number(item.maximo) > 0) details.push(`Máximo: ${item.maximo}`);
-      if (item.obtenido != null) details.push(`Obtenido: ${item.obtenido}`);
-      return [description || 'Criterio de evaluación', ...details].join(' · ');
+      if (item.maximo != null && Number(item.maximo) > 0) details.push(`${t('maxLabel')}: ${item.maximo}`);
+      if (item.obtenido != null) details.push(`${t('obtainedLabel')}: ${item.obtenido}`);
+      return [description || t('evaluationCriterion'), ...details].join(' · ');
     }
     return String(item);
   });
 
   $('detailEventCriteria').textContent = formattedCriteria.length
     ? formattedCriteria.join('\n')
-    : 'Sin criterios de evaluación';
+    : t('noCriteria');
 
   $('eventDetailModal').classList.remove('hidden');
 }
@@ -304,39 +409,22 @@ export function showEventDetails(eventId) {
 
   $('btnEditEvent').classList.remove('hidden');
   $('btnDeleteEvent').classList.remove('hidden');
+  $('detailEventDescriptionSection')?.classList.remove('hidden');
   $('academicDetailInfo').classList.add('hidden');
 
   state.selectedCalendarEventId = event.id;
 
   $('detailEventTitle').textContent = event.title;
 
-  const formattedDate = formatLongDateFromKey(event.date);
-  const endDate = event.endDate || event.date;
-  const formattedEndDate = formatLongDateFromKey(endDate);
-
   const dateElement = $('detailEventDate');
   const allDayElement = $('detailEventAllDay');
 
-  // Construir la línea de fechas y horarios.
-  let scheduleText = formattedDate;
-
-  if (event.allDay !== true && event.time) {
-    scheduleText += ` · ${formatEventTime(event.time)}`;
-
-    if (event.endTime) {
-      scheduleText += ` hasta ${formatEventTime(event.endTime)}`;
-    }
-  }
-
-  scheduleText += ` · ${formattedEndDate}`;
-
-  dateElement.textContent = scheduleText;
+  dateElement.textContent = formatEventScheduleText(event);
 
   // Mostrar "Todo el día" debajo, cuando corresponda.
   allDayElement.classList.toggle('hidden', event.allDay !== true);
 
-  $('detailEventType').textContent =
-    EVENT_TYPE_LABELS[event.type] || 'Evento';
+  $('detailEventType').textContent = getEventTypeLabel(event.type);
 
   const eventColors = {
     entrega: '#3b82f6',
@@ -357,19 +445,20 @@ export function showEventDetails(eventId) {
   }
 
   $('detailEventDescription').textContent =
-    event.description || 'Sin descripción';
+    event.description || t('noDescription');
 
   $('eventDetailModal').classList.remove('hidden');
 }
 
 function formatEventTime(time) {
   if (!time) return '';
+  if (getLanguage() === 'es') return `${time} h`;
 
   const [hours, minutes] = time.split(':').map(Number);
   const period = hours >= 12 ? 'pm' : 'am';
   const displayHours = hours % 12 || 12;
 
-  return `${displayHours}:${String(minutes).padStart(2, '0')}${period}`;
+  return `${displayHours}:${String(minutes).padStart(2, '0')} ${period}`;
 }
 
 export function closeEventDetails() {
@@ -385,12 +474,14 @@ export function editCalendarEvent(eventId) {
   $('eventTitle').value = event.title;
   $('eventDate').value = event.date;
   $('eventTime').value = event.time || '';
-  $('eventEndDate').value = event.endDate || '';
+  $('eventEndDate').value = event.endDate || event.date;
   $('eventEndTime').value = event.endTime || '';
   $('eventType').value = event.type;
   $('eventDescription').value = event.description || '';
 
-  $('eventModalTitle').textContent = 'Editar evento';
+  eventDurationDays = diffDateKeysInDays(event.date, event.endDate || event.date);
+
+  $('eventModalTitle').textContent = t('editEvent');
   $('eventModal').classList.remove('hidden');
   $('eventTitle').focus();
 
@@ -477,7 +568,7 @@ export function handleEventSubmit(event) {
 
   // Validar que la fecha final no sea anterior a la inicial.
   if (endDate && endDate < date) {
-    showToast('La fecha de finalización no puede ser anterior a la de inicio.', 'error');
+    showToast(t('eventEndDateInvalid'), 'error');
     return;
   }
 
@@ -488,7 +579,7 @@ export function handleEventSubmit(event) {
     endTime &&
     endTime <= time
   ) {
-    showToast('La hora de finalización debe ser posterior a la de inicio.', 'error');
+    showToast(t('eventEndTimeInvalid'), 'error');
     return;
   }
 
@@ -530,9 +621,10 @@ export function handleEventSubmit(event) {
       description
     });
 
+    const formattedTime = time ? t('atTimePrefix').replace('{time}', time) : '';
     addNotification(
-      'Nuevo evento',
-      `Se ha creado "${title}" para el ${date}${time ? ` a las ${time}` : ''}.`,
+      t('eventCreatedTitle'),
+      t('eventCreatedMessage').replace('{title}', title).replace('{date}', date).replace('{time}', formattedTime),
       'success',
       {
         titleKey: 'eventCreatedTitle',
@@ -540,7 +632,7 @@ export function handleEventSubmit(event) {
         values: {
           title,
           date,
-          time: time ? ` a las ${time}` : ''
+          time: formattedTime
         }
       }
     );
@@ -551,7 +643,7 @@ export function handleEventSubmit(event) {
   eventHandlers.onCalendarChange?.();
 
   showToast(
-    id ? 'Evento actualizado correctamente.' : 'Evento guardado correctamente.',
+    id ? t('eventUpdatedSuccess') : t('eventSavedSuccess'),
     'success'
   );
 }
@@ -597,6 +689,56 @@ export function initCalendarEvents({ onCalendarChange } = {}) {
     state.calendarAcademicFilters.maxGrade = event.target.value;
     eventHandlers.onCalendarChange?.();
     searchCalendarEvents();
+  });
+
+  $('eventDate')?.addEventListener('change', event => {
+    const newStart = event.target.value;
+    const endInput = $('eventEndDate');
+    if (!newStart || !endInput || isUpdatingEndDate) return;
+
+    const shiftedEnd = addDaysToDateKey(newStart, eventDurationDays);
+    if (shiftedEnd) {
+      isUpdatingEndDate = true;
+      endInput.value = shiftedEnd;
+      isUpdatingEndDate = false;
+    }
+  });
+
+  $('eventEndDate')?.addEventListener('change', event => {
+    if (isUpdatingEndDate) return;
+    const startVal = $('eventDate')?.value;
+    const endVal = event.target.value;
+    if (!startVal || !endVal) return;
+    if (endVal >= startVal) {
+      eventDurationDays = diffDateKeysInDays(startVal, endVal);
+    }
+  });
+
+  $('btnToggleCalendarFilters')?.addEventListener('click', () => {
+    const panel = $('calendarAdvancedFilters');
+    const toggleBtn = $('btnToggleCalendarFilters');
+    if (!panel || !toggleBtn) return;
+
+    const isCollapsed = panel.classList.toggle('collapsed');
+    const isExpanded = !isCollapsed;
+
+    panel.setAttribute('aria-hidden', String(isCollapsed));
+    toggleBtn.setAttribute('aria-expanded', String(isExpanded));
+    toggleBtn.classList.toggle('active', isExpanded);
+    const label = isExpanded ? t('hideFilters') : t('showFilters');
+    toggleBtn.setAttribute('aria-label', label);
+    toggleBtn.title = label;
+
+    if (isCollapsed) {
+      resetCalendarAcademicFiltersState();
+      if ($('calendarSubjectFilter')) $('calendarSubjectFilter').value = '';
+      if ($('calendarStatusFilter')) $('calendarStatusFilter').value = '';
+      if ($('calendarMinGrade')) $('calendarMinGrade').value = '';
+      if ($('calendarMaxGrade')) $('calendarMaxGrade').value = '';
+      if ($('calendarSearchInput')) $('calendarSearchInput').value = '';
+      $('calendarSearchResults')?.classList.add('hidden');
+      eventHandlers.onCalendarChange?.();
+    }
   });
 
   $('btnResetCalendarFilters')?.addEventListener('click', () => {

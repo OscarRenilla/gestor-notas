@@ -33,9 +33,10 @@ Aplicación web interactiva (100 % *client-side*) y extensión de navegador Mani
 
 - **HTML5** semántico y accesible.
 - **CSS3** modular con variables CSS, Grid, Flexbox y diseño *responsive*.
-- **JavaScript Vanilla (ES6 Modules)** sin *frameworks* ni dependencias de compilación.
+- **JavaScript Vanilla (ES6 Modules)** sin *frameworks* ni dependencias de ejecución en el navegador.
+- **Vite + Terser / Obfuscator** para el *build* de producción (`dist/`).
 - **Chrome Extension Manifest V3** (`scripting`, `tabs`, `activeTab`, `storage`).
-- **Node.js `node:test`** para pruebas unitarias y de integración.
+- **Node.js `node:test`** para pruebas unitarias y de integración (`npm test`).
 
 ---
 
@@ -137,7 +138,13 @@ Este proyecto está deplegado con vercel.
 ## 🧪 Pruebas Automatizadas
 
 ```bash
-node --test tests/sync.test.mjs
+npm test
+```
+
+Para generar el *build* de producción en `dist/`:
+
+```bash
+npm run build
 ```
 
 ---

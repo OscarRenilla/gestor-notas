@@ -5,6 +5,95 @@
  */
 export async function extractMoodleRecords() {
   try {
+    const MOODLE_MONTHS = {
+      enero: 1, ene: 1, january: 1, jan: 1,
+      febrero: 2, feb: 2, february: 2,
+      marzo: 3, mar: 3, march: 3,
+      abril: 4, abr: 4, april: 4, apr: 4,
+      mayo: 5, may: 5,
+      junio: 6, jun: 6, june: 6,
+      julio: 7, jul: 7, july: 7,
+      agosto: 8, ago: 8, august: 8, aug: 8,
+      septiembre: 9, setiembre: 9, sep: 9, sept: 9, september: 9,
+      octubre: 10, oct: 10, october: 10,
+      noviembre: 11, nov: 11, november: 11,
+      diciembre: 12, dic: 12, december: 12, dec: 12
+    };
+
+    const parseMoodleDateToIso = (raw) => {
+      if (!raw) return null;
+      const text = String(raw).trim();
+      if (!text || text === "-" || text === "–") return null;
+
+      const pad2 = (n) => String(n).padStart(2, "0");
+      const isValidDate = (y, m, d) => {
+        if (y < 1900 || y > 2100 || m < 1 || m > 12 || d < 1) return false;
+        return d <= new Date(y, m, 0).getDate();
+      };
+
+      const isoMatch = text.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?(Z|[+-]\d{2}:?\d{2})?)?$/i);
+      if (isoMatch) {
+        const y = Number(isoMatch[1]);
+        const m = Number(isoMatch[2]);
+        const d = Number(isoMatch[3]);
+        if (!isValidDate(y, m, d)) return null;
+        if (isoMatch[4] === undefined) return `${y}-${pad2(m)}-${pad2(d)}`;
+        const hh = Number(isoMatch[4]);
+        const mm = Number(isoMatch[5]);
+        const ss = isoMatch[6] !== undefined ? Number(isoMatch[6]) : 0;
+        if (hh > 23 || mm > 59 || ss > 59) return null;
+        if (isoMatch[7]) return text;
+        return `${y}-${pad2(m)}-${pad2(d)}T${pad2(hh)}:${pad2(mm)}:${pad2(ss)}`;
+      }
+
+      const normalized = text
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/^(?:lunes|martes|miercoles|jueves|viernes|sabado|domingo|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\s*,?\s*/i, "")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      const match = normalized.match(
+        /^(\d{1,2})\s+(?:de\s+)?([a-z]+)\s+(?:de\s+|del\s+)?(\d{4})(?:[\s,]+(?:a\s+las\s+)?(\d{1,2}):(\d{2})(?:\s*(am|pm))?)?$/i
+      );
+      if (match) {
+        const d = Number(match[1]);
+        const m = MOODLE_MONTHS[match[2]];
+        const y = Number(match[3]);
+        if (!m || !isValidDate(y, m, d)) return null;
+        if (match[4] === undefined) return `${y}-${pad2(m)}-${pad2(d)}`;
+
+        let hh = Number(match[4]);
+        const mm = Number(match[5]);
+        const ampm = match[6]?.toLowerCase();
+        if (mm > 59) return null;
+        if (ampm) {
+          if (hh < 1 || hh > 12) return null;
+          if (ampm === "pm" && hh < 12) hh += 12;
+          if (ampm === "am" && hh === 12) hh = 0;
+        } else if (hh > 23) {
+          return null;
+        }
+        return `${y}-${pad2(m)}-${pad2(d)}T${pad2(hh)}:${pad2(mm)}:00`;
+      }
+
+      const slashMatch = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[\s,·]+(\d{1,2}):(\d{2}))?$/);
+      if (slashMatch) {
+        const d = Number(slashMatch[1]);
+        const m = Number(slashMatch[2]);
+        const y = Number(slashMatch[3]);
+        if (!isValidDate(y, m, d)) return null;
+        if (slashMatch[4] === undefined) return `${y}-${pad2(m)}-${pad2(d)}`;
+        const hh = Number(slashMatch[4]);
+        const mm = Number(slashMatch[5]);
+        if (hh > 23 || mm > 59) return null;
+        return `${y}-${pad2(m)}-${pad2(d)}T${pad2(hh)}:${pad2(mm)}:00`;
+      }
+
+      return null;
+    };
+
     const extractMoodleActivityDates = (root = document) => {
       const datesContainer = root.querySelector('[data-region="activity-dates"]');
 
@@ -21,14 +110,14 @@ export async function extractMoodleRecords() {
       let fechaEntrega = null;
 
       dateElements.forEach((element) => {
-        const text = element.innerText.trim();
+        const text = (element.innerText || element.textContent || "").trim();
 
-        if (text.startsWith("Apertura:")) {
-          fechaApertura = text.replace(/^Apertura:\s*/, "").trim();
+        if (/^(?:Apertura|Opened):/i.test(text)) {
+          fechaApertura = parseMoodleDateToIso(text.replace(/^(?:Apertura|Opened):\s*/i, "").trim());
         }
 
-        if (text.startsWith("Cierre:")) {
-          fechaEntrega = text.replace(/^Cierre:\s*/, "").trim();
+        if (/^(?:Cierre|Entrega|Due|Closes):/i.test(text)) {
+          fechaEntrega = parseMoodleDateToIso(text.replace(/^(?:Cierre|Entrega|Due|Closes):\s*/i, "").trim());
         }
       });
 
@@ -347,9 +436,13 @@ export async function extractMoodleRecords() {
       }
 
       const res = await fetch(targetUrl, { credentials: "same-origin" });
+      if (res.redirected && /\/login\//i.test(res.url)) return [];
       if (!res.ok) return [];
       const html = await res.text();
       const doc = new DOMParser().parseFromString(html, "text/html");
+      if (doc.body?.classList?.contains("notloggedin") || doc.querySelector("form#login")) {
+        return [];
+      }
       return extractCourseRows(doc, course);
     };
 

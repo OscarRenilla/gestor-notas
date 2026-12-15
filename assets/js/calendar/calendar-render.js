@@ -7,7 +7,9 @@ import { state } from '../state.js';
 import {
   EVENT_TYPE_ICONS,
   WEEKDAYS_FULL,
+  WEEKDAYS_FULL_EN,
   WEEKDAYS_SHORT,
+  WEEKDAYS_SHORT_EN,
   getLocalDateKey
 } from './calendar-utils.js';
 import {
@@ -15,20 +17,40 @@ import {
   showDeliveryDetails,
   showEventDetails
 } from './calendar-events.js';
-import { formatDateTime } from '../parser.js';
+import { parseAcademicDate, toSafeDate } from '../parser.js';
+import { getLanguage, t } from '../i18n.js';
 
 const $ = id => document.getElementById(id);
 
+function getActiveLocale() {
+  return getLanguage() === 'en' ? 'en-GB' : 'es-ES';
+}
+
+function getWeekdaysShort() {
+  return getLanguage() === 'en' ? WEEKDAYS_SHORT_EN : WEEKDAYS_SHORT;
+}
+
+function getWeekdaysFull() {
+  return getLanguage() === 'en' ? WEEKDAYS_FULL_EN : WEEKDAYS_FULL;
+}
+
 function getEventTime(event) {
+  if (event.allDay === true) {
+    return null;
+  }
+
   if (event.time) {
     return event.time;
   }
 
   if (event.FechaEntrega) {
-    const formattedDate = formatDateTime(event.FechaEntrega);
-    const timeMatch = formattedDate.match(/·\s*(\d{2}:\d{2})/);
-
-    return timeMatch ? timeMatch[1] : null;
+    const normalized = parseAcademicDate(event.FechaEntrega) || String(event.FechaEntrega);
+    if (!/T\d{2}:\d{2}| \d{1,2}:\d{2}/.test(normalized)) {
+      return null;
+    }
+    const date = toSafeDate(normalized);
+    if (!date) return null;
+    return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
   }
 
   return null;
@@ -187,9 +209,10 @@ function renderMonthMultidayEvents(layer, startDate, layout) {
 
     if (!firstCell || !lastCell) return;
 
-    const layerRect = layer.getBoundingClientRect();
-    const firstRect = firstCell.getBoundingClientRect();
-    const lastRect = lastCell.getBoundingClientRect();
+    const layerRect = layer.getBoundingClientRect?.();
+    const firstRect = firstCell.getBoundingClientRect?.();
+    const lastRect = lastCell.getBoundingClientRect?.();
+    if (!layerRect || !firstRect || !lastRect || layerRect.width === 0) return;
 
     const bar = document.createElement('button');
     bar.type = 'button';
@@ -200,7 +223,7 @@ function renderMonthMultidayEvents(layer, startDate, layout) {
     }
 
     const eventLabel = event.allDay === true
-      ? `${event.title} · Todo el día`
+      ? `${event.title} · ${t('allDay')}`
       : event.title;
 
     bar.textContent = eventLabel;
@@ -255,10 +278,11 @@ function renderWeekMultidayEvents(layer, startDate, layout) {
 
       if (!firstEvents) return;
 
-      const layerRect = layer.getBoundingClientRect();
-      const firstRect = firstColumn.getBoundingClientRect();
-      const lastRect = lastColumn.getBoundingClientRect();
-      const eventsRect = firstEvents.getBoundingClientRect();
+      const layerRect = layer.getBoundingClientRect?.();
+      const firstRect = firstColumn.getBoundingClientRect?.();
+      const lastRect = lastColumn.getBoundingClientRect?.();
+      const eventsRect = firstEvents.getBoundingClientRect?.();
+      if (!layerRect || !firstRect || !lastRect || !eventsRect || layerRect.width === 0) return;
 
       const bar = document.createElement('button');
       bar.type = 'button';
@@ -269,7 +293,7 @@ function renderWeekMultidayEvents(layer, startDate, layout) {
       }
 
       const eventLabel = event.allDay === true
-        ? `${event.title} · Todo el día`
+        ? `${event.title} · ${t('allDay')}`
         : event.title;
 
       bar.textContent = eventLabel;
@@ -294,9 +318,8 @@ function createAcademicEventElement(record, { asButton = false, stopPropagation 
 
   el.className = 'calendar-event academic-event';
 
-  const formattedDate = formatDateTime(record.FechaEntrega);
-  const timeMatch = formattedDate.match(/·\s*(\d{2}:\d{2})/);
-  const time = timeMatch ? ` · ${timeMatch[1]}` : '';
+  const timeValue = getEventTime(record);
+  const time = timeValue ? ` · ${timeValue}` : '';
 
   el.textContent = `📚 ${record.Tarea}${time}`;
   el.title = `${record.Asignatura} - ${record.Tarea}${time}`;
@@ -324,7 +347,7 @@ function createManualEventElement(manualEvent, { asButton = false, stopPropagati
   const icon = EVENT_TYPE_ICONS[manualEvent.type] || '📌';
 
   const time = manualEvent.allDay === true
-    ? ' · Todo el día'
+    ? ` · ${t('allDay')}`
     : manualEvent.time
       ? ` · ${manualEvent.time}${manualEvent.endTime ? `–${manualEvent.endTime}` : ''}`
       : '';
@@ -356,13 +379,13 @@ export function renderMiniCalendar() {
 
   const miniMonth = $('miniCalendarMonth');
   if (miniMonth) {
-    miniMonth.textContent = state.calendarDate.toLocaleDateString('es-ES', {
+    miniMonth.textContent = state.calendarDate.toLocaleDateString(getActiveLocale(), {
       month: 'long',
       year: 'numeric'
     });
   }
 
-  WEEKDAYS_SHORT.forEach(weekday => {
+  getWeekdaysShort().forEach(weekday => {
     const header = document.createElement('div');
     header.className = 'mini-calendar-weekday';
     header.textContent = weekday;
@@ -393,7 +416,7 @@ export function renderMiniCalendar() {
 
     button.setAttribute(
       'aria-label',
-      currentDate.toLocaleDateString('es-ES', {
+      currentDate.toLocaleDateString(getActiveLocale(), {
         weekday: 'long',
         day: 'numeric',
         month: 'long',
@@ -421,7 +444,7 @@ export function renderMonthCalendar() {
   grid.innerHTML = '';
   grid.classList.remove('year-view', 'week-view', 'day-view', 'agenda-view');
 
-  WEEKDAYS_SHORT.forEach(weekday => {
+  getWeekdaysShort().forEach(weekday => {
     const header = document.createElement('div');
     header.className = 'calendar-weekday';
     header.textContent = weekday;
@@ -431,7 +454,7 @@ export function renderMonthCalendar() {
   const year = state.calendarDate.getFullYear();
   const month = state.calendarDate.getMonth();
 
-  $('calendarMonth').textContent = state.calendarDate.toLocaleDateString('es-ES', {
+  $('calendarMonth').textContent = state.calendarDate.toLocaleDateString(getActiveLocale(), {
     month: 'long',
     year: 'numeric'
   });
@@ -538,7 +561,7 @@ export function renderYearCalendar() {
     const monthTitle = document.createElement('button');
     monthTitle.type = 'button';
     monthTitle.className = 'year-month-title';
-    monthTitle.textContent = monthDate.toLocaleDateString('es-ES', { month: 'long' });
+    monthTitle.textContent = monthDate.toLocaleDateString(getActiveLocale(), { month: 'long' });
 
     monthTitle.addEventListener('click', () => {
       state.calendarDate = new Date(year, month, 1);
@@ -552,7 +575,7 @@ export function renderYearCalendar() {
     const monthGrid = document.createElement('div');
     monthGrid.className = 'year-month-grid';
 
-    WEEKDAYS_SHORT.forEach(label => {
+    getWeekdaysShort().forEach(label => {
       const weekday = document.createElement('span');
       weekday.className = 'year-weekday';
       weekday.textContent = label;
@@ -582,7 +605,7 @@ export function renderYearCalendar() {
       if (dateKey === todayKey) dayButton.classList.add('today');
       if (events.total > 0) {
         dayButton.classList.add('has-events');
-        dayButton.title = `${events.total} evento(s)`;
+        dayButton.title = `${events.total} ${t('eventsCount')}`;
       }
 
       dayButton.addEventListener('click', () => {
@@ -616,7 +639,7 @@ export function renderWeekCalendar() {
   const endDate = new Date(startDate);
   endDate.setDate(endDate.getDate() + 6);
 
-  const formatRangeDate = date => date.toLocaleDateString('es-ES', {
+  const formatRangeDate = date => date.toLocaleDateString(getActiveLocale(), {
     day: 'numeric',
     month: 'short',
     year: 'numeric'
@@ -647,8 +670,8 @@ export function renderWeekCalendar() {
     const header = document.createElement('div');
     header.className = 'week-day-header';
     header.innerHTML = `
-      <span>${WEEKDAYS_FULL[i]}</span>
-      <strong>${currentDate.getDate()}</strong>
+      <span>${getWeekdaysFull()[i]}</span>
+        <strong>${currentDate.getDate()}</strong>
     `;
     column.appendChild(header);
 
@@ -679,7 +702,7 @@ export function renderWeekCalendar() {
     if (events.total === 0) {
       const emptyMessage = document.createElement('span');
       emptyMessage.className = 'week-empty-message';
-      emptyMessage.textContent = 'Sin eventos';
+      emptyMessage.textContent = t('noEventsWeek');
       eventsContainer.appendChild(emptyMessage);
     }
 
@@ -709,7 +732,7 @@ export function renderDayCalendar() {
   const dateKey = getLocalDateKey(currentDate);
   const events = getCalendarEventsForDate(currentDate);
 
-  $('calendarMonth').textContent = currentDate.toLocaleDateString('es-ES', {
+  $('calendarMonth').textContent = currentDate.toLocaleDateString(getActiveLocale(), {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -724,7 +747,7 @@ export function renderDayCalendar() {
   const header = document.createElement('div');
   header.className = 'day-view-header';
   header.innerHTML = `
-    <span>${currentDate.toLocaleDateString('es-ES', { weekday: 'long' })}</span>
+    <span>${currentDate.toLocaleDateString(getActiveLocale(), { weekday: 'long' })}</span>
     <strong>${currentDate.getDate()}</strong>
   `;
   if (dateKey === getLocalDateKey(new Date())) header.classList.add('today');
@@ -751,7 +774,7 @@ export function renderDayCalendar() {
           const startDate = new Date(`${manualEvent.date}T00:00:00`);
           const endDate = new Date(`${eventEndDate}T00:00:00`);
 
-          const formatDay = date => date.toLocaleDateString('es-ES', {
+          const formatDay = date => date.toLocaleDateString(getActiveLocale(), {
             day: 'numeric',
             month: 'short'
           });
@@ -761,13 +784,13 @@ export function renderDayCalendar() {
 
           if (dateKey === manualEvent.date) {
             durationInfo.textContent =
-              `📅 Comienza hoy · Hasta ${formatDay(endDate)}`;
+              `📅 ${t('startsToday')} · ${t('untilDate').replace('{date}', formatDay(endDate))}`;
           } else if (dateKey === eventEndDate) {
             durationInfo.textContent =
-              `📅 Finaliza hoy · Desde ${formatDay(startDate)}`;
+              `📅 ${t('endsToday')} · ${t('fromDate').replace('{date}', formatDay(startDate))}`;
           } else {
             durationInfo.textContent =
-              `📅 Continúa · ${formatDay(startDate)} – ${formatDay(endDate)}`;
+              `📅 ${t('continues')} · ${formatDay(startDate)} – ${formatDay(endDate)}`;
           }
 
           eventElement.appendChild(durationInfo);
@@ -780,7 +803,7 @@ export function renderDayCalendar() {
   if (events.total === 0) {
     const emptyMessage = document.createElement('p');
     emptyMessage.className = 'day-empty-message';
-    emptyMessage.textContent = 'No hay eventos para este día.';
+    emptyMessage.textContent = t('noEventsDay');
     eventsContainer.appendChild(emptyMessage);
   }
 
@@ -796,7 +819,7 @@ export function renderAgendaCalendar() {
   grid.classList.remove('year-view', 'week-view', 'day-view');
   grid.classList.add('agenda-view');
 
-  $('calendarMonth').textContent = 'Agenda';
+  $('calendarMonth').textContent = t('viewAgenda');
   renderMiniCalendar();
 
   const container = document.createElement('div');
@@ -825,7 +848,7 @@ export function renderAgendaCalendar() {
   if (eventsByDate.size === 0) {
     const emptyMessage = document.createElement('p');
     emptyMessage.className = 'agenda-empty-message';
-    emptyMessage.textContent = 'No hay eventos próximos.';
+    emptyMessage.textContent = t('noUpcomingEvents');
     container.appendChild(emptyMessage);
   }
 
@@ -835,7 +858,7 @@ export function renderAgendaCalendar() {
 
     const dateHeader = document.createElement('h3');
     dateHeader.className = 'agenda-date-header';
-    dateHeader.textContent = dayEvents.date.toLocaleDateString('es-ES', {
+    dateHeader.textContent = dayEvents.date.toLocaleDateString(getActiveLocale(), {
       weekday: 'long',
       day: 'numeric',
       month: 'long',
@@ -865,11 +888,10 @@ export function renderAgendaCalendar() {
 
           const subtitleEl = document.createElement('small');
 
-          const formattedDate = formatDateTime(record.FechaEntrega);
-          const timeMatch = formattedDate.match(/·\s*(\d{2}:\d{2})/);
-          const time = timeMatch ? ` · ${timeMatch[1]}` : '';
+          const timeValue = getEventTime(record);
+          const time = timeValue ? ` · ${timeValue}` : '';
 
-          subtitleEl.textContent = `${record.Asignatura || 'Entrega académica'}${time}`;
+          subtitleEl.textContent = `${record.Asignatura || t('academicAssignment')}${time}`;
 
           contentEl.append(titleEl, subtitleEl);
           eventElement.append(iconEl, contentEl);
@@ -907,11 +929,11 @@ export function renderAgendaCalendar() {
 
           if (isMultiday) {
             if (agendaDateKey === manualEvent.date) {
-              eventStatus = 'Comienza hoy';
+              eventStatus = t('startsToday');
             } else if (agendaDateKey === eventEndDate) {
-              eventStatus = 'Finaliza hoy';
+              eventStatus = t('endsToday');
             } else {
-              eventStatus = 'En curso';
+              eventStatus = t('inProgress');
             }
           }
 
@@ -934,7 +956,7 @@ export function renderAgendaCalendar() {
           }
 
           if (manualEvent.allDay === true) {
-            details.push('📅 Todo el día');
+            details.push(`📅 ${t('allDay')}`);
           } else if (manualEvent.time) {
             const timeRange = manualEvent.endTime
               ? `${manualEvent.time}–${manualEvent.endTime}`
@@ -943,7 +965,7 @@ export function renderAgendaCalendar() {
             details.push(`🕒 ${timeRange}`);
           }
 
-          details.push(manualEvent.description || 'Evento personal');
+          details.push(manualEvent.description || t('personalEvent'));
 
           subtitleEl.textContent = details.join(' · ');
 
